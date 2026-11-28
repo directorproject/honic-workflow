@@ -95,6 +95,7 @@ export default async function PortalJobDetailPage(props: {
     <Suspense fallback={<main className="bg-dash-canvas min-h-screen" />}>
       <PortalShell
         guest={guest}
+        hideGuestBanner
         viewer={{ name: guest ? "Guest" : profile?.fullName || user!.email, detail: viewerDetail }}
         hasWorkspace={Boolean(membership)}
         hasProgress={Boolean(profile?.trackedProjectId)}
@@ -117,6 +118,7 @@ export default async function PortalJobDetailPage(props: {
           isStaff={state.isStaff}
           threads={threads}
           initialChat={initialChat}
+          guest={guest}
         />
       </PortalShell>
     </Suspense>

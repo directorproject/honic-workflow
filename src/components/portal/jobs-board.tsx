@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type ReactNode,
+} from "react";
 
 import type { PortalResult } from "@/app/portal/auth-actions";
 import {
@@ -17,7 +26,7 @@ import {
 } from "@/app/portal/job-actions";
 import { JobEscrowPanel } from "@/components/portal/job-escrow-panel";
 import { PeerHelpPolicyGate } from "@/components/portal/peer-help-policy-gate";
-import { Avatar, Chip } from "@/components/zimamoto/ui";
+import { Avatar } from "@/components/zimamoto/ui";
 import {
   ChatThreadList,
   PeerChatInbox,
@@ -47,7 +56,6 @@ import {
   IconSearch,
   IconSend,
   IconShield,
-  IconSparkle,
   IconTag,
   IconTrash,
   IconWallet,
@@ -84,116 +92,251 @@ function PolicyWall({ needed, children }: { needed: boolean; children: ReactNode
   );
 }
 
-function Hero({
-  eyebrow,
+/** Plain page header shared by the three peer-help pages (no coloured banner). */
+function PageHeader({
+  eyebrow = "Peer help",
   title,
   subtitle,
-  children,
+  meta,
+  actions,
 }: {
-  eyebrow: string;
+  eyebrow?: ReactNode;
   title: string;
-  subtitle: string;
-  children?: ReactNode;
+  subtitle?: string;
+  meta?: ReactNode;
+  actions?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 p-6 text-white sm:p-8">
-      <div aria-hidden className="absolute -top-12 -right-12 h-48 w-48 rounded-full bg-white/10" />
-      <div aria-hidden className="absolute right-20 -bottom-16 h-36 w-36 rounded-full bg-white/10" />
-      <div className="relative flex flex-wrap items-end justify-between gap-5">
-        <div className="max-w-xl">
-          <p className="text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">{eyebrow}</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-          <p className="mt-2 text-sm text-white/85 sm:text-base">{subtitle}</p>
-        </div>
-        {children ? <div className="flex flex-wrap gap-2">{children}</div> : null}
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0 max-w-2xl">
+        <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-[0.18em] uppercase">{eyebrow}</p>
+        <h1 className="text-dash-foreground mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+        {subtitle ? <p className="text-dash-muted-foreground mt-1.5 text-sm leading-relaxed sm:text-base">{subtitle}</p> : null}
+        {meta ? <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">{meta}</div> : null}
       </div>
-    </section>
+      {actions ? <div className="flex w-full flex-wrap gap-2 sm:w-auto">{actions}</div> : null}
+    </header>
   );
 }
 
-function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string | number }) {
+function Metric({ value, label }: { value: number; label: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
-      <span className="text-white">{icon}</span>
-      <span>
-        <span className="block text-lg leading-none font-bold tabular-nums">{value}</span>
-        <span className="text-[11px] text-white/80">{label}</span>
-      </span>
-    </div>
+    <p className="text-sm">
+      <span className="text-dash-foreground font-bold tabular-nums">{value.toLocaleString("en-TZ")}</span>{" "}
+      <span className="text-dash-muted-foreground">{label}</span>
+    </p>
   );
 }
 
+function CountBadge({ n, inverted = false }: { n: number; inverted?: boolean }) {
+  if (n <= 0) return null;
+  return (
+    <span
+      className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums ${
+        inverted ? "bg-white/25 text-white" : "bg-dash-accent text-white"
+      }`}
+    >
+      {n > 99 ? "99+" : n}
+    </span>
+  );
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  open: "Open",
+  assigned: "Taken",
+  closed: "Closed",
+  cancelled: "Cancelled",
+  pending: "Pending",
+  accepted: "Hired",
+  rejected: "Not picked",
+  withdrawn: "Withdrawn",
+};
+
+/** Neutral status pill: a small dot carries the state, no coloured backgrounds. */
 function StatusChip({ status }: { status: string }) {
-  const tone =
-    status === "open" || status === "pending"
-      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-      : status === "accepted" || status === "assigned"
-        ? "bg-sky-500/15 text-sky-700 dark:text-sky-300"
-        : "bg-dash-muted text-dash-muted-foreground";
-  const label = status === "assigned" ? "taken" : status;
-  return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${tone}`}>{label}</span>;
+  const active = status === "open" || status === "pending";
+  const working = status === "accepted" || status === "assigned";
+  return (
+    <span className="border-dash-border text-dash-foreground inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold">
+      <span
+        aria-hidden
+        className={`h-1.5 w-1.5 rounded-full ${active ? "bg-dash-accent" : working ? "bg-dash-foreground" : "bg-dash-muted-foreground/50"}`}
+      />
+      {STATUS_LABEL[status] ?? status}
+    </span>
+  );
 }
 
 function LockNotice({ children, href, cta }: { children: ReactNode; href: string; cta: string }) {
   return (
-    <div className="border-dash-border bg-dash-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3">
-      <p className="text-dash-muted-foreground flex items-start gap-2 text-sm">
+    <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 px-5 py-4`}>
+      <p className="flex min-w-0 flex-1 basis-64 items-start gap-2.5 text-sm">
         <IconLock size={16} className="text-dash-muted-foreground mt-0.5 shrink-0" />
         <span className="text-dash-foreground">{children}</span>
       </p>
-      <Link href={href} className={`${PRIMARY} !py-2`}>
+      <Link href={href} className={`${SOFT} !py-2`}>
         {cta}
       </Link>
     </div>
   );
 }
 
-function JobsPlanGate({ action }: { action: "post" | "apply" }) {
+/** One sign-up prompt for guests (replaces the generic preview banner on these pages). */
+function GuestJoinStrip({ next }: { next: string }) {
   return (
-    <div className={`${CARD} p-5`}>
-      <span className="bg-dash-accent/10 text-dash-accent inline-flex h-10 w-10 items-center justify-center rounded-xl">
-        <IconLock size={18} />
-      </span>
-      <h2 className="text-dash-foreground mt-3 text-base font-bold">
-        {action === "post" ? "Requesting help needs a plan" : "Offering help needs a plan"}
-      </h2>
-      <p className="text-dash-muted-foreground mt-1.5 text-sm leading-relaxed">
-        You can read every request for free. {action === "post" ? "Posting" : "Offering to help"} needs sign-in and an active
-        Nexis Desk plan.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link href="/portal?auth=signin" className={PRIMARY}>
-          Sign in
+    <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 px-5 py-4`}>
+      <div className="min-w-0 flex-1 basis-64">
+        <p className="text-dash-foreground text-sm font-semibold">You&apos;re browsing as a guest</p>
+        <p className="text-dash-muted-foreground mt-0.5 text-sm">Create a free account to post requests, send offers and chat.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/portal?auth=signup&next=${next}`} className={PRIMARY}>
+          Create free account
         </Link>
-        <Link href="/portal/packs#plans" className={SOFT}>
-          See plans
+        <Link href={`/portal?auth=signin&next=${next}`} className={SOFT}>
+          Sign in
         </Link>
       </div>
     </div>
   );
 }
 
-/** Soft live refresh for list pages — no spinner, just pulls new server data. */
+function JobsPlanGate({ action, guest = false }: { action: "post" | "apply"; guest?: boolean }) {
+  return (
+    <div className={`${CARD} p-5`}>
+      <span className="bg-dash-muted text-dash-foreground inline-flex h-10 w-10 items-center justify-center rounded-xl">
+        <IconLock size={18} />
+      </span>
+      <h2 className="text-dash-foreground mt-3 text-base font-bold">
+        {action === "post" ? "Requesting help needs a plan" : "Offering help needs a plan"}
+      </h2>
+      <p className="text-dash-muted-foreground mt-1.5 text-sm leading-relaxed">
+        Reading requests is free. {action === "post" ? "Posting a request" : "Sending an offer"} needs{" "}
+        {guest ? "a free account and " : ""}an active Nexis Desk plan.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {guest ? (
+          <>
+            <Link href="/portal?auth=signup&next=/portal/jobs" className={PRIMARY}>
+              Create free account
+            </Link>
+            <Link href="/portal?auth=signin&next=/portal/jobs" className={SOFT}>
+              Sign in
+            </Link>
+          </>
+        ) : (
+          <Link href="/portal/packs#plans" className={PRIMARY}>
+            See plans
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const HOW_STEPS = [
+  { title: "Post what you need", body: "Describe the task and your price. Your name stays hidden." },
+  { title: "Chat with helpers", body: "Helpers send offers. Chat anonymously and compare them." },
+  { title: "Lock money, pick one", body: "Your money waits safely in Honic escrow. Then pick a helper with one tap." },
+  { title: "Check, then release", body: "See a watermarked preview first. The helper is paid only after you approve." },
+];
+
+/** "How it works" button (top right) that opens the four steps in a native modal dialog. */
+function HowItWorksButton() {
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" onClick={() => ref.current?.showModal()} className={`${SOFT} flex-1 sm:flex-none`}>
+        <IconShield size={16} /> How it works
+      </button>
+      <dialog
+        ref={ref}
+        aria-label="How peer help works"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) e.currentTarget.close();
+        }}
+        className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(40rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl bg-transparent p-0 backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      >
+        <section className={`${CARD} overflow-hidden`}>
+          <div className="flex items-start gap-3 px-5 py-4">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-dash-foreground text-base font-bold">How peer help works</h2>
+              <p className="text-dash-muted-foreground mt-0.5 text-xs">Anonymous chat, and your money is protected until you approve the work.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => ref.current?.close()}
+              aria-label="Close"
+              className="text-dash-muted-foreground hover:bg-dash-muted hover:text-dash-foreground -mt-1 -mr-1 rounded-full px-2.5 py-1 text-lg leading-none"
+            >
+              ×
+            </button>
+          </div>
+          <ol className="border-dash-border bg-dash-border grid gap-px border-t sm:grid-cols-2">
+            {HOW_STEPS.map((step, i) => (
+              <li key={step.title} className="bg-dash-card p-5">
+                <span className="border-dash-border text-dash-foreground inline-flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold tabular-nums">
+                  {i + 1}
+                </span>
+                <p className="text-dash-foreground mt-3 text-sm font-semibold">{step.title}</p>
+                <p className="text-dash-muted-foreground mt-1 text-xs leading-relaxed">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </dialog>
+    </>
+  );
+}
+
 function unreadForJob(threads: PortalChatThread[], jobPublicId: string, reads: Record<string, number>): number {
   return threads
     .filter((t) => t.jobPublicId === jobPublicId)
     .reduce((sum, t) => sum + unreadCount(t, reads), 0);
 }
 
-function useSoftLiveRefresh(enabled = true, ms = 8000) {
+/** Soft live refresh for list pages: pulls new server data only while the tab is visible. */
+function useSoftLiveRefresh(enabled = true, ms = 15000) {
   const router = useRouter();
   useEffect(() => {
     if (!enabled) return;
-    const tick = window.setInterval(() => router.refresh(), ms);
-    function onFocus() {
-      router.refresh();
+    const tick = window.setInterval(() => {
+      if (!document.hidden) router.refresh();
+    }, ms);
+    function onVisible() {
+      if (!document.hidden) router.refresh();
     }
-    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.clearInterval(tick);
-      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [enabled, ms, router]);
+}
+
+function subscribeMinute(onTick: () => void) {
+  const t = window.setInterval(onTick, 60_000);
+  return () => window.clearInterval(t);
+}
+/** Current time rounded to the minute (0 on the server, so the first paint shows a date). */
+function useNow(): number {
+  return useSyncExternalStore(
+    subscribeMinute,
+    () => Math.floor(Date.now() / 60_000) * 60_000,
+    () => 0,
+  );
+}
+
+function timeAgo(iso: string, now: number): string {
+  if (!now) return formatDate(iso);
+  const mins = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return formatDate(iso);
 }
 
 /* ---------------------------------------------------------------- Browse */
@@ -219,9 +362,19 @@ export function JobsBrowseBoard({
   useSoftLiveRefresh(!guest);
   const { threads } = useChatThreads(null, initialThreads, !guest);
   const reads = useThreadReads();
+  const unread = useTotalUnread(threads);
+  const now = useNow();
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<string>("all");
   const [sort, setSort] = useState<"newest" | "price">("newest");
+  const [postOpen, setPostOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const j of openJobs) m.set(j.category, (m.get(j.category) ?? 0) + 1);
+    return m;
+  }, [openJobs]);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -233,230 +386,228 @@ export function JobsBrowseBoard({
     return [...filtered].sort((a, b) => (sort === "price" ? b.offerTsh - a.offerTsh : a.createdAt < b.createdAt ? 1 : -1));
   }, [openJobs, query, cat, sort]);
 
-  const categoriesInUse = new Set(openJobs.map((j) => j.category));
+  const filtering = query.trim() !== "" || cat !== "all";
+  function clearFilters() {
+    setQuery("");
+    setCat("all");
+  }
+
+  const requestAction = canUseJobs ? (
+    <button type="button" onClick={() => setPostOpen(true)} className={`${PRIMARY} flex-1 sm:flex-none`}>
+      <IconPlus size={16} /> Request help
+    </button>
+  ) : guest ? (
+    <Link href="/portal?auth=signup&next=/portal/jobs" className={`${PRIMARY} flex-1 sm:flex-none`}>
+      <IconPlus size={16} /> Request help
+    </Link>
+  ) : (
+    <Link href="/portal/packs#plans" className={`${PRIMARY} flex-1 sm:flex-none`}>
+      <IconPlus size={16} /> Request help
+    </Link>
+  );
 
   return (
     <PolicyWall needed={needsPolicy}>
-      <div className="mx-auto max-w-6xl space-y-6 pb-12">
-        <Hero
-          eyebrow="Honic Nexis · Peer help"
+      <div className="mx-auto max-w-6xl space-y-5 pb-12">
+        <PageHeader
           title="Get help, give help"
-          subtitle={
-            canUseJobs
-              ? "Browse open requests, offer help, and chat anonymously. Peer help only, never ghostwriting."
-              : guest
-                ? "Preview: read every request. Sign in and join a Desk plan to post or offer help."
-                : "Browse for free. Posting and offering help unlock with a Nexis Desk plan."
-          }
-        >
-          <Stat icon={<IconInbox size={20} />} label="open requests" value={openJobs.length} />
-          {myRequestCount > 0 ? (
-            <Stat icon={<IconEdit size={20} />} label="your requests" value={myRequestCount} />
-          ) : null}
-          {signedIn && (canUseJobs || myRequestCount > 0) ? (
+          meta={
             <>
-              <Link
-                href="/portal/jobs/mine"
-                className="inline-flex items-center gap-2 self-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-teal-700"
-              >
-                <IconInbox size={16} /> Manage my requests
-        </Link>
-              {canUseJobs ? (
-                <Link
-                  href="/portal/jobs/mine"
-                  className="inline-flex items-center gap-2 self-center rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/30 hover:bg-white/20"
-                >
-                  <IconPlus size={16} /> Request help
-          </Link>
-      ) : null}
+              <Metric value={openJobs.length} label={openJobs.length === 1 ? "open request" : "open requests"} />
+              {myRequestCount > 0 ? <Metric value={myRequestCount} label="yours" /> : null}
+              {unread > 0 ? <Metric value={unread} label="unread" /> : null}
             </>
-          ) : guest ? (
-            <Link href="/portal?auth=signin" className="inline-flex items-center gap-2 self-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-teal-700">
-              Sign in
-            </Link>
-          ) : null}
-        </Hero>
+          }
+          actions={
+            <>
+              <HowItWorksButton />
+              {signedIn ? (
+                <Link href="/portal/jobs/mine" className={`${SOFT} flex-1 sm:flex-none`}>
+                  <IconInbox size={16} /> <span className="sm:hidden">My requests</span>
+                  <span className="hidden sm:inline">My requests &amp; offers</span> <CountBadge n={unread} />
+                </Link>
+              ) : null}
+              {requestAction}
+            </>
+          }
+        />
 
-        {!canUseJobs && !guest ? (
+        {notice ? (
+          <p role="status" className={`${CARD} text-dash-foreground flex items-center gap-2 px-5 py-3 text-sm`}>
+            <IconCheck size={16} /> {notice}
+            <Link href="/portal/jobs/mine" className="text-dash-accent ml-auto text-sm font-semibold">
+              View my requests
+            </Link>
+          </p>
+        ) : null}
+
+        {guest ? (
+          <GuestJoinStrip next="/portal/jobs" />
+        ) : !canUseJobs ? (
           myRequestCount > 0 ? (
-            <LockNotice href="/portal/jobs/mine" cta="Manage my requests">
-              You already have open requests you can manage. Posting or offering on new jobs needs an active Nexis Desk plan.
+            <LockNotice href="/portal/packs#plans" cta="See plans">
+              You can still manage your open requests. Posting or offering on new ones needs an active Nexis Desk plan.
             </LockNotice>
           ) : (
             <LockNotice href="/portal/packs#plans" cta="See plans">
-              Free plan: you can read any request. Posting and offering help need an active Nexis Desk plan.
+              Free plan: read any request. Posting and offering help need an active Nexis Desk plan.
             </LockNotice>
           )
         ) : null}
 
-        {/* Search, sort, categories */}
-        <div className="space-y-3">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <label className="relative flex-1">
-              <IconSearch size={17} className="text-dash-muted-foreground absolute top-1/2 left-3.5 -translate-y-1/2" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search requests"
-                className={`${INPUT} pl-10`}
-              />
-            </label>
-            <select value={sort} onChange={(e) => setSort(e.target.value as "newest" | "price")} className={`${INPUT} sm:w-44`}>
-              <option value="newest">Newest first</option>
-              <option value="price">Highest offer</option>
-            </select>
-        </div>
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-            <CategoryChip active={cat === "all"} onClick={() => setCat("all")} label="All" />
-            {JOB_CATEGORIES.filter((c) => categoriesInUse.has(c.id)).map((c) => (
-              <CategoryChip key={c.id} active={cat === c.id} onClick={() => setCat(c.id)} label={c.label} />
-            ))}
+        {openJobs.length ? (
+          <div className="bg-dash-canvas/90 supports-[backdrop-filter]:bg-dash-canvas/75 sticky top-[3.6rem] z-20 -mx-3 space-y-2.5 px-3 py-3 backdrop-blur-md sm:top-[4.25rem] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+            <div className="flex gap-2">
+              <label className="relative min-w-0 flex-1">
+                <span className="sr-only">Search requests</span>
+                <IconSearch size={17} className="text-dash-muted-foreground pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search requests"
+                  className={`${INPUT} pl-10`}
+                />
+              </label>
+              <label className="shrink-0">
+                <span className="sr-only">Sort</span>
+                <select value={sort} onChange={(e) => setSort(e.target.value as "newest" | "price")} className={`${INPUT} w-[8.5rem] sm:w-44`}>
+                  <option value="newest">Newest</option>
+                  <option value="price">Highest offer</option>
+                </select>
+              </label>
+            </div>
+            {counts.size > 1 ? (
+              <div role="group" aria-label="Category" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+                <CategoryChip active={cat === "all"} onClick={() => setCat("all")} label="All" count={openJobs.length} />
+                {JOB_CATEGORIES.filter((c) => counts.has(c.id)).map((c) => (
+                  <CategoryChip key={c.id} active={cat === c.id} onClick={() => setCat(c.id)} label={c.label} count={counts.get(c.id) ?? 0} />
+                ))}
+              </div>
+            ) : null}
           </div>
-        </div>
+        ) : null}
 
-        {/* Feed */}
+        {filtering && list.length ? (
+          <p className="text-dash-muted-foreground -mt-2 text-xs">
+            Showing {list.length} of {openJobs.length} ·{" "}
+            <button type="button" onClick={clearFilters} className="text-dash-accent font-semibold">
+              Clear filters
+            </button>
+          </p>
+        ) : null}
+
         {list.length ? (
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {list.map((job) => (
               <JobCard
                 key={job.id}
                 job={job}
                 canApply={canUseJobs}
+                now={now}
                 unread={guest ? 0 : unreadForJob(threads, job.publicId, reads)}
               />
             ))}
           </ul>
+        ) : openJobs.length ? (
+          <EmptyState
+            icon={<IconSearch size={22} />}
+            title={query.trim() ? `Nothing matches “${query.trim()}”` : "Nothing in this category yet"}
+            body="Try another word or category."
+            action={
+              <button type="button" onClick={clearFilters} className={SOFT}>
+                Clear filters
+              </button>
+            }
+          />
         ) : (
-          <div className={`${CARD} px-6 py-14 text-center`}>
-            <span className="bg-dash-muted text-dash-muted-foreground mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl">
-              <IconSparkle size={24} />
-            </span>
-            <p className="text-dash-foreground mt-4 font-semibold">No requests match.</p>
-            <p className="text-dash-muted-foreground mt-1 text-sm">
-              {openJobs.length ? "Try another search or category." : "Be the first to ask for help."}
-            </p>
-            {signedIn && myRequestCount > 0 ? (
-              <Link href="/portal/jobs/mine" className={`${PRIMARY} mt-5`}>
-                <IconInbox size={16} /> Manage my requests
-              </Link>
-            ) : canUseJobs ? (
-              <Link href="/portal/jobs/mine" className={`${PRIMARY} mt-5`}>
-                <IconPlus size={16} /> Request help
-              </Link>
-            ) : null}
-          </div>
+          <EmptyState
+            icon={<IconInbox size={22} />}
+            title="No open requests right now"
+            body="New requests show up here as soon as they're posted. Need help with something? Be the first to ask."
+            action={requestAction}
+          />
         )}
-    </div>
+      </div>
+      {canUseJobs ? (
+        <PostJobDialog
+          open={postOpen}
+          onClose={() => setPostOpen(false)}
+          onPosted={(message) => {
+            setPostOpen(false);
+            setNotice(message);
+          }}
+        />
+      ) : null}
     </PolicyWall>
   );
 }
 
-function CategoryChip({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+function CategoryChip({ active, onClick, label, count }: { active: boolean; onClick: () => void; label: string; count: number }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-        active ? "bg-dash-accent text-white shadow-sm" : "bg-dash-muted text-dash-muted-foreground hover:text-dash-foreground"
+      aria-pressed={active}
+      className={`focus-visible:ring-dash-accent/40 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:outline-none ${
+        active
+          ? "border-dash-foreground bg-dash-foreground text-dash-card"
+          : "border-dash-border bg-dash-card text-dash-muted-foreground hover:text-dash-foreground"
       }`}
     >
       {label}
+      <span className={`tabular-nums ${active ? "opacity-70" : "opacity-60"}`}>{count}</span>
     </button>
   );
 }
 
-function JobCard({ job, canApply, unread = 0 }: { job: PortalJob; canApply: boolean; unread?: number }) {
-  const hasNew = unread > 0;
+/** Whole card is one link (stretched); the pill on the right shows what tapping does. */
+function JobCard({ job, canApply, unread = 0, now }: { job: PortalJob; canApply: boolean; unread?: number; now: number }) {
+  const cta = job.isMine ? "Manage" : canApply ? "Offer help" : "View";
   return (
-    <li className={`${CARD} group flex flex-col overflow-hidden transition hover:shadow-lg hover:border-dash-accent/40 p-0`}>
-      {/* Header background */}
-      <div className="bg-gradient-to-br from-dash-accent/5 to-transparent px-5 py-4 border-b border-dash-border/50">
-        <div className="flex items-start gap-3">
-          <Avatar name={job.posterLabel || "Student"} size={40} />
-          <div className="min-w-0 flex-1">
-            <p className="text-dash-foreground font-semibold text-sm truncate">{job.posterLabel || "Student"}</p>
-            <p className="text-dash-muted-foreground text-xs mt-0.5">{formatDate(job.createdAt)}</p>
-          </div>
-          <span className="bg-dash-accent/15 text-dash-accent px-2 py-1 rounded-full text-[11px] font-semibold shrink-0">
-            {jobRefLabel(job.publicId)}
-          </span>
-        </div>
+    <li
+      className={`${CARD} group focus-within:ring-dash-accent/30 relative flex flex-col p-5 transition hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
+    >
+      <div className="flex items-center gap-2 text-xs">
+        <span className="bg-dash-muted text-dash-foreground inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold">
+          <IconTag size={11} /> {job.categoryLabel}
+        </span>
+        <span className="text-dash-muted-foreground truncate">{timeAgo(job.createdAt, now)}</span>
+        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+          {job.isMine ? (
+            <span className="border-dash-border text-dash-foreground rounded-full border px-2 py-0.5 text-[11px] font-semibold">Yours</span>
+          ) : null}
+          {unread > 0 ? (
+            <span className="bg-dash-accent rounded-full px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
+              {unread > 99 ? "99+" : unread} new
+            </span>
+          ) : null}
+        </span>
       </div>
 
-      {/* Content */}
-      <div className="flex-1 flex flex-col p-5">
-        {/* Category & Status */}
-        <div className="flex flex-wrap items-center gap-2 mb-3">
-          <span className="bg-dash-muted/40 text-dash-muted-foreground inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold">
-            <IconTag size={12} /> {job.categoryLabel}
-          </span>
-          <span className="text-dash-muted-foreground text-xs">
-            {job.priceMode === "negotiable" ? "Negotiable" : "Fixed price"}
-          </span>
-        </div>
-
-        {/* Title */}
-        <h3 className="text-dash-foreground text-lg font-bold leading-snug break-words group-hover:text-dash-accent transition mb-2">
+      <h3 className="text-dash-foreground mt-3 text-base leading-snug font-semibold break-words sm:text-[17px]">
+        <Link href={`/portal/jobs/${job.publicId}`} className="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">
           {job.title}
-        </h3>
-
-        {/* Description */}
-        <p className="text-dash-muted-foreground text-sm leading-relaxed line-clamp-2 flex-grow">
-          {job.description}
-        </p>
-        {hasNew ? (
-          <p className="text-dash-accent mt-2 flex items-center gap-1.5 text-xs font-semibold">
-            <IconChat size={14} />
-            New message{unread > 1 ? `s (${unread})` : ""}
-          </p>
-        ) : null}
-
-        {/* Price & Status */}
-        <div className="mt-4 pt-4 border-t border-dash-border/30 flex items-center justify-between gap-3">
-          <div className="flex items-baseline gap-2">
-            <span className="text-dash-foreground text-2xl font-bold tabular-nums">{formatTsh(job.offerTsh)}</span>
-            {job.status && job.status !== "open" ? (
-              <StatusChip status={job.status} />
-            ) : null}
-          </div>
-        <Link
-            href={`/portal/jobs/${job.publicId}`}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-              job.isMine
-                ? "border border-dash-border hover:border-dash-accent/40 hover:bg-dash-muted/40 text-dash-foreground"
-                : canApply
-                  ? "bg-dash-accent text-white hover:bg-dash-accent/90 shadow-sm"
-                  : "border border-dash-border text-dash-foreground hover:bg-dash-muted/40"
-            }`}
-          >
-            {job.isMine ? (
-              <>
-                <IconEdit size={14} /> Manage
-                {hasNew ? (
-                  <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white/25 px-1 text-[10px] font-bold tabular-nums">
-                    {unread > 99 ? "99+" : unread}
-                  </span>
-                ) : null}
-              </>
-            ) : canApply ? (
-              <>
-                <IconSend size={14} /> Offer help
-              </>
-            ) : (
-              <>
-                <IconChat size={14} /> View
-              </>
-            )}
         </Link>
-      </div>
-    </div>
+      </h3>
+      <p className="text-dash-muted-foreground mt-1.5 line-clamp-3 flex-1 text-sm leading-relaxed">{job.description}</p>
 
-      {!job.isMine && !canApply ? (
-        <div className="border-dash-border bg-dash-muted/30 flex items-center gap-2 border-t px-5 py-2.5">
-          <IconLock size={14} className="text-dash-muted-foreground shrink-0" />
-          <p className="text-dash-muted-foreground text-xs">Free plan: view only</p>
+      <div className="border-dash-border mt-4 flex items-end justify-between gap-3 border-t pt-4">
+        <div className="min-w-0">
+          <p className="text-dash-foreground text-xl leading-none font-bold tabular-nums">{formatTsh(job.offerTsh)}</p>
+          <p className="text-dash-muted-foreground mt-1 truncate text-[11px]">
+            {job.priceMode === "negotiable" ? "Negotiable" : "Fixed price"} · {job.posterLabel || "Student"}
+          </p>
         </div>
-      ) : null}
+        <span
+          aria-hidden
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+            !job.isMine && canApply ? "bg-dash-accent text-white" : "bg-dash-muted text-dash-foreground"
+          }`}
+        >
+          {cta} <span className="transition group-hover:translate-x-0.5">→</span>
+        </span>
+      </div>
     </li>
   );
 }
@@ -480,203 +631,246 @@ export function MyJobsBoard({
   needsPolicy?: boolean;
   threads?: PortalChatThread[];
 }) {
-  useSoftLiveRefresh(true, 6000);
+  useSoftLiveRefresh(true, 10000);
   const { threads } = useChatThreads(null, initialThreads);
   const reads = useThreadReads();
   const unread = useTotalUnread(threads);
+  const now = useNow();
   const requestsUnread = useMemo(
     () => myJobs.reduce((sum, job) => sum + unreadForJob(threads, job.publicId, reads), 0),
     [myJobs, threads, reads],
   );
-  const [tab, setTab] = useState<"chats" | "requests" | "offers">(() =>
-    myJobs.length > 0 ? "requests" : "chats",
-  );
+  const offersUnread = Math.max(0, unread - requestsUnread);
+  const titleByJob = useMemo(() => new Map(threads.map((t) => [t.jobPublicId, t.jobTitle])), [threads]);
+  const [tab, setTab] = useState<"chats" | "requests" | "offers">(() => (myJobs.length > 0 ? "requests" : "chats"));
+  const formRef = useRef<HTMLDivElement>(null);
+
+  function openPostForm() {
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => formRef.current?.querySelector<HTMLInputElement>("input[name='title']")?.focus(), 350);
+  }
+
+  const tabs = [
+    { id: "chats" as const, label: "Chats", badge: unread },
+    { id: "requests" as const, label: `Requests`, count: myJobs.length, badge: requestsUnread },
+    { id: "offers" as const, label: `Offers`, count: myApplications.length, badge: offersUnread },
+  ];
 
   return (
     <PolicyWall needed={needsPolicy}>
-      <div className="mx-auto max-w-6xl space-y-6 pb-12">
-        <Hero
-          eyebrow="Honic Nexis · Peer help"
+      <div className="mx-auto max-w-6xl space-y-5 pb-12">
+        <PageHeader
+          eyebrow={
+            <Link href="/portal/jobs" className="hover:text-dash-foreground inline-flex items-center gap-1">
+              <IconBack size={12} /> Peer help
+            </Link>
+          }
           title="My requests & offers"
           subtitle={
             canUseJobs
-              ? "Track the help you asked for and the offers you sent."
-              : "Browsing is free. Posting and offering help need an active Nexis Desk plan."
+              ? "Everything you asked for and every offer you sent, with all your chats in one place."
+              : "Manage what you already posted. Posting and offering on new requests need an active Nexis Desk plan."
           }
-        >
-          <Stat icon={<IconChat size={20} />} label="unread" value={unread} />
-          <Stat icon={<IconInbox size={20} />} label="requests" value={myJobs.length} />
-          <Stat icon={<IconSend size={20} />} label="offers" value={myApplications.length} />
-        </Hero>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="bg-dash-muted inline-flex rounded-full p-1 text-sm font-semibold">
-            {(
-              [
-                { id: "chats", label: "Chats", icon: <IconChat size={15} /> },
-                { id: "requests", label: "Requests", icon: <IconInbox size={15} /> },
-                { id: "offers", label: "Offers", icon: <IconSend size={15} /> },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition sm:px-4 ${
-                  tab === t.id ? "bg-dash-card text-dash-foreground shadow-sm" : "text-dash-muted-foreground"
-                }`}
-              >
-                {t.icon}
-                {t.label}
-                {t.id === "chats" && unread > 0 ? (
-                  <span className="bg-dash-accent flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white tabular-nums">
-                    {unread > 99 ? "99+" : unread}
-        </span>
-                ) : null}
-                {t.id === "requests" && requestsUnread > 0 ? (
-                  <span className="bg-dash-accent flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white tabular-nums">
-                    {requestsUnread > 99 ? "99+" : requestsUnread}
-        </span>
-                ) : null}
+          meta={
+            <>
+              <Metric value={unread} label="unread" />
+              <Metric value={myJobs.length} label={myJobs.length === 1 ? "request" : "requests"} />
+              <Metric value={myApplications.length} label={myApplications.length === 1 ? "offer" : "offers"} />
+            </>
+          }
+          actions={
+            canUseJobs ? (
+              <button type="button" onClick={openPostForm} className={`${PRIMARY} flex-1 sm:flex-none lg:hidden`}>
+                <IconPlus size={16} /> Request help
               </button>
-            ))}
-              </div>
-          <Link href="/portal/jobs" className={SOFT}>
-            <IconBack size={15} /> Peer help board
-          </Link>
+            ) : null
+          }
+        />
+
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] lg:items-start">
+          <div className="min-w-0 space-y-4">
+            <div role="tablist" aria-label="Show" className="bg-dash-muted grid grid-cols-3 rounded-full p-1 text-sm font-semibold sm:inline-grid">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  onClick={() => setTab(t.id)}
+                  className={`focus-visible:ring-dash-accent/40 flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 transition focus-visible:ring-2 focus-visible:outline-none sm:px-5 ${
+                    tab === t.id ? "bg-dash-card text-dash-foreground shadow-sm" : "text-dash-muted-foreground hover:text-dash-foreground"
+                  }`}
+                >
+                  {t.label}
+                  {"count" in t && t.count ? <span className="text-dash-muted-foreground text-xs tabular-nums">{t.count}</span> : null}
+                  <CountBadge n={t.badge} />
+                </button>
+              ))}
             </div>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)] lg:items-start">
-          <div className="space-y-3">
-            {tab === "chats" ? (
-              <PeerChatInbox threads={threads} />
-            ) : tab === "requests" ? (
-              myJobs.length ? (
-                myJobs.map((job) => (
-                  <ManagedPostRow
-                    key={job.id}
-                    job={job}
-                    canManage={canManageOwn || canUseJobs}
-                    unread={unreadForJob(threads, job.publicId, reads)}
+            <div role="tabpanel" className="space-y-3">
+              {tab === "chats" ? (
+                threads.length ? (
+                  <PeerChatInbox threads={threads} />
+                ) : (
+                  <EmptyState
+                    icon={<IconChat size={22} />}
+                    title="No chats yet"
+                    body="When you offer help, or someone offers on your request, the chat shows up here."
+                    action={
+                      <Link href="/portal/jobs" className={SOFT}>
+                        Browse requests
+                      </Link>
+                    }
                   />
-                ))
-              ) : (
-                <EmptyState title="No requests yet" body="Ask for peer help on a task. Your name stays hidden." />
-              )
-            ) : myApplications.length ? (
-              myApplications.map((app) => (
-                <div key={app.id} className={`${CARD} flex flex-wrap items-start justify-between gap-3 p-5`}>
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                      <StatusChip status={app.status} />
-                      {app.jobPublicId ? <Chip tone="neutral">{jobRefLabel(app.jobPublicId)}</Chip> : null}
+                )
+              ) : tab === "requests" ? (
+                myJobs.length ? (
+                  myJobs.map((job) => (
+                    <ManagedPostRow
+                      key={job.id}
+                      job={job}
+                      now={now}
+                      canManage={canManageOwn || canUseJobs}
+                      unread={unreadForJob(threads, job.publicId, reads)}
+                    />
+                  ))
+                ) : (
+                  <EmptyState
+                    icon={<IconInbox size={22} />}
+                    title="No requests yet"
+                    body="Ask for help with a diagram, slides, a circuit or anything else. Your name stays hidden."
+                    action={
+                      canUseJobs ? (
+                        <button type="button" onClick={openPostForm} className={PRIMARY}>
+                          <IconPlus size={16} /> Request help
+                        </button>
+                      ) : null
+                    }
+                  />
+                )
+              ) : myApplications.length ? (
+                myApplications.map((app) => (
+                  <article key={app.id} className={`${CARD} relative flex flex-wrap items-start justify-between gap-3 p-5 transition hover:shadow-md`}>
+                    <div className="min-w-0 flex-1 basis-64">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <StatusChip status={app.status} />
+                        <span className="text-dash-muted-foreground">{timeAgo(app.createdAt, now)}</span>
                       </div>
-                      <p className="text-dash-muted-foreground line-clamp-2 text-sm">{app.message}</p>
-                      <p className="text-dash-muted-foreground text-xs">
-                        {formatDate(app.createdAt)}
-                        {app.proposedTsh != null ? ` · proposed ${formatTsh(app.proposedTsh)}` : ""}
-                      </p>
+                      <h3 className="text-dash-foreground mt-2 text-base font-semibold break-words">
+                        {app.jobPublicId ? (
+                          <Link href={`/portal/jobs/${app.jobPublicId}`} className="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">
+                            {titleByJob.get(app.jobPublicId) ?? jobRefLabel(app.jobPublicId)}
+                          </Link>
+                        ) : (
+                          "Request"
+                        )}
+                      </h3>
+                      <p className="text-dash-muted-foreground mt-1 line-clamp-2 text-sm">{app.message}</p>
+                      {app.proposedTsh != null ? (
+                        <p className="text-dash-foreground mt-2 text-xs font-semibold">You proposed {formatTsh(app.proposedTsh)}</p>
+                      ) : null}
                     </div>
                     {app.jobPublicId ? (
-                    <Link href={`/portal/jobs/${app.jobPublicId}`} className={`${SOFT} !py-2`}>
-                        Open
-                      </Link>
+                      <span aria-hidden className={`${SOFT} !py-1.5 !text-xs`}>
+                        Open →
+                      </span>
                     ) : null}
-              </div>
-              ))
-            ) : (
-              <EmptyState title="No offers yet" body="Browse requests and offer the help you can give." link={{ href: "/portal/jobs", label: "Browse peer help" }} />
-            )}
-        </div>
+                  </article>
+                ))
+              ) : (
+                <EmptyState
+                  icon={<IconSend size={22} />}
+                  title="No offers yet"
+                  body="Browse requests and offer the help you can give. You chat anonymously before anyone is picked."
+                  action={
+                    <Link href="/portal/jobs" className={PRIMARY}>
+                      Browse requests
+                    </Link>
+                  }
+                />
+              )}
+            </div>
+          </div>
 
-        <aside className="lg:sticky lg:top-24">
+          <aside ref={formRef} className="scroll-mt-24 lg:sticky lg:top-24">
             {canUseJobs ? <PostJobForm /> : <JobsPlanGate action="post" />}
-        </aside>
+          </aside>
+        </div>
       </div>
-    </div>
     </PolicyWall>
   );
 }
 
-function EmptyState({ title, body, link }: { title: string; body: string; link?: { href: string; label: string } }) {
+function EmptyState({
+  icon,
+  title,
+  body,
+  action,
+}: {
+  icon?: ReactNode;
+  title: string;
+  body: string;
+  action?: ReactNode;
+}) {
   return (
     <div className={`${CARD} px-6 py-12 text-center`}>
       <span className="bg-dash-muted text-dash-muted-foreground mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl">
-        <IconInbox size={22} />
+        {icon ?? <IconInbox size={22} />}
       </span>
       <p className="text-dash-foreground mt-3 font-semibold">{title}</p>
-      <p className="text-dash-muted-foreground mt-1 text-sm">{body}</p>
-      {link ? (
-        <Link href={link.href} className={`${PRIMARY} mt-4`}>
-          {link.label}
-        </Link>
-      ) : null}
+      <p className="text-dash-muted-foreground mx-auto mt-1 max-w-md text-sm leading-relaxed">{body}</p>
+      {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
     </div>
   );
 }
 
-function ManagedPostRow({ job, canManage, unread = 0 }: { job: PortalJob; canManage: boolean; unread?: number }) {
+function ManagedPostRow({ job, canManage, unread = 0, now }: { job: PortalJob; canManage: boolean; unread?: number; now: number }) {
   const [editing, setEditing] = useState(false);
   const canEdit = canManage && (job.status === "open" || job.status === "assigned");
-  const hasNew = unread > 0;
 
   return (
-    <div className={`${CARD} p-5 border-l-4 border-l-dash-accent/50 hover:border-l-dash-accent transition`}>
-      <div className="flex flex-col gap-4">
-        {/* Top section */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <StatusChip status={job.status} />
-              <span className="bg-dash-accent/10 text-dash-accent px-2 py-1 rounded-full text-[11px] font-semibold">
-                {jobRefLabel(job.publicId)}
-              </span>
-              <span className="bg-dash-muted/40 text-dash-muted-foreground px-2 py-1 rounded-full text-[11px] font-semibold">
-                {job.categoryLabel}
-            </span>
+    <article className={`${CARD} p-5`}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 basis-64">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <StatusChip status={job.status} />
+            <span className="bg-dash-muted text-dash-foreground rounded-full px-2.5 py-0.5 font-semibold">{job.categoryLabel}</span>
+            <span className="text-dash-muted-foreground">{timeAgo(job.createdAt, now)}</span>
           </div>
-            <p className="text-dash-foreground text-lg font-bold leading-snug mb-1">{job.title}</p>
-            <div className="text-dash-muted-foreground text-sm space-y-1">
-              <p className="font-semibold">{formatTsh(job.offerTsh)} · {job.priceMode === "negotiable" ? "Negotiable" : "Fixed price"}</p>
-              <p className="text-xs">Posted {formatDate(job.createdAt)}</p>
-              {hasNew ? (
-                <p className="text-dash-accent flex items-center gap-1.5 text-xs font-semibold">
-                  <IconChat size={14} />
-                  New message{unread > 1 ? `s (${unread})` : ""} — open to reply
-                </p>
-              ) : null}
+          <h3 className="text-dash-foreground mt-2 text-base leading-snug font-semibold break-words sm:text-lg">
+            <Link href={`/portal/jobs/${job.publicId}`} className="hover:underline">
+              {job.title}
+            </Link>
+          </h3>
+          <p className="text-dash-muted-foreground mt-1 text-sm">
+            <span className="text-dash-foreground font-semibold tabular-nums">{formatTsh(job.offerTsh)}</span> ·{" "}
+            {job.priceMode === "negotiable" ? "Negotiable" : "Fixed price"}
+          </p>
+          {unread > 0 ? (
+            <p className="text-dash-foreground mt-2 flex items-center gap-1.5 text-xs font-semibold">
+              <IconChat size={14} /> {unread} new message{unread > 1 ? "s" : ""}
+            </p>
+          ) : null}
         </div>
-          </div>
-          <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-            <Link href={`/portal/jobs/${job.publicId}`} className={`${PRIMARY} !py-2 !px-4 inline-flex items-center gap-2`}>
-              <IconEdit size={15} /> Manage
-              {hasNew ? (
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/25 px-1 text-[10px] font-bold tabular-nums">
-                  {unread > 99 ? "99+" : unread}
-                </span>
-              ) : null}
+        <div className="flex w-full shrink-0 flex-wrap items-start gap-2 sm:w-auto">
+          <Link href={`/portal/jobs/${job.publicId}`} className={`${PRIMARY} !px-4 !py-2`}>
+            Open <CountBadge n={unread} inverted />
           </Link>
           {canEdit ? (
-            <button
-              type="button"
-              onClick={() => setEditing((v) => !v)}
-                className={`${SOFT} !py-2 inline-flex items-center gap-2`}
-            >
-                <IconEdit size={15} /> {editing ? "Done" : "Edit"}
+            <button type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing} className={`${SOFT} !py-2`}>
+              <IconEdit size={15} /> {editing ? "Close" : "Edit"}
             </button>
           ) : null}
           {canManage ? <DeleteJobButton jobPublicId={job.publicId} redirectTo="/portal/jobs/mine" /> : null}
         </div>
       </div>
-
-        {/* Edit form */}
       {editing && canEdit ? (
-          <div className="mt-2 pt-4 border-t border-dash-border/50">
+        <div className="border-dash-border mt-4 border-t pt-4">
           <EditJobForm job={job} onDone={() => setEditing(false)} />
         </div>
       ) : null}
-      </div>
-    </div>
+    </article>
   );
 }
 
@@ -793,81 +987,194 @@ function DeleteJobButton({ jobPublicId, redirectTo }: { jobPublicId: string; red
   );
 }
 
-function PostJobForm() {
+function FieldLabel({ htmlFor, children, hint }: { htmlFor: string; children: ReactNode; hint?: string }) {
+  return (
+    <label htmlFor={htmlFor} className="text-dash-foreground flex items-baseline justify-between gap-2 text-xs font-semibold">
+      {children}
+      {hint ? <span className="text-dash-muted-foreground font-normal">{hint}</span> : null}
+    </label>
+  );
+}
+
+function PostJobForm({ onPosted, onCancel }: { onPosted?: (message: string) => void; onCancel?: () => void } = {}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<PortalResult | null>(null);
   const [priceMode, setPriceMode] = useState<"fixed" | "negotiable">("fixed");
+  const formRef = useRef<HTMLFormElement>(null);
+  const uid = onCancel ? "dlg" : "side";
 
   return (
     <section className={`${CARD} p-5 sm:p-6`}>
-      <div className="flex items-center gap-3">
-        <span className="bg-dash-accent/10 text-dash-accent flex h-10 w-10 items-center justify-center rounded-xl">
-          <IconPlus size={18} />
-        </span>
-        <div>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
           <h2 className="text-dash-foreground text-base font-bold">Request help</h2>
-          <p className="text-dash-muted-foreground flex items-center gap-1 text-xs">
-            <IconShield size={12} /> Anonymous · peer help only
+          <p className="text-dash-muted-foreground mt-0.5 flex items-center gap-1 text-xs">
+            <IconShield size={12} /> Posted anonymously · peer help, not ghostwriting
           </p>
         </div>
+        {onCancel ? (
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="Close"
+            className="text-dash-muted-foreground hover:bg-dash-muted hover:text-dash-foreground -mt-1 -mr-1 rounded-full px-2.5 py-1 text-lg leading-none"
+          >
+            ×
+          </button>
+        ) : null}
       </div>
       <form
-        id="post-job-form"
-        className="mt-5 grid gap-3"
+        ref={formRef}
+        className="mt-5 grid gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget);
-    setStatus(null);
-    startTransition(async () => {
-      const res = await portalPostJobAction({
-        category: String(fd.get("category") ?? ""),
-        title: String(fd.get("title") ?? ""),
-        description: String(fd.get("description") ?? ""),
-        offerTsh: Number(fd.get("offerTsh")),
+          setStatus(null);
+          startTransition(async () => {
+            const res = await portalPostJobAction({
+              category: String(fd.get("category") ?? ""),
+              title: String(fd.get("title") ?? ""),
+              description: String(fd.get("description") ?? ""),
+              offerTsh: Number(fd.get("offerTsh")),
               priceMode,
-      });
-      setStatus(res);
-      if (res.ok) {
-        (document.getElementById("post-job-form") as HTMLFormElement | null)?.reset();
-        setPriceMode("fixed");
-        router.refresh();
-      }
-    });
+            });
+            setStatus(res);
+            if (res.ok) {
+              formRef.current?.reset();
+              setPriceMode("fixed");
+              router.refresh();
+              onPosted?.(res.message ?? "Request posted.");
+            }
+          });
         }}
       >
-          <select name="category" className={INPUT} defaultValue={JOB_CATEGORIES[0].id} required>
+        <div className="grid gap-1.5">
+          <FieldLabel htmlFor={`${uid}-category`}>What kind of help?</FieldLabel>
+          <select id={`${uid}-category`} name="category" className={INPUT} defaultValue={JOB_CATEGORIES[0].id} required>
             {JOB_CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
               </option>
             ))}
           </select>
-        <input name="title" required minLength={8} maxLength={160} className={INPUT} placeholder="e.g. Draw block diagram for IoT monitoring" />
+        </div>
+        <div className="grid gap-1.5">
+          <FieldLabel htmlFor={`${uid}-title`} hint="8+ characters">
+            Short title
+          </FieldLabel>
+          <input
+            id={`${uid}-title`}
+            name="title"
+            required
+            minLength={8}
+            maxLength={160}
+            className={INPUT}
+            placeholder="e.g. Block diagram for an IoT water monitor"
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <FieldLabel htmlFor={`${uid}-description`} hint="20+ characters">
+            Details
+          </FieldLabel>
           <textarea
+            id={`${uid}-description`}
             name="description"
             required
             minLength={20}
             maxLength={4000}
-          rows={4}
+            rows={4}
             className={INPUT}
-          placeholder="What you need, the deadline, tools, and what you will supply. Not a full report or chapter."
-        />
-        <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-          <input name="offerTsh" type="number" min={500} step={100} required className={INPUT} placeholder="Offer, e.g. 5000" />
-          <span className="text-dash-muted-foreground text-xs font-semibold">TSh</span>
+            placeholder="What you need, your deadline, tools, and what you'll provide. Not a full report or chapter."
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <FieldLabel htmlFor={`${uid}-offer`} hint="minimum TSh 500">
+            Your offer
+          </FieldLabel>
+          <div className="relative">
+            <span className="text-dash-muted-foreground pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-semibold">
+              TSh
+            </span>
+            <input
+              id={`${uid}-offer`}
+              name="offerTsh"
+              type="number"
+              inputMode="numeric"
+              min={500}
+              step={100}
+              required
+              className={`${INPUT} pl-12`}
+              placeholder="5000"
+            />
+          </div>
         </div>
         <PriceModeChoice value={priceMode} onChange={setPriceMode} />
         <button type="submit" className={`${PRIMARY} w-full`} disabled={pending}>
           {pending ? "Posting…" : "Post request"}
         </button>
-        {status ? <p className={`text-xs ${status.ok ? "text-emerald-700" : "text-red-600"}`}>{status.ok ? status.message : toUserError(status.message ?? "")}</p> : null}
+        {status ? (
+          <p role="status" className={`text-xs ${status.ok ? "text-dash-foreground" : "text-red-600"}`}>
+            {status.ok ? status.message : toUserError(status.message ?? "")}
+          </p>
+        ) : null}
       </form>
     </section>
   );
 }
 
+/** "Request help" from the browse page opens the form in a native modal dialog (focus trap + Esc for free). */
+function PostJobDialog({
+  open,
+  onClose,
+  onPosted,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onPosted: (message: string) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Request help"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl bg-transparent p-0 backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+    >
+      {open ? <PostJobForm onPosted={onPosted} onCancel={onClose} /> : null}
+    </dialog>
+  );
+}
+
 /* ---------------------------------------------------------------- Detail */
+
+const NO_DELIVERABLES: PortalJobDeliverableMeta[] = [];
+const NO_EVENTS: PortalJobEscrowEvent[] = [];
+const NO_THREADS: PortalChatThread[] = [];
+
+/**
+ * State seeded from a prop that also resets when the prop changes (React's
+ * "adjust state while rendering" pattern, instead of a syncing effect).
+ */
+function useSyncedState<T>(value: T) {
+  const [state, setState] = useState(value);
+  const [seen, setSeen] = useState(value);
+  if (seen !== value) {
+    setSeen(value);
+    setState(value);
+  }
+  return [state, setState] as const;
+}
 
 /** One request: details, offers (for the requester), and the anonymous chat. */
 export function JobDetailPanel({
@@ -878,13 +1185,14 @@ export function JobDetailPanel({
   canUseJobs,
   needsPolicy = false,
   escrow: initialEscrow = null,
-  deliverables: initialDeliverables = [],
-  events: initialEvents = [],
+  deliverables: initialDeliverables = NO_DELIVERABLES,
+  events: initialEvents = NO_EVENTS,
   peerPayoutSaved = false,
   savedPayout = null,
   isStaff = false,
-  threads: initialThreads = [],
+  threads: initialThreads = NO_THREADS,
   initialChat = null,
+  guest = false,
 }: {
   job: PortalJob;
   applications: PortalJobApplication[];
@@ -900,36 +1208,18 @@ export function JobDetailPanel({
   isStaff?: boolean;
   threads?: PortalChatThread[];
   initialChat?: string | null;
+  /** Signed-out preview: show one sign-up prompt and guest-friendly gates. */
+  guest?: boolean;
 }) {
-  const [applications, setApplications] = useState(initialApplications);
-  const [myApplication, setMyApplication] = useState(initialMyApplication);
-  const [messagesByApplicationPublicId, setMessagesByApp] = useState(initialMessages);
-  const [escrow, setEscrow] = useState(initialEscrow);
-  const [deliverables, setDeliverables] = useState(initialDeliverables);
-  const [events, setEvents] = useState(initialEvents);
-  const [jobStatus, setJobStatus] = useState(job.status);
+  // Server props seed local state; live polling updates it, and a fresh server render resets it.
+  const [applications, setApplications] = useSyncedState(initialApplications);
+  const [myApplication, setMyApplication] = useSyncedState(initialMyApplication);
+  const [messagesByApplicationPublicId] = useSyncedState(initialMessages);
+  const [escrow, setEscrow] = useSyncedState(initialEscrow);
+  const [deliverables, setDeliverables] = useSyncedState(initialDeliverables);
+  const [events, setEvents] = useSyncedState(initialEvents);
+  const [jobStatus, setJobStatus] = useSyncedState(job.status);
 
-  useEffect(() => {
-    setApplications(initialApplications);
-  }, [initialApplications]);
-  useEffect(() => {
-    setMyApplication(initialMyApplication);
-  }, [initialMyApplication]);
-  useEffect(() => {
-    setMessagesByApp(initialMessages);
-  }, [initialMessages]);
-  useEffect(() => {
-    setEscrow(initialEscrow);
-  }, [initialEscrow]);
-  useEffect(() => {
-    setDeliverables(initialDeliverables);
-  }, [initialDeliverables]);
-  useEffect(() => {
-    setEvents(initialEvents);
-  }, [initialEvents]);
-  useEffect(() => {
-    setJobStatus(job.status);
-  }, [job.status]);
 
   const posterInbox = job.isMine && !isStaff;
   const { threads: liveThreads, setThreads } = useChatThreads(job.publicId, initialThreads, posterInbox);
@@ -1090,7 +1380,18 @@ export function JobDetailPanel({
       window.clearInterval(timer);
       window.removeEventListener("focus", onFocus);
     };
-  }, [job.publicId, job.isMine, activeAppId, escrow?.status]);
+  }, [
+    job.publicId,
+    job.isMine,
+    activeAppId,
+    escrow?.status,
+    setApplications,
+    setMyApplication,
+    setJobStatus,
+    setEscrow,
+    setDeliverables,
+    setEvents,
+  ]);
 
   const showApplySlot = !job.isMine && jobStatus === "open" && !myApplication;
   const showAside = !posterInbox && (showApplySlot || Boolean(helperApp));
@@ -1103,48 +1404,61 @@ export function JobDetailPanel({
 
   return (
     <PolicyWall needed={needsPolicy}>
-      <div className="mx-auto max-w-6xl space-y-6 pb-12">
-      <div className="flex flex-wrap items-center gap-2">
-          <Link href="/portal/jobs" className={SOFT}>
-            <IconBack size={15} /> Peer help
-        </Link>
-          <Link href="/portal/jobs/mine" className={SOFT}>
-            <IconInbox size={15} /> My requests & offers
-        </Link>
-      </div>
+      <div className="mx-auto max-w-6xl space-y-5 pb-12">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <ol className="text-dash-muted-foreground flex min-w-0 items-center gap-1.5">
+            <li>
+              <Link href="/portal/jobs" className="hover:text-dash-foreground inline-flex items-center gap-1 font-semibold">
+                <IconBack size={14} /> Peer help
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li aria-current="page" className="text-dash-foreground truncate font-semibold">
+              {jobRefLabel(job.publicId)}
+            </li>
+          </ol>
+          {!guest ? (
+            <Link href="/portal/jobs/mine" className={`${SOFT} !py-1.5 !text-xs`}>
+              <IconInbox size={14} /> My requests &amp; offers
+            </Link>
+          ) : null}
+        </nav>
 
-      <div className={`grid gap-6 ${showAside ? "lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:items-start" : ""}`}>
-        <div className="space-y-6">
-            {/* Request card */}
-            <section className={`${CARD} overflow-hidden`}>
-              <div className="bg-gradient-to-br from-emerald-600/15 via-teal-600/10 to-transparent p-6">
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusChip status={jobStatus} />
-                  <Chip tone="neutral">{jobRefLabel(job.publicId)}</Chip>
-                  <Chip tone="neutral">
-                    <IconTag size={11} /> {job.categoryLabel}
-                  </Chip>
-                </div>
-                <h1 className="text-dash-foreground mt-3 text-2xl font-bold tracking-tight break-words sm:text-3xl">{job.title}</h1>
-                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-                  <div className="flex items-center gap-2">
-                    <Avatar name={job.posterLabel || "Student"} size={36} />
-                    <div>
-                      <p className="text-dash-foreground text-sm font-semibold">{job.posterLabel}</p>
-                      <p className="text-dash-muted-foreground flex items-center gap-1 text-xs">
-                        <IconClock size={12} /> {formatDate(job.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-dash-foreground text-2xl font-bold tabular-nums">{formatTsh(job.offerTsh)}</p>
-                    <p className="text-dash-muted-foreground text-xs">{job.priceMode === "negotiable" ? "Negotiable" : "Fixed offer"}</p>
-                  </div>
+        {guest ? <GuestJoinStrip next={`/portal/jobs/${job.publicId}`} /> : null}
+
+        <div className={`grid gap-6 ${showAside ? "lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:items-start" : ""}`}>
+          <div className="min-w-0 space-y-6">
+            <section className={`${CARD} p-5 sm:p-6`}>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <StatusChip status={jobStatus} />
+                <span className="bg-dash-muted text-dash-foreground inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold">
+                  <IconTag size={11} /> {job.categoryLabel}
+                </span>
+              </div>
+              <div className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+                <h1 className="text-dash-foreground min-w-0 flex-1 basis-72 text-2xl font-bold tracking-tight break-words sm:text-3xl">
+                  {job.title}
+                </h1>
+                <div className="border-dash-border shrink-0 rounded-xl border px-4 py-3 sm:text-right">
+                  <p className="text-dash-foreground text-2xl leading-none font-bold tabular-nums">{formatTsh(job.offerTsh)}</p>
+                  <p className="text-dash-muted-foreground mt-1 text-xs">{job.priceMode === "negotiable" ? "Negotiable" : "Fixed offer"}</p>
                 </div>
               </div>
-              <div className="border-dash-border border-t p-6">
-                <p className="text-dash-foreground text-xs font-semibold tracking-wide uppercase">Details</p>
-                <p className="text-dash-foreground mt-2 leading-relaxed whitespace-pre-wrap">{job.description}</p>
+              <div className="mt-4 flex items-center gap-2.5">
+                <Avatar name={job.posterLabel || "Student"} size={36} />
+                <div className="min-w-0">
+                  <p className="text-dash-foreground truncate text-sm font-semibold">
+                    {job.posterLabel}
+                    {job.isMine ? <span className="text-dash-muted-foreground font-normal"> (you)</span> : null}
+                  </p>
+                  <p className="text-dash-muted-foreground flex items-center gap-1 text-xs">
+                    <IconClock size={12} /> Posted {formatDate(job.createdAt)}
+                  </p>
+                </div>
+              </div>
+              <div className="border-dash-border mt-5 border-t pt-5">
+                <h2 className="text-dash-muted-foreground text-[11px] font-semibold tracking-[0.16em] uppercase">Details</h2>
+                <p className="text-dash-foreground mt-2 leading-relaxed break-words whitespace-pre-wrap">{job.description}</p>
               </div>
             </section>
 
@@ -1175,7 +1489,7 @@ export function JobDetailPanel({
 
           {myApplication ? (
               <div className={`${CARD} flex items-center gap-3 p-4`}>
-                <IconCheck size={18} className="text-emerald-600" />
+                <IconCheck size={18} className="text-dash-foreground shrink-0" />
             <p className="text-dash-muted-foreground text-sm">
                   Your offer is <StatusChip status={myApplication.status} />
                   {myApplication.proposedTsh != null ? ` · proposed ${formatTsh(myApplication.proposedTsh)}` : ""}
@@ -1293,13 +1607,13 @@ export function JobDetailPanel({
           ) : null}
 
           {showApplySlot ? (
-              <div className="lg:hidden">{canUseJobs ? <ApplyForm job={job} /> : <JobsPlanGate action="apply" />}</div>
+              <div className="lg:hidden">{canUseJobs ? <ApplyForm job={job} /> : <JobsPlanGate action="apply" guest={guest} />}</div>
           ) : null}
         </div>
 
         <aside className="lg:sticky lg:top-24">
           {showApplySlot ? (
-              <div className="hidden lg:block">{canUseJobs ? <ApplyForm job={job} /> : <JobsPlanGate action="apply" />}</div>
+              <div className="hidden lg:block">{canUseJobs ? <ApplyForm job={job} /> : <JobsPlanGate action="apply" guest={guest} />}</div>
           ) : null}
             {helperApp ? (
             <MessageThread

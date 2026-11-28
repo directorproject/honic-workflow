@@ -33,6 +33,7 @@ export function PortalShell({
   deskPlan = null,
   guest = false,
   forceGuide = false,
+  hideGuestBanner = false,
   children,
 }: {
   viewer: { name: string; detail: string | null };
@@ -48,6 +49,8 @@ export function PortalShell({
   guest?: boolean;
   /** Server says this student still owes the mandatory product tour. */
   forceGuide?: boolean;
+  /** Page shows its own sign-up prompt (e.g. peer help). */
+  hideGuestBanner?: boolean;
   children: ReactNode;
 }) {
   const hasPaidDesk = guest ? false : mode !== "student" || hasActiveDeskPlan(deskExpiresAt);
@@ -297,7 +300,7 @@ export function PortalShell({
         <div className="h-[3.6rem] shrink-0 sm:h-[4.25rem]" aria-hidden />
 
         <div className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
-          {guest ? <GuestPreviewBanner /> : null}
+          {guest && !hideGuestBanner ? <GuestPreviewBanner /> : null}
           {children}
         </div>
         <SiteFooter />
