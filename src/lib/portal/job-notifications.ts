@@ -80,6 +80,57 @@ export async function markJobNotificationsRead(
   if (error && !missing(error.message)) throw new Error(error.message);
 }
 
+/**
+ * One peer-help update for one person (poster or helper): in-app notice + short email.
+ * Used for every escrow step (started, delivered, fix, released, money sent, refunded, dispute). Never throws.
+ */
+export async function notifyJobParty(
+  db: SupabaseClient,
+  input: {
+    userId: string;
+    jobId: string;
+    jobPublicId: string;
+    jobTitle: string;
+    applicationId?: string | null;
+    title: string;
+    body: string;
+    buttonLabel?: string;
+  },
+): Promise<void> {
+  try {
+    const task = jobRefLabel(input.jobPublicId);
+    const href = `/portal/jobs/${encodeURIComponent(input.jobPublicId)}`;
+    const { error } = await db.from("portal_job_notifications").insert({
+      public_id: newPublicId(),
+      user_id: input.userId,
+      job_id: input.jobId,
+      application_id: input.applicationId ?? null,
+      kind: "escrow",
+      title: input.title.slice(0, 160),
+      body: `${input.body} (“${input.jobTitle.slice(0, 80)}”)`.slice(0, 500),
+      href,
+    });
+    if (error && !missing(error.message)) console.error("job notification insert:", error.message);
+
+    const { data: auth } = await db.auth.admin.getUserById(input.userId);
+    const email = auth.user?.email?.trim();
+    if (!email) return;
+    const { data: profile } = await db.from("student_profiles").select("full_name").eq("user_id", input.userId).maybeSingle();
+    const first = String(profile?.full_name ?? "").trim().split(/\s+/)[0] || "there";
+    const origin = portalOrigin() || "https://share.honiccompany.com";
+    const mail = brandedEmail({
+      greeting: `Hi ${first},`,
+      paragraphs: [`Peer help update on “${input.jobTitle}”.`, input.body],
+      button: { label: input.buttonLabel ?? "Open the request", url: `${origin}${href}` },
+      footnote: "You received this because you take part in a peer-help request on Honic Nexis.",
+    });
+    const sent = await sendEmail({ to: email, subject: `${input.title} · ${task}`, ...mail });
+    if (!sent.ok) console.error("peer-help email:", sent.error);
+  } catch (err) {
+    console.error("notifyJobParty:", err);
+  }
+}
+
 /** Tell the helper they were picked and money is locked. In-app + email. Never throws. */
 export async function notifyHelperPicked(
   db: SupabaseClient,

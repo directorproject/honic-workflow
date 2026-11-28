@@ -7,6 +7,7 @@ import { PortalShell } from "@/components/portal/portal-shell";
 import { ProfileForm } from "@/components/portal/profile-form";
 import { studyLevelLabel } from "@/lib/portal/config";
 import { loadPortalState } from "@/lib/portal/data";
+import { listPeerHelpStages } from "@/lib/portal/job-escrow";
 import { listChatThreads, listMyApplications, listMyJobs } from "@/lib/portal/jobs";
 import { hasActiveDeskPlan } from "@/lib/portal/title-limits";
 import { getSupabaseAdminClient } from "@/lib/supabase-server";
@@ -70,9 +71,14 @@ export default async function PortalMyJobsPage() {
         .filter(Boolean)
         .join(" · ") || user.email;
 
-  const [myJobs, myApplications, threads] = db
-    ? await Promise.all([listMyJobs(db, user.id), listMyApplications(db, user.id), listChatThreads(db, user.id)])
-    : [[], [], []];
+  const [myJobs, myApplications, threads, stages] = db
+    ? await Promise.all([
+        listMyJobs(db, user.id),
+        listMyApplications(db, user.id),
+        listChatThreads(db, user.id),
+        listPeerHelpStages(db, user.id),
+      ])
+    : [[], [], [], {}];
 
   return (
     <Suspense fallback={<main className="bg-dash-canvas min-h-screen" />}>
@@ -89,6 +95,7 @@ export default async function PortalMyJobsPage() {
           canManageOwn={myJobs.length > 0 || state.isStaff}
           needsPolicy={Boolean(user) && !state.isStaff && !state.peerHelpAccepted}
           threads={threads}
+          stages={stages}
         />
       </PortalShell>
     </Suspense>

@@ -17,6 +17,7 @@ import type { PortalResult } from "@/app/portal/auth-actions";
 import {
   portalApplyJobAction,
   portalDeleteJobAction,
+  portalEscrowStartAction,
   portalJobDetailSyncAction,
   portalLockJobMoneyAction,
   portalMarkJobTakenAction,
@@ -38,10 +39,14 @@ import {
 } from "@/components/portal/peer-chat-inbox";
 import { PAYMENT_NETWORKS } from "@/lib/portal/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
-import type {
-  PortalJobDeliverableMeta,
-  PortalJobEscrow,
-  PortalJobEscrowEvent,
+import {
+  helperStage,
+  posterStage,
+  type PeerStage,
+  type PeerStageInfo,
+  type PortalJobDeliverableMeta,
+  type PortalJobEscrow,
+  type PortalJobEscrowEvent,
 } from "@/lib/portal/job-escrow-shared";
 import { ESCROW_DELIVERY_HOURS } from "@/lib/portal/job-escrow-shared";
 import {
@@ -622,6 +627,7 @@ export function MyJobsBoard({
   canManageOwn = false,
   needsPolicy = false,
   threads: initialThreads = [],
+  stages = {},
 }: {
   myJobs: PortalJob[];
   myApplications: PortalJobApplication[];
@@ -630,6 +636,8 @@ export function MyJobsBoard({
   canManageOwn?: boolean;
   needsPolicy?: boolean;
   threads?: PortalChatThread[];
+  /** Escrow stage per job public id (what happens next). */
+  stages?: Record<string, PeerStageInfo>;
 }) {
   useSoftLiveRefresh(true, 10000);
   const { threads } = useChatThreads(null, initialThreads);
@@ -642,23 +650,41 @@ export function MyJobsBoard({
   );
   const offersUnread = Math.max(0, unread - requestsUnread);
   const titleByJob = useMemo(() => new Map(threads.map((t) => [t.jobPublicId, t.jobTitle])), [threads]);
-  const [tab, setTab] = useState<"chats" | "requests" | "offers">(() => (myJobs.length > 0 ? "requests" : "chats"));
-  const formRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<"chats" | "requests" | "offers">(() =>
+    myJobs.length > 0 ? "requests" : myApplications.length > 0 ? "offers" : "chats",
+  );
+  const [postOpen, setPostOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  function openPostForm() {
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.setTimeout(() => formRef.current?.querySelector<HTMLInputElement>("input[name='title']")?.focus(), 350);
-  }
+  const requestStages = myJobs.map((job) => ({ job, stage: posterStage(job.status, stages[job.publicId], now) }));
+  const offerStages = myApplications.map((app) => ({
+    app,
+    stage: helperStage(app.status, app.jobPublicId ? stages[app.jobPublicId] : null, now),
+  }));
+  const actionItems = [
+    ...requestStages
+      .filter((r) => r.stage.tone === "action")
+      .map((r) => ({ key: r.job.id, href: `/portal/jobs/${r.job.publicId}`, title: r.job.title, stage: r.stage, role: "Your request" })),
+    ...offerStages
+      .filter((o) => o.stage.tone === "action" && o.app.jobPublicId)
+      .map((o) => ({
+        key: o.app.id,
+        href: `/portal/jobs/${o.app.jobPublicId}`,
+        title: o.app.jobTitle ?? titleByJob.get(o.app.jobPublicId!) ?? jobRefLabel(o.app.jobPublicId!),
+        stage: o.stage,
+        role: "Your offer",
+      })),
+  ];
 
   const tabs = [
     { id: "chats" as const, label: "Chats", badge: unread },
-    { id: "requests" as const, label: `Requests`, count: myJobs.length, badge: requestsUnread },
-    { id: "offers" as const, label: `Offers`, count: myApplications.length, badge: offersUnread },
+    { id: "requests" as const, label: "Requests", count: myJobs.length, badge: requestsUnread },
+    { id: "offers" as const, label: "Offers", count: myApplications.length, badge: offersUnread },
   ];
 
   return (
     <PolicyWall needed={needsPolicy}>
-      <div className="mx-auto max-w-6xl space-y-5 pb-12">
+      <div className="mx-auto max-w-4xl space-y-5 pb-12">
         <PageHeader
           eyebrow={
             <Link href="/portal/jobs" className="hover:text-dash-foreground inline-flex items-center gap-1">
@@ -666,11 +692,6 @@ export function MyJobsBoard({
             </Link>
           }
           title="My requests & offers"
-          subtitle={
-            canUseJobs
-              ? "Everything you asked for and every offer you sent, with all your chats in one place."
-              : "Manage what you already posted. Posting and offering on new requests need an active Nexis Desk plan."
-          }
           meta={
             <>
               <Metric value={unread} label="unread" />
@@ -680,125 +701,184 @@ export function MyJobsBoard({
           }
           actions={
             canUseJobs ? (
-              <button type="button" onClick={openPostForm} className={`${PRIMARY} flex-1 sm:flex-none lg:hidden`}>
+              <button type="button" onClick={() => setPostOpen(true)} className={`${PRIMARY} flex-1 sm:flex-none`}>
                 <IconPlus size={16} /> Request help
               </button>
-            ) : null
+            ) : (
+              <Link href="/portal/packs#plans" className={`${SOFT} flex-1 sm:flex-none`}>
+                <IconLock size={15} /> Get a plan to post
+              </Link>
+            )
           }
         />
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] lg:items-start">
-          <div className="min-w-0 space-y-4">
-            <div role="tablist" aria-label="Show" className="bg-dash-muted grid grid-cols-3 rounded-full p-1 text-sm font-semibold sm:inline-grid">
-              {tabs.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === t.id}
-                  onClick={() => setTab(t.id)}
-                  className={`focus-visible:ring-dash-accent/40 flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 transition focus-visible:ring-2 focus-visible:outline-none sm:px-5 ${
-                    tab === t.id ? "bg-dash-card text-dash-foreground shadow-sm" : "text-dash-muted-foreground hover:text-dash-foreground"
-                  }`}
-                >
-                  {t.label}
-                  {"count" in t && t.count ? <span className="text-dash-muted-foreground text-xs tabular-nums">{t.count}</span> : null}
-                  <CountBadge n={t.badge} />
-                </button>
-              ))}
-            </div>
+        {notice ? (
+          <p role="status" className={`${CARD} text-dash-foreground flex items-center gap-2 px-5 py-3 text-sm`}>
+            <IconCheck size={16} /> {notice}
+          </p>
+        ) : null}
 
-            <div role="tabpanel" className="space-y-3">
-              {tab === "chats" ? (
-                threads.length ? (
-                  <PeerChatInbox threads={threads} />
-                ) : (
-                  <EmptyState
-                    icon={<IconChat size={22} />}
-                    title="No chats yet"
-                    body="When you offer help, or someone offers on your request, the chat shows up here."
-                    action={
-                      <Link href="/portal/jobs" className={SOFT}>
-                        Browse requests
-                      </Link>
-                    }
-                  />
-                )
-              ) : tab === "requests" ? (
-                myJobs.length ? (
-                  myJobs.map((job) => (
-                    <ManagedPostRow
-                      key={job.id}
-                      job={job}
-                      now={now}
-                      canManage={canManageOwn || canUseJobs}
-                      unread={unreadForJob(threads, job.publicId, reads)}
-                    />
-                  ))
-                ) : (
-                  <EmptyState
-                    icon={<IconInbox size={22} />}
-                    title="No requests yet"
-                    body="Ask for help with a diagram, slides, a circuit or anything else. Your name stays hidden."
-                    action={
-                      canUseJobs ? (
-                        <button type="button" onClick={openPostForm} className={PRIMARY}>
-                          <IconPlus size={16} /> Request help
-                        </button>
-                      ) : null
-                    }
-                  />
-                )
-              ) : myApplications.length ? (
-                myApplications.map((app) => (
-                  <article key={app.id} className={`${CARD} relative flex flex-wrap items-start justify-between gap-3 p-5 transition hover:shadow-md`}>
-                    <div className="min-w-0 flex-1 basis-64">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <StatusChip status={app.status} />
-                        <span className="text-dash-muted-foreground">{timeAgo(app.createdAt, now)}</span>
-                      </div>
-                      <h3 className="text-dash-foreground mt-2 text-base font-semibold break-words">
-                        {app.jobPublicId ? (
-                          <Link href={`/portal/jobs/${app.jobPublicId}`} className="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">
-                            {titleByJob.get(app.jobPublicId) ?? jobRefLabel(app.jobPublicId)}
-                          </Link>
-                        ) : (
-                          "Request"
-                        )}
-                      </h3>
-                      <p className="text-dash-muted-foreground mt-1 line-clamp-2 text-sm">{app.message}</p>
-                      {app.proposedTsh != null ? (
-                        <p className="text-dash-foreground mt-2 text-xs font-semibold">You proposed {formatTsh(app.proposedTsh)}</p>
-                      ) : null}
+        {actionItems.length ? (
+          <section aria-labelledby="needs-action" className={`${CARD} overflow-hidden`}>
+            <h2 id="needs-action" className="text-dash-foreground flex items-center gap-2 px-5 pt-4 pb-2 text-sm font-bold">
+              Needs your action
+              <span className="bg-dash-accent flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white tabular-nums">
+                {actionItems.length}
+              </span>
+            </h2>
+            <ul className="divide-dash-border divide-y">
+              {actionItems.map((item) => (
+                <li key={item.key}>
+                  <Link href={item.href} className="hover:bg-dash-muted/40 flex items-center gap-3 px-5 py-3.5 transition">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{item.role}</p>
+                      <p className="text-dash-foreground truncate text-sm font-semibold">{item.title}</p>
+                      <p className="text-dash-muted-foreground mt-0.5 text-xs">
+                        <span className="text-dash-foreground font-semibold">{item.stage.label}:</span> {item.stage.next}
+                      </p>
                     </div>
-                    {app.jobPublicId ? (
-                      <span aria-hidden className={`${SOFT} !py-1.5 !text-xs`}>
-                        Open →
-                      </span>
-                    ) : null}
-                  </article>
-                ))
-              ) : (
-                <EmptyState
-                  icon={<IconSend size={22} />}
-                  title="No offers yet"
-                  body="Browse requests and offer the help you can give. You chat anonymously before anyone is picked."
-                  action={
-                    <Link href="/portal/jobs" className={PRIMARY}>
-                      Browse requests
-                    </Link>
-                  }
-                />
-              )}
-            </div>
-          </div>
+                    <span aria-hidden className="text-dash-muted-foreground shrink-0 text-lg">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
-          <aside ref={formRef} className="scroll-mt-24 lg:sticky lg:top-24">
-            {canUseJobs ? <PostJobForm /> : <JobsPlanGate action="post" />}
-          </aside>
+        <div role="tablist" aria-label="Show" className="bg-dash-muted grid grid-cols-3 rounded-full p-1 text-sm font-semibold sm:inline-grid">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={`focus-visible:ring-dash-accent/40 flex items-center justify-center gap-1.5 rounded-full px-3 py-2 transition focus-visible:ring-2 focus-visible:outline-none sm:px-5 ${
+                tab === t.id ? "bg-dash-card text-dash-foreground shadow-sm" : "text-dash-muted-foreground hover:text-dash-foreground"
+              }`}
+            >
+              {t.label}
+              {"count" in t && t.count ? <span className="text-dash-muted-foreground text-xs tabular-nums">{t.count}</span> : null}
+              <CountBadge n={t.badge} />
+            </button>
+          ))}
+        </div>
+
+        <div role="tabpanel" className="space-y-3">
+          {tab === "chats" ? (
+            threads.length ? (
+              <PeerChatInbox threads={threads} />
+            ) : (
+              <EmptyState
+                icon={<IconChat size={22} />}
+                title="No chats yet"
+                body="When you offer help, or someone offers on your request, the chat shows up here."
+                action={
+                  <Link href="/portal/jobs" className={SOFT}>
+                    Browse requests
+                  </Link>
+                }
+              />
+            )
+          ) : tab === "requests" ? (
+            requestStages.length ? (
+              requestStages.map(({ job, stage }) => (
+                <ManagedPostRow
+                  key={job.id}
+                  job={job}
+                  stage={stage}
+                  now={now}
+                  canManage={canManageOwn || canUseJobs}
+                  unread={unreadForJob(threads, job.publicId, reads)}
+                />
+              ))
+            ) : (
+              <EmptyState
+                icon={<IconInbox size={22} />}
+                title="No requests yet"
+                body="Ask for help with a diagram, slides, a circuit or anything else. Your name stays hidden."
+                action={
+                  canUseJobs ? (
+                    <button type="button" onClick={() => setPostOpen(true)} className={PRIMARY}>
+                      <IconPlus size={16} /> Request help
+                    </button>
+                  ) : null
+                }
+              />
+            )
+          ) : offerStages.length ? (
+            offerStages.map(({ app, stage }) => (
+              <article key={app.id} className={`${CARD} relative p-4 transition hover:shadow-md sm:p-5`}>
+                <div className="flex items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <StagePill stage={stage} />
+                      <span className="text-dash-muted-foreground">{timeAgo(app.createdAt, now)}</span>
+                    </div>
+                    <h3 className="text-dash-foreground mt-2 text-base font-semibold break-words">
+                      {app.jobPublicId ? (
+                        <Link href={`/portal/jobs/${app.jobPublicId}`} className="after:absolute after:inset-0 after:rounded-2xl focus:outline-none">
+                          {app.jobTitle ?? titleByJob.get(app.jobPublicId) ?? jobRefLabel(app.jobPublicId)}
+                        </Link>
+                      ) : (
+                        "Request"
+                      )}
+                    </h3>
+                    <p className="text-dash-muted-foreground mt-1 text-sm">{stage.next}</p>
+                    {app.proposedTsh != null ? (
+                      <p className="text-dash-muted-foreground mt-1 text-xs">You proposed {formatTsh(app.proposedTsh)}</p>
+                    ) : null}
+                  </div>
+                  <span aria-hidden className="text-dash-muted-foreground mt-1 shrink-0 text-lg">
+                    →
+                  </span>
+                </div>
+              </article>
+            ))
+          ) : (
+            <EmptyState
+              icon={<IconSend size={22} />}
+              title="No offers yet"
+              body="Browse requests and offer the help you can give. You chat anonymously before anyone is picked."
+              action={
+                <Link href="/portal/jobs" className={PRIMARY}>
+                  Browse requests
+                </Link>
+              }
+            />
+          )}
         </div>
       </div>
+      {canUseJobs ? (
+        <PostJobDialog
+          open={postOpen}
+          onClose={() => setPostOpen(false)}
+          onPosted={(message) => {
+            setPostOpen(false);
+            setNotice(message);
+            setTab("requests");
+          }}
+        />
+      ) : null}
     </PolicyWall>
+  );
+}
+
+/** Stage badge: filled when it's your move, outlined when waiting, muted when finished. */
+function StagePill({ stage }: { stage: PeerStage }) {
+  const tone =
+    stage.tone === "action"
+      ? "bg-dash-accent border-dash-accent text-white"
+      : stage.tone === "wait"
+        ? "border-dash-border text-dash-foreground"
+        : "border-transparent bg-dash-muted text-dash-muted-foreground";
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${tone}`}>
+      {stage.tone === "done" ? <IconCheck size={11} /> : null}
+      {stage.label}
+    </span>
   );
 }
 
@@ -825,7 +905,19 @@ function EmptyState({
   );
 }
 
-function ManagedPostRow({ job, canManage, unread = 0, now }: { job: PortalJob; canManage: boolean; unread?: number; now: number }) {
+function ManagedPostRow({
+  job,
+  stage,
+  canManage,
+  unread = 0,
+  now,
+}: {
+  job: PortalJob;
+  stage: PeerStage;
+  canManage: boolean;
+  unread?: number;
+  now: number;
+}) {
   const [editing, setEditing] = useState(false);
   const canEdit = canManage && (job.status === "open" || job.status === "assigned");
 
@@ -834,16 +926,18 @@ function ManagedPostRow({ job, canManage, unread = 0, now }: { job: PortalJob; c
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1 basis-64">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <StatusChip status={job.status} />
-            <span className="bg-dash-muted text-dash-foreground rounded-full px-2.5 py-0.5 font-semibold">{job.categoryLabel}</span>
-            <span className="text-dash-muted-foreground">{timeAgo(job.createdAt, now)}</span>
+            <StagePill stage={stage} />
+            <span className="text-dash-muted-foreground">
+              {job.categoryLabel} · {timeAgo(job.createdAt, now)}
+            </span>
           </div>
           <h3 className="text-dash-foreground mt-2 text-base leading-snug font-semibold break-words sm:text-lg">
             <Link href={`/portal/jobs/${job.publicId}`} className="hover:underline">
               {job.title}
             </Link>
           </h3>
-          <p className="text-dash-muted-foreground mt-1 text-sm">
+          <p className="text-dash-foreground mt-1 text-sm">{stage.next}</p>
+          <p className="text-dash-muted-foreground mt-1 text-xs">
             <span className="text-dash-foreground font-semibold tabular-nums">{formatTsh(job.offerTsh)}</span> ·{" "}
             {job.priceMode === "negotiable" ? "Negotiable" : "Fixed price"}
           </p>
@@ -1402,9 +1496,68 @@ export function JobDetailPanel({
     if (initialChat) chatsRef.current?.scrollIntoView({ block: "start" });
   }, [initialChat]);
 
+  // Phone action bar: the one thing this person should do now (same wording as My requests).
+  const now = useNow();
+  const escrowRef = useRef<HTMLDivElement>(null);
+  const applyRef = useRef<HTMLDivElement>(null);
+  const [starting, startStart] = useTransition();
+  const [barNote, setBarNote] = useState<string | null>(null);
+  const started = events.some((e) => e.eventType === "helper_started");
+  const stageInfo: PeerStageInfo = {
+    escrowStatus: escrow?.status ?? null,
+    pendingOffers: applications.filter((a) => a.status === "pending").length,
+    deliveryDeadlineAt: escrow?.deliveryDeadlineAt ?? null,
+    reviewDeadlineAt: escrow?.reviewDeadlineAt ?? null,
+    revisionNote: escrow?.revisionNote ?? null,
+    started,
+    payoutStatus: escrow?.payoutStatus ?? null,
+  };
+  type BarAction = "escrow" | "pick" | "lock" | "start" | "chat" | "apply";
+  function runBarAction(action: BarAction) {
+    const go = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (action === "escrow") go(escrowRef.current);
+    else if (action === "lock") go(lockRef.current);
+    else if (action === "apply") go(applyRef.current);
+    else if (action === "chat") go(document.getElementById("peer-chat"));
+    else if (action === "pick") {
+      setMobilePane("list");
+      go(chatsRef.current);
+    } else if (action === "start" && escrow) {
+      startStart(async () => {
+        const res = await portalEscrowStartAction(escrow.publicId);
+        setBarNote(res.ok ? (res.message ?? null) : toUserError(res.message ?? ""));
+        if (res.ok) router.refresh();
+      });
+    }
+  }
+  let bar: { stage: PeerStage | null; text?: string; label?: string; action?: BarAction } | null = null;
+  if (posterInbox) {
+    const stage = posterStage(jobStatus, stageInfo, now);
+    const st = escrow?.status;
+    if (st === "delivered") bar = { stage, label: "Check & pay", action: "escrow" };
+    else if (st === "funded" && stageInfo.pendingOffers > 0) bar = { stage, label: "Pick a helper", action: "pick" };
+    else if (showLockCard && stageInfo.pendingOffers > 0 && st !== "awaiting_funds") bar = { stage, label: "Lock money", action: "lock" };
+    else bar = { stage };
+  } else if (escrow?.isHelper && myApplication) {
+    const stage = helperStage(myApplication.status, stageInfo, now);
+    if (escrow.status === "locked" && !started) bar = { stage, label: starting ? "Starting…" : "Start job", action: "start" };
+    else if (escrow.status === "locked") bar = { stage, label: "Upload files", action: "escrow" };
+    else bar = { stage };
+  } else if (helperApp) {
+    bar = { stage: helperStage(helperApp.status, stageInfo, now), label: "Open chat", action: "chat" };
+  } else if (showApplySlot && canUseJobs) {
+    bar = {
+      stage: null,
+      text: `${formatTsh(job.offerTsh)} · ${job.priceMode === "negotiable" ? "negotiable" : "fixed price"}`,
+      label: "Send offer",
+      action: "apply",
+    };
+  }
+  if (posterInbox && mobilePane === "chat") bar = null;
+
   return (
     <PolicyWall needed={needsPolicy}>
-      <div className="mx-auto max-w-6xl space-y-5 pb-12">
+      <div className={`mx-auto max-w-6xl space-y-5 ${bar ? "pb-28 lg:pb-12" : "pb-12"}`}>
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <ol className="text-dash-muted-foreground flex min-w-0 items-center gap-1.5">
             <li>
@@ -1477,14 +1630,16 @@ export function JobDetailPanel({
                 />
               </div>
             ) : escrow ? (
-              <JobEscrowPanel
-                escrow={escrow}
-                deliverables={deliverables}
-                events={events}
-                peerPayoutSaved={peerPayoutSaved}
-                savedPayout={savedPayout}
-                isStaff={isStaff}
-              />
+              <div ref={escrowRef} className="scroll-mt-24">
+                <JobEscrowPanel
+                  escrow={escrow}
+                  deliverables={deliverables}
+                  events={events}
+                  peerPayoutSaved={peerPayoutSaved}
+                  savedPayout={savedPayout}
+                  isStaff={isStaff}
+                />
+              </div>
             ) : null}
 
           {myApplication ? (
@@ -1498,7 +1653,7 @@ export function JobDetailPanel({
           ) : null}
 
             {posterInbox ? (
-              <section ref={chatsRef} className="scroll-mt-24 space-y-2">
+              <section ref={chatsRef} id="peer-chat" className="scroll-mt-24 space-y-2">
                 <p className="text-dash-muted-foreground text-xs">
                   {moneyLocked ? (
                     <>
@@ -1607,7 +1762,7 @@ export function JobDetailPanel({
           ) : null}
 
           {showApplySlot ? (
-              <div className="lg:hidden">{canUseJobs ? <ApplyForm job={job} /> : <JobsPlanGate action="apply" guest={guest} />}</div>
+              <div ref={applyRef} className="scroll-mt-24 lg:hidden">{canUseJobs ? <ApplyForm job={job} /> : <JobsPlanGate action="apply" guest={guest} />}</div>
           ) : null}
         </div>
 
@@ -1616,18 +1771,42 @@ export function JobDetailPanel({
               <div className="hidden lg:block">{canUseJobs ? <ApplyForm job={job} /> : <JobsPlanGate action="apply" guest={guest} />}</div>
           ) : null}
             {helperApp ? (
-            <MessageThread
-                key={helperApp.publicId}
-                applicationPublicId={helperApp.publicId}
-                initialMessages={messagesByApplicationPublicId[helperApp.publicId] ?? []}
-                threadFor={job.posterLabel}
-                canSend={false}
-                unlockOnReply={canUseJobs}
-              />
-          ) : null}
+              <div id="peer-chat" className="scroll-mt-24">
+                <MessageThread
+                  key={helperApp.publicId}
+                  applicationPublicId={helperApp.publicId}
+                  initialMessages={messagesByApplicationPublicId[helperApp.publicId] ?? []}
+                  threadFor={job.posterLabel}
+                  canSend={false}
+                  unlockOnReply={canUseJobs}
+                />
+              </div>
+            ) : null}
         </aside>
       </div>
       </div>
+
+      {bar ? (
+        <div className="border-dash-border bg-dash-card/95 supports-[backdrop-filter]:bg-dash-card/85 fixed inset-x-0 bottom-0 z-30 border-t px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.45)] backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            <div className="min-w-0 flex-1" role="status">
+              {bar.stage ? (
+                <>
+                  <p className="text-dash-foreground truncate text-sm font-bold">{bar.stage.label}</p>
+                  <p className="text-dash-muted-foreground line-clamp-2 text-xs leading-snug">{barNote ?? bar.stage.next}</p>
+                </>
+              ) : (
+                <p className="text-dash-foreground text-sm font-bold tabular-nums">{bar.text}</p>
+              )}
+            </div>
+            {bar.label && bar.action ? (
+              <button type="button" onClick={() => runBarAction(bar.action!)} disabled={starting} className={`${PRIMARY} shrink-0 !px-4 !py-2.5`}>
+                {bar.label}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </PolicyWall>
   );
 }

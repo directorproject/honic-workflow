@@ -10,6 +10,7 @@ import {
   portalEscrowPreviewTokenAction,
   portalEscrowRegisterUploadAction,
   portalEscrowRevisionAction,
+  portalEscrowStartAction,
   portalEscrowUploadUrlAction,
   portalSavePeerPayoutAction,
   portalUseSavedPayoutAction,
@@ -82,7 +83,14 @@ const STEP_SHORT: Record<string, string> = {
 /** One plain sentence for the person looking at the panel. */
 function nextStepText(
   escrow: PortalJobEscrow,
-  opts: { peerPayoutSaved: boolean; deliverH: number | null; reviewH: number | null; hasPreview: boolean; hasFinal: boolean },
+  opts: {
+    peerPayoutSaved: boolean;
+    deliverH: number | null;
+    reviewH: number | null;
+    hasPreview: boolean;
+    hasFinal: boolean;
+    started: boolean;
+  },
 ): { title: string; body: string } {
   const { status } = escrow;
   const deliver = opts.deliverH != null ? leftLabel(opts.deliverH) : `${ESCROW_DELIVERY_HOURS}h`;
@@ -91,8 +99,16 @@ function nextStepText(
     return { title: "Honic is reviewing", body: "A dispute is open. Honic checks the chat and files, then releases or refunds the money." };
   }
   if (escrow.isHelper) {
+    if (status === "locked" && !opts.started) {
+      return {
+        title: "You're selected! Start the job",
+        body: opts.peerPayoutSaved
+          ? "Tap Start job so the poster knows you're on it. Not sure about something? Ask in the chat first."
+          : "Set where we pay you, then tap Start job. Not sure about something? Ask in the chat first.",
+      };
+    }
     if (status === "locked" && !opts.peerPayoutSaved) {
-      return { title: "You were picked. Set where we pay you", body: "Choose your payout number, then start the work." };
+      return { title: "Set where we pay you", body: "Choose your payout number so we can pay you when the poster releases." };
     }
     if (status === "locked") {
       const missing = !opts.hasPreview && !opts.hasFinal ? "a preview image and the final file" : !opts.hasPreview ? "the preview image" : "the final file";
@@ -104,15 +120,24 @@ function nextStepText(
     if (status === "delivered") {
       return { title: "Waiting for the poster to check", body: `If they don't respond in ${review}, the money is released to you automatically.` };
     }
-    if (status === "released") return { title: "Payment released", body: "Your payout is queued to your saved number." };
+    if (status === "released") {
+      return escrow.payoutStatus === "paid"
+        ? { title: "Money sent", body: "Your payment was sent to your payout number. Thanks for helping!" }
+        : { title: "Payment released", body: "The poster confirmed. Honic is sending the money to your payout number." };
+    }
     if (status === "refunded") return { title: "The poster was refunded", body: "This job has ended without payment." };
     return { title: escrowStatusLabel(status), body: "" };
   }
   if (escrow.isPoster) {
     if (status === "awaiting_funds") return { title: "Approve the payment on your phone", body: "Enter your mobile-money PIN. This updates by itself." };
     if (status === "funded") return { title: "Pick a helper", body: "Your money is locked. Open a helper's chat below and tap Pick." };
+    if (status === "locked" && escrow.revisionNote) {
+      return { title: "Fix requested", body: `Waiting for the helper to send updated files (${deliver} left).` };
+    }
     if (status === "locked") {
-      return { title: "The helper is working", body: `They have ${deliver} to upload a preview and the final file, or you get a full refund.` };
+      return opts.started
+        ? { title: "The helper is working", body: `They have ${deliver} to upload a preview and the final file, or you get a full refund.` }
+        : { title: "Waiting for the helper to start", body: `They've been told they're picked. Files are due within ${deliver}.` };
     }
     if (status === "delivered") {
       return { title: "Check the work", body: `Look at the preview, then release payment or ask for a fix. Auto-release in ${review}.` };
@@ -146,7 +171,15 @@ export function JobEscrowPanel({
   const steps = peerHelpActivitySteps(escrow, deliverables);
   const reviewH = escrow.status === "delivered" ? hoursLeft(escrow.reviewDeadlineAt, now) : null;
   const deliverH = escrow.status === "locked" ? hoursLeft(escrow.deliveryDeadlineAt, now) : null;
-  const next = nextStepText(escrow, { peerPayoutSaved, deliverH, reviewH, hasPreview: Boolean(preview), hasFinal: Boolean(finalFile) });
+  const started = events.some((e) => e.eventType === "helper_started");
+  const next = nextStepText(escrow, {
+    peerPayoutSaved,
+    deliverH,
+    reviewH,
+    hasPreview: Boolean(preview),
+    hasFinal: Boolean(finalFile),
+    started,
+  });
   const working = escrow.status === "locked" || escrow.status === "delivered";
   const clock =
     deliverH != null ? `${leftLabel(deliverH)} to deliver` : reviewH != null ? `${leftLabel(reviewH)} to check` : null;
@@ -205,7 +238,16 @@ export function JobEscrowPanel({
           <PickedPayoutCard amountTsh={escrow.amountTsh} savedPayout={savedPayout} />
         ) : null}
 
-        {escrow.isHelper && working ? (
+        {escrow.isHelper && escrow.status === "locked" ? (
+          <div className="flex flex-wrap gap-2">
+            {!started ? <StartJobButton escrowPublicId={escrow.publicId} /> : null}
+            <a href="#peer-chat" className={`${SOFT} flex-1 sm:flex-none`}>
+              Ask the poster
+            </a>
+          </div>
+        ) : null}
+
+        {escrow.isHelper && working && (started || preview || finalFile || escrow.revisionNote) ? (
           <HelperUploadZone
             escrowPublicId={escrow.publicId}
             hasPreview={Boolean(preview)}
@@ -264,6 +306,32 @@ export function JobEscrowPanel({
         </ul>
       </details>
     </section>
+  );
+}
+
+function StartJobButton({ escrowPublicId }: { escrowPublicId: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [status, setStatus] = useState<PortalResult | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        disabled={pending}
+        className={`${PRIMARY} flex-1 sm:flex-none`}
+        onClick={() => {
+          setStatus(null);
+          startTransition(async () => {
+            const res = await portalEscrowStartAction(escrowPublicId);
+            setStatus(res);
+            if (res.ok) router.refresh();
+          });
+        }}
+      >
+        {pending ? "Starting…" : "Start job"}
+      </button>
+      {status && !status.ok ? <p className="w-full text-xs text-red-600">{toUserError(status.message ?? "")}</p> : null}
+    </>
   );
 }
 

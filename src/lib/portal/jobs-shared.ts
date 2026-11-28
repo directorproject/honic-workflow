@@ -37,6 +37,8 @@ export type PortalJobApplication = {
   jobId: string;
   /** Job public id for links (when loaded with join). */
   jobPublicId: string | null;
+  /** Job title when loaded with join (helper's offers list). */
+  jobTitle?: string | null;
   applicantPublicId: string;
   applicantLabel: string;
   message: string;

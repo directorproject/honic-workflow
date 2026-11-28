@@ -65,7 +65,11 @@ function asJob(row: Record<string, unknown>, viewerId: string | null): PortalJob
 
 function asApplication(row: Record<string, unknown>, viewerId: string | null): PortalJobApplication {
   const applicantPublicId = String(row.applicant_public_id ?? "");
-  const nestedRaw = row.portal_jobs as { public_id?: string } | { public_id?: string }[] | null | undefined;
+  const nestedRaw = row.portal_jobs as
+    | { public_id?: string; title?: string }
+    | { public_id?: string; title?: string }[]
+    | null
+    | undefined;
   const nestedJob = Array.isArray(nestedRaw) ? nestedRaw[0] : nestedRaw;
   const jobPublicId =
     (typeof row.job_public_id === "string" && row.job_public_id) ||
@@ -75,6 +79,7 @@ function asApplication(row: Record<string, unknown>, viewerId: string | null): P
     publicId: String(row.public_id ?? ""),
     jobId: String(row.job_id ?? ""),
     jobPublicId,
+    jobTitle: nestedJob?.title ? String(nestedJob.title) : null,
     applicantPublicId,
     applicantLabel: anonymousLabel(applicantPublicId, "Helper"),
     message: String(row.message ?? ""),
@@ -182,7 +187,7 @@ export async function listMyApplications(db: SupabaseClient, userId: string): Pr
   const { data, error } = await db
     .from("portal_job_applications")
     .select(
-      "id, public_id, job_id, applicant_user_id, applicant_public_id, message, proposed_tsh, status, created_at, portal_jobs ( public_id )",
+      "id, public_id, job_id, applicant_user_id, applicant_public_id, message, proposed_tsh, status, created_at, portal_jobs ( public_id, title )",
     )
     .eq("applicant_user_id", userId)
     .order("created_at", { ascending: false })

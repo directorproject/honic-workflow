@@ -32,6 +32,7 @@ import {
   listDeliverablesForEscrow,
   listEscrowEvents,
   loadPeerPayoutAccount,
+  markHelperStarted,
   markPeerPayoutStatus,
   openEscrowDispute,
   reconcileAwaitingJobEscrow,
@@ -633,6 +634,20 @@ export async function portalMarkJobTakenAction(jobPublicId: string): Promise<Por
   }
 }
 
+/** Helper: "Start job" so the poster knows work has begun. */
+export async function portalEscrowStartAction(escrowPublicId: string): Promise<PortalResult> {
+  try {
+    const { user, db } = await requireStudent();
+    if (!peerHelpAccepted(user)) return { ok: false, message: peerHelpRulesError() };
+    const result = await markHelperStarted(db, { userId: user.id, escrowPublicId: String(escrowPublicId ?? "") });
+    if (!result.ok) return { ok: false, message: result.message };
+    revalidatePath("/portal/jobs/mine");
+    return { ok: true, message: "Started. The poster has been told. Ask them anything in the chat." };
+  } catch (err) {
+    return { ok: false, message: toUserError(err, "Could not start the job. Please try again.") };
+  }
+}
+
 export async function portalEscrowConfirmAction(escrowPublicId: string): Promise<PortalResult> {
   try {
     const { user, db } = await requireStudent();
@@ -644,7 +659,7 @@ export async function portalEscrowConfirmAction(escrowPublicId: string): Promise
     if (!result.ok) return { ok: false, message: result.message };
     revalidatePath("/portal/jobs");
     revalidatePath("/portal/jobs/mine");
-    return { ok: true, message: "Confirmed. Final file unlocked. Helper payout is queued." };
+    return { ok: true, message: "Paid. Your final file is unlocked and the helper has been told." };
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : "Could not confirm." };
   }

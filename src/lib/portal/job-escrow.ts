@@ -17,6 +17,7 @@ import {
   type EscrowActorRole,
   type EscrowStatus,
   type JobPayoutStatus,
+  type PeerStageInfo,
   type PortalJobDeliverableMeta,
   type PortalJobEscrow,
   type PortalJobEscrowEvent,
@@ -29,6 +30,7 @@ import {
   sealPayoutAccount,
 } from "@/lib/portal/payout-accounts";
 import { PAYMENT_NETWORKS } from "@/lib/portal/config";
+import { notifyJobParty } from "@/lib/portal/job-notifications";
 import { fetchSnippePayment, snippeConfigured, toSnippePhone } from "@/lib/payments/snippe";
 
 export {
@@ -78,6 +80,33 @@ async function logEscrowEvent(
   });
   if (error && !missingEscrow(error.message)) {
     console.warn("[peer-help] activity log failed", error.message);
+  }
+}
+
+/** Notify the poster or helper of an escrow step. Loads the job for the title/link. Never throws. */
+async function notifyEscrowParty(
+  db: SupabaseClient,
+  escrow: Record<string, unknown>,
+  target: "poster" | "helper",
+  title: string,
+  body: string,
+): Promise<void> {
+  try {
+    const raw = target === "poster" ? escrow.poster_user_id : escrow.helper_user_id;
+    if (!raw) return;
+    const { data: job } = await db.from("portal_jobs").select("id, public_id, title").eq("id", escrow.job_id).maybeSingle();
+    if (!job) return;
+    await notifyJobParty(db, {
+      userId: String(raw),
+      jobId: String(job.id),
+      jobPublicId: String(job.public_id),
+      jobTitle: String(job.title ?? ""),
+      applicationId: escrow.application_id ? String(escrow.application_id) : null,
+      title,
+      body,
+    });
+  } catch (err) {
+    console.warn("[peer-help] notify failed", err);
   }
 }
 
@@ -182,7 +211,12 @@ export async function getEscrowForJob(
   ) {
     return null;
   }
-  return asEscrow(row, viewerId);
+  const escrow = asEscrow(row, viewerId);
+  if (escrow.status === "released") {
+    const { data: payout } = await db.from("portal_job_payouts").select("status").eq("escrow_id", escrow.id).maybeSingle();
+    escrow.payoutStatus = payout?.status ? (String(payout.status) as JobPayoutStatus) : null;
+  }
+  return escrow;
 }
 
 /** Staff: load escrow without being poster/helper. */
@@ -819,9 +853,108 @@ export async function registerDeliverable(
       actorRole: "helper",
       message: `Both files in. Poster check open for ~${ESCROW_REVIEW_HOURS}h (then auto-release).`,
     });
+    await notifyEscrowParty(
+      db,
+      escrow as Record<string, unknown>,
+      "poster",
+      "Files are ready to check",
+      `The helper uploaded the preview and final file. Check the preview, then release payment or ask for a fix within ${ESCROW_REVIEW_HOURS}h.`,
+    );
   }
 
   return { ok: true };
+}
+
+/** Helper taps "Start job": logs it once and tells the poster. */
+export async function markHelperStarted(
+  db: SupabaseClient,
+  input: { userId: string; escrowPublicId: string },
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { data: escrow } = await db.from("portal_job_escrows").select("*").eq("public_id", input.escrowPublicId).maybeSingle();
+  if (!escrow) return { ok: false, message: "Job not found." };
+  if (String(escrow.helper_user_id) !== input.userId) return { ok: false, message: "Only the selected helper can start this job." };
+  if (String(escrow.status) !== "locked") return { ok: false, message: "This job can't be started right now." };
+  const { data: already } = await db
+    .from("portal_job_escrow_events")
+    .select("id")
+    .eq("escrow_id", escrow.id)
+    .eq("event_type", "helper_started")
+    .limit(1)
+    .maybeSingle();
+  if (already) return { ok: true };
+  await logEscrowEvent(db, {
+    escrowId: String(escrow.id),
+    eventType: "helper_started",
+    actorRole: "helper",
+    message: "Helper started the job.",
+  });
+  await notifyEscrowParty(
+    db,
+    escrow as Record<string, unknown>,
+    "poster",
+    "Your helper started",
+    "The helper started working on your request. You can chat with them any time.",
+  );
+  return { ok: true };
+}
+
+/**
+ * Stage facts for every request the user posted or offered on, keyed by job public id.
+ * Powers the "Needs your action" list and the stage line on each row.
+ */
+export async function listPeerHelpStages(db: SupabaseClient, userId: string): Promise<Record<string, PeerStageInfo>> {
+  const out: Record<string, PeerStageInfo> = {};
+  try {
+    const [{ data: myJobs }, { data: myApps }] = await Promise.all([
+      db.from("portal_jobs").select("id, public_id").eq("poster_user_id", userId).limit(60),
+      db.from("portal_job_applications").select("job_id").eq("applicant_user_id", userId).limit(60),
+    ]);
+    const myJobIds = (myJobs ?? []).map((j) => String(j.id));
+    const jobIds = [...new Set([...myJobIds, ...(myApps ?? []).map((a) => String(a.job_id))])];
+    if (!jobIds.length) return out;
+
+    const [{ data: jobs }, { data: escrows }, { data: pending }] = await Promise.all([
+      db.from("portal_jobs").select("id, public_id").in("id", jobIds),
+      db
+        .from("portal_job_escrows")
+        .select("id, job_id, status, delivery_deadline_at, review_deadline_at, revision_note")
+        .in("job_id", jobIds),
+      myJobIds.length
+        ? db.from("portal_job_applications").select("job_id").in("job_id", myJobIds).eq("status", "pending")
+        : Promise.resolve({ data: [] as { job_id: string }[] }),
+    ]);
+    const escrowIds = (escrows ?? []).map((e) => String(e.id));
+    const [{ data: started }, { data: payouts }] = await Promise.all([
+      escrowIds.length
+        ? db.from("portal_job_escrow_events").select("escrow_id").in("escrow_id", escrowIds).eq("event_type", "helper_started")
+        : Promise.resolve({ data: [] as { escrow_id: string }[] }),
+      escrowIds.length
+        ? db.from("portal_job_payouts").select("escrow_id, status").in("escrow_id", escrowIds)
+        : Promise.resolve({ data: [] as { escrow_id: string; status: string }[] }),
+    ]);
+
+    const startedSet = new Set((started ?? []).map((e) => String(e.escrow_id)));
+    const payoutBy = new Map((payouts ?? []).map((p) => [String(p.escrow_id), String(p.status) as JobPayoutStatus]));
+    const escrowByJob = new Map((escrows ?? []).map((e) => [String(e.job_id), e]));
+    const pendingByJob = new Map<string, number>();
+    for (const a of pending ?? []) pendingByJob.set(String(a.job_id), (pendingByJob.get(String(a.job_id)) ?? 0) + 1);
+
+    for (const j of jobs ?? []) {
+      const e = escrowByJob.get(String(j.id));
+      out[String(j.public_id)] = {
+        escrowStatus: e ? (String(e.status) as EscrowStatus) : null,
+        pendingOffers: pendingByJob.get(String(j.id)) ?? 0,
+        deliveryDeadlineAt: e?.delivery_deadline_at ? String(e.delivery_deadline_at) : null,
+        reviewDeadlineAt: e?.review_deadline_at ? String(e.review_deadline_at) : null,
+        revisionNote: e?.revision_note ? String(e.revision_note) : null,
+        started: e ? startedSet.has(String(e.id)) : false,
+        payoutStatus: e ? (payoutBy.get(String(e.id)) ?? null) : null,
+      };
+    }
+  } catch (err) {
+    console.warn("[peer-help] stages failed", err);
+  }
+  return out;
 }
 
 export async function confirmEscrowDelivery(
@@ -898,6 +1031,13 @@ export async function requestEscrowRevision(
     message: `Poster requested a fix: ${note.slice(0, 200)}`,
     meta: { revisionCount: count + 1 },
   });
+  await notifyEscrowParty(
+    db,
+    escrow as Record<string, unknown>,
+    "helper",
+    "The poster asked for a fix",
+    `“${note.slice(0, 200)}” Upload updated files within ${ESCROW_REVISION_EXTRA_HOURS}h.`,
+  );
   return { ok: true };
 }
 
@@ -940,6 +1080,13 @@ export async function openEscrowDispute(
     actorRole: isPoster ? "poster" : "helper",
     message: `Dispute opened: ${reason.slice(0, 200)}`,
   });
+  await notifyEscrowParty(
+    db,
+    escrow as Record<string, unknown>,
+    isPoster ? "helper" : "poster",
+    "A dispute was opened",
+    "Honic will review the chat and files, then release or refund the money.",
+  );
   return { ok: true };
 }
 
@@ -1040,6 +1187,16 @@ async function releaseEscrow(
         ? "Auto-released after review window. Helper payout queued."
         : "Escrow released. Final unlocked and helper payout queued.",
   });
+  await notifyEscrowParty(
+    db,
+    escrow,
+    "helper",
+    "Payment released",
+    `${amount.toLocaleString("en-TZ")} TSh was released to you. Honic is sending it to your payout number.`,
+  );
+  if (actor !== "poster") {
+    await notifyEscrowParty(db, escrow, "poster", "Payment released", "The money was released and your final file is ready to download.");
+  }
 
   return { ok: true };
 }
@@ -1071,6 +1228,8 @@ async function refundEscrow(
         ? "Auto-refunded — helper did not deliver before the deadline."
         : "Escrow refunded to poster.",
   });
+  await notifyEscrowParty(db, escrow, "poster", "You were refunded", "Your locked money is being returned to you.");
+  await notifyEscrowParty(db, escrow, "helper", "Job ended with a refund", "The poster was refunded, so this job has ended without payment.");
 
   return { ok: true };
 }
@@ -1275,6 +1434,18 @@ export async function markPeerPayoutStatus(
   if (error) return { ok: false, message: error.message };
   if (!data) return { ok: false, message: "Payout not found or already paid." };
 
+  if (data.escrow_id && input.status === "paid") {
+    const { data: esc } = await db.from("portal_job_escrows").select("*").eq("id", data.escrow_id).maybeSingle();
+    if (esc) {
+      await notifyEscrowParty(
+        db,
+        esc as Record<string, unknown>,
+        "helper",
+        "Money sent",
+        "Your peer-help payment was sent to your payout number. Thank you for helping!",
+      );
+    }
+  }
   if (data.escrow_id) {
     await logEscrowEvent(db, {
       escrowId: String(data.escrow_id),
