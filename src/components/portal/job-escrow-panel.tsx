@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 
 import type { PortalResult } from "@/app/portal/auth-actions";
 import {
@@ -14,6 +14,7 @@ import {
   portalSavePeerPayoutAction,
   portalUseSavedPayoutAction,
 } from "@/app/portal/job-actions";
+import { IconCheck, IconClock, IconShield } from "@/components/zimamoto/icons";
 import { PAYMENT_NETWORKS } from "@/lib/portal/config";
 import {
   ESCROW_DELIVERY_HOURS,
@@ -47,6 +48,82 @@ async function sha256Hex(file: File): Promise<string> {
     .join("");
 }
 
+function subscribeMinute(onTick: () => void) {
+  const t = window.setInterval(onTick, 60_000);
+  return () => window.clearInterval(t);
+}
+/** Current time rounded to the minute (0 during server render). */
+function useNow(): number {
+  return useSyncExternalStore(
+    subscribeMinute,
+    () => Math.floor(Date.now() / 60_000) * 60_000,
+    () => 0,
+  );
+}
+
+function hoursLeft(iso: string | null, now: number): number | null {
+  if (!iso || !now) return null;
+  return Math.max(0, Math.ceil((Date.parse(iso) - now) / 3_600_000));
+}
+
+function leftLabel(h: number): string {
+  if (h <= 1) return "under 1h";
+  if (h < 48) return `${h}h`;
+  return `${Math.round(h / 24)} days`;
+}
+
+const STEP_SHORT: Record<string, string> = {
+  fund: "Money locked",
+  upload: "Work & files",
+  check: "Check",
+  done: "Paid",
+};
+
+/** One plain sentence for the person looking at the panel. */
+function nextStepText(
+  escrow: PortalJobEscrow,
+  opts: { peerPayoutSaved: boolean; deliverH: number | null; reviewH: number | null; hasPreview: boolean; hasFinal: boolean },
+): { title: string; body: string } {
+  const { status } = escrow;
+  const deliver = opts.deliverH != null ? leftLabel(opts.deliverH) : `${ESCROW_DELIVERY_HOURS}h`;
+  const review = opts.reviewH != null ? leftLabel(opts.reviewH) : `${ESCROW_REVIEW_HOURS}h`;
+  if (status === "disputed") {
+    return { title: "Honic is reviewing", body: "A dispute is open. Honic checks the chat and files, then releases or refunds the money." };
+  }
+  if (escrow.isHelper) {
+    if (status === "locked" && !opts.peerPayoutSaved) {
+      return { title: "You were picked. Set where we pay you", body: "Choose your payout number, then start the work." };
+    }
+    if (status === "locked") {
+      const missing = !opts.hasPreview && !opts.hasFinal ? "a preview image and the final file" : !opts.hasPreview ? "the preview image" : "the final file";
+      return {
+        title: escrow.revisionNote ? "Fix requested: update your files" : `Upload ${missing}`,
+        body: `You have ${deliver} left. If nothing is uploaded in time, the poster is refunded.`,
+      };
+    }
+    if (status === "delivered") {
+      return { title: "Waiting for the poster to check", body: `If they don't respond in ${review}, the money is released to you automatically.` };
+    }
+    if (status === "released") return { title: "Payment released", body: "Your payout is queued to your saved number." };
+    if (status === "refunded") return { title: "The poster was refunded", body: "This job has ended without payment." };
+    return { title: escrowStatusLabel(status), body: "" };
+  }
+  if (escrow.isPoster) {
+    if (status === "awaiting_funds") return { title: "Approve the payment on your phone", body: "Enter your mobile-money PIN. This updates by itself." };
+    if (status === "funded") return { title: "Pick a helper", body: "Your money is locked. Open a helper's chat below and tap Pick." };
+    if (status === "locked") {
+      return { title: "The helper is working", body: `They have ${deliver} to upload a preview and the final file, or you get a full refund.` };
+    }
+    if (status === "delivered") {
+      return { title: "Check the work", body: `Look at the preview, then release payment or ask for a fix. Auto-release in ${review}.` };
+    }
+    if (status === "released") return { title: "Done", body: "Payment released. Your final file is ready to download." };
+    if (status === "refunded") return { title: "You were refunded", body: "Your money is on its way back to you." };
+    return { title: escrowStatusLabel(status), body: "" };
+  }
+  return { title: escrowStatusLabel(status), body: "" };
+}
+
 export function JobEscrowPanel({
   escrow,
   deliverables,
@@ -63,168 +140,196 @@ export function JobEscrowPanel({
   savedPayout?: { network: string; phoneTail: string } | null;
   isStaff?: boolean;
 }) {
+  const now = useNow();
   const preview = deliverables.find((d) => d.kind === "preview") ?? null;
   const finalFile = deliverables.find((d) => d.kind === "final") ?? null;
   const steps = peerHelpActivitySteps(escrow, deliverables);
-  const reviewMs = escrow.reviewDeadlineAt ? new Date(escrow.reviewDeadlineAt).getTime() : null;
-  const deliveryMs = escrow.deliveryDeadlineAt ? new Date(escrow.deliveryDeadlineAt).getTime() : null;
-  const reviewHoursLeft =
-    reviewMs && escrow.status === "delivered" ? Math.max(0, Math.ceil((reviewMs - Date.now()) / 3600000)) : null;
-  const deliveryHoursLeft =
-    deliveryMs && escrow.status === "locked" ? Math.max(0, Math.ceil((deliveryMs - Date.now()) / 3600000)) : null;
+  const reviewH = escrow.status === "delivered" ? hoursLeft(escrow.reviewDeadlineAt, now) : null;
+  const deliverH = escrow.status === "locked" ? hoursLeft(escrow.deliveryDeadlineAt, now) : null;
+  const next = nextStepText(escrow, { peerPayoutSaved, deliverH, reviewH, hasPreview: Boolean(preview), hasFinal: Boolean(finalFile) });
+  const working = escrow.status === "locked" || escrow.status === "delivered";
+  const clock =
+    deliverH != null ? `${leftLabel(deliverH)} to deliver` : reviewH != null ? `${leftLabel(reviewH)} to check` : null;
 
   return (
-    <section className={`${CARD} space-y-4 p-5`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-dash-muted-foreground text-xs font-semibold tracking-wide uppercase">Protected escrow</p>
-          <h2 className="text-dash-foreground mt-1 text-lg font-bold">{escrowStatusLabel(escrow.status)}</h2>
-          <p className="text-dash-muted-foreground mt-1 text-sm">
-            Locked amount <span className="text-dash-foreground font-semibold tabular-nums">{formatTsh(escrow.amountTsh)}</span>
-            {reviewHoursLeft != null ? ` · auto-release in ~${reviewHoursLeft}h if no action` : null}
-            {deliveryHoursLeft != null ? ` · deliver within ~${deliveryHoursLeft}h or auto-refund` : null}
+    <section className={`${CARD} overflow-hidden`} aria-label="Protected payment">
+      {/* Amount + plain status */}
+      <div className="flex flex-wrap items-start justify-between gap-3 p-5">
+        <div className="min-w-0">
+          <p className="text-dash-muted-foreground flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase">
+            <IconShield size={13} /> Protected payment
           </p>
+          <p className="text-dash-foreground mt-1.5 text-3xl leading-none font-bold tabular-nums">{formatTsh(escrow.amountTsh)}</p>
+          <p className="text-dash-muted-foreground mt-1.5 text-sm">{escrowStatusLabel(escrow.status)}</p>
         </div>
-        <span className="rounded-full bg-dash-muted px-3 py-1 text-[11px] font-semibold text-dash-muted-foreground">
-          ESC {escrow.publicId.slice(0, 8)}
-        </span>
+        <div className="flex w-full items-center gap-3 sm:w-auto sm:flex-col sm:items-end sm:gap-1.5">
+          {clock ? (
+            <span className="border-dash-border text-dash-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tabular-nums">
+              <IconClock size={13} /> {clock}
+            </span>
+          ) : null}
+          <span className="text-dash-muted-foreground text-[11px] tabular-nums">Ref {escrow.publicId.slice(0, 8)}</span>
+        </div>
       </div>
 
-      {escrow.isHelper && !peerPayoutSaved && (escrow.status === "locked" || escrow.status === "delivered") ? (
-        <PickedPayoutCard amountTsh={escrow.amountTsh} savedPayout={savedPayout} />
-      ) : null}
+      <div className="px-5 pb-5">
+        <StepLine steps={steps} refunded={escrow.status === "refunded"} />
+      </div>
 
-      <PeerHelpActivityTrack steps={steps} />
-      <SharedActivityFeed events={events} />
+      {/* What the viewer should do now */}
+      <div className="border-dash-border bg-dash-muted/30 space-y-4 border-t p-5">
+        <div>
+          <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-[0.16em] uppercase">
+            {escrow.isPoster || escrow.isHelper ? "Your next step" : "Status"}
+          </p>
+          <p className="text-dash-foreground mt-1 text-base font-bold">{next.title}</p>
+          {next.body ? <p className="text-dash-muted-foreground mt-0.5 text-sm leading-relaxed">{next.body}</p> : null}
+        </div>
 
-      {escrow.revisionNote && escrow.status === "locked" ? (
-        <p className="rounded-xl border border-dash-border bg-amber-500/10 px-3 py-2 text-xs text-dash-foreground">
-          <span className="font-semibold">Needs fix{escrow.revisionCount ? ` (${escrow.revisionCount}/${ESCROW_MAX_REVISIONS})` : ""}:</span>{" "}
-          {escrow.revisionNote}
-        </p>
-      ) : null}
+        {escrow.revisionNote && escrow.status === "locked" ? (
+          <p className="border-dash-foreground bg-dash-card text-dash-foreground rounded-r-xl border-l-4 px-3 py-2 text-sm">
+            <span className="font-semibold">
+              Fix requested{escrow.revisionCount ? ` (${escrow.revisionCount}/${ESCROW_MAX_REVISIONS})` : ""}:
+            </span>{" "}
+            {escrow.revisionNote}
+          </p>
+        ) : null}
 
-      {escrow.isPoster && (escrow.status === "funded" || escrow.status === "locked" || escrow.status === "delivered") ? (
-        <p className="rounded-xl border border-dash-border bg-dash-muted/30 px-3 py-2 text-xs text-dash-foreground">
-          <span className="font-semibold">Your money:</span> {formatTsh(escrow.amountTsh)} is held by Honic escrow — not sent to the
-          helper yet. It only moves after you release, auto-release, refund, or a Honic dispute decision.
-        </p>
-      ) : null}
+        {escrow.status === "disputed" && escrow.disputeReason ? (
+          <p className="border-dash-foreground bg-dash-card text-dash-foreground rounded-r-xl border-l-4 px-3 py-2 text-sm">
+            <span className="font-semibold">Dispute reason:</span> {escrow.disputeReason}
+          </p>
+        ) : null}
 
-      {escrow.isHelper && (escrow.status === "locked" || escrow.status === "delivered") ? (
-        <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-950">
-          <span className="font-semibold">Poster locked {formatTsh(escrow.amountTsh)}.</span> You can work with confidence — funds
-          are held until poster check (or auto-release). Keep chatting on this page, then upload preview + final when done.
-        </p>
-      ) : null}
+        {escrow.isHelper && !peerPayoutSaved && working ? (
+          <PickedPayoutCard amountTsh={escrow.amountTsh} savedPayout={savedPayout} />
+        ) : null}
 
-      <ul className="text-dash-muted-foreground grid gap-1.5 text-xs leading-relaxed">
-        <li>Money stays locked until confirm, auto-release, refund, or Honic dispute decision.</li>
-        <li>Helper uploads a watermarked preview + final. Poster checks the preview only until release.</li>
-        <li>
-          Delivery window ~{ESCROW_DELIVERY_HOURS}h after lock; poster check ~{ESCROW_REVIEW_HOURS}h (then auto-release).
-        </li>
-        <li>Chat stays open while the job is active. Messages are cleared ~96h after the job finishes to save storage.</li>
-      </ul>
+        {escrow.isHelper && working ? (
+          <HelperUploadZone
+            escrowPublicId={escrow.publicId}
+            hasPreview={Boolean(preview)}
+            hasFinal={Boolean(finalFile)}
+            revisionNote={escrow.status === "locked" ? escrow.revisionNote : null}
+          />
+        ) : null}
 
-      {escrow.isHelper && (escrow.status === "locked" || escrow.status === "delivered") ? (
-        <HelperUploadZone
-          escrowPublicId={escrow.publicId}
-          hasPreview={Boolean(preview)}
-          hasFinal={Boolean(finalFile)}
-          revisionNote={escrow.status === "locked" ? escrow.revisionNote : null}
-        />
-      ) : null}
+        {escrow.isHelper && !peerPayoutSaved && !working ? <PeerPayoutForm /> : null}
 
-      {escrow.isHelper && !peerPayoutSaved && escrow.status !== "locked" && escrow.status !== "delivered" ? <PeerPayoutForm /> : null}
+        {preview && (escrow.isPoster || escrow.isHelper) && ["delivered", "disputed", "released"].includes(escrow.status) ? (
+          <SecurePreviewVault deliverablePublicId={preview.publicId} watermarkHint={`NEXIS·${escrow.publicId.slice(0, 8)}`} />
+        ) : null}
 
-      {preview && (escrow.isPoster || escrow.isHelper) && ["delivered", "disputed", "released"].includes(escrow.status) ? (
-        <SecurePreviewVault deliverablePublicId={preview.publicId} watermarkHint={`NEXIS·${escrow.publicId.slice(0, 8)}`} />
-      ) : null}
+        {escrow.isPoster && escrow.status === "delivered" ? (
+          <PosterReviewActions escrowPublicId={escrow.publicId} revisionCount={escrow.revisionCount} />
+        ) : null}
 
-      {escrow.isPoster && escrow.status === "delivered" ? (
-        <PosterReviewActions escrowPublicId={escrow.publicId} revisionCount={escrow.revisionCount} />
-      ) : null}
+        {escrow.status === "released" && finalFile ? (
+          <a href={`/api/portal/jobs/deliverable?id=${encodeURIComponent(finalFile.publicId)}`} className={`${PRIMARY} w-full sm:w-auto`}>
+            Download final file
+          </a>
+        ) : null}
 
-      {escrow.status === "released" && finalFile ? (
-        <a href={`/api/portal/jobs/deliverable?id=${encodeURIComponent(finalFile.publicId)}`} className={PRIMARY}>
-          Download final file
-        </a>
-      ) : null}
+        {isStaff && escrow.status === "disputed" ? <StaffResolve escrowPublicId={escrow.publicId} /> : null}
+      </div>
 
-      {escrow.status === "disputed" ? (
-        <p className="rounded-xl border border-dash-border bg-dash-muted/30 px-3 py-2 text-xs text-dash-muted-foreground">
-          Dispute open{escrow.disputeReason ? `: ${escrow.disputeReason}` : "."} Honic reviews evidence before release or refund.
-        </p>
-      ) : null}
+      <details className="border-dash-border group border-t">
+        <summary className="hover:bg-dash-muted/40 flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          <span className="text-dash-foreground">
+            Activity{events.length ? <span className="text-dash-muted-foreground font-normal"> · {events.length}</span> : null}
+          </span>
+          <span className="text-dash-muted-foreground text-xs">
+            <span className="group-open:hidden">Show</span>
+            <span className="hidden group-open:inline">Hide</span>
+          </span>
+        </summary>
+        <div className="px-5 pb-4">
+          <SharedActivityFeed events={events} />
+        </div>
+      </details>
 
-      {isStaff && escrow.status === "disputed" ? <StaffResolve escrowPublicId={escrow.publicId} /> : null}
+      <details className="border-dash-border group border-t">
+        <summary className="hover:bg-dash-muted/40 flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          <span className="text-dash-foreground">How your money is protected</span>
+          <span className="text-dash-muted-foreground text-xs">
+            <span className="group-open:hidden">Show</span>
+            <span className="hidden group-open:inline">Hide</span>
+          </span>
+        </summary>
+        <ul className="text-dash-muted-foreground grid gap-2 px-5 pb-4 text-sm leading-relaxed">
+          <li>Honic holds the money. The helper is not paid until the poster releases it (or it auto-releases).</li>
+          <li>The helper has {ESCROW_DELIVERY_HOURS}h after being picked to upload. No upload means a full refund.</li>
+          <li>The poster sees a watermarked preview first and has {ESCROW_REVIEW_HOURS}h to release, ask for a fix, or open a dispute.</li>
+          <li>Chats are deleted about 96h after the job ends.</li>
+        </ul>
+      </details>
     </section>
   );
 }
 
-function PeerHelpActivityTrack({
-  steps,
-}: {
-  steps: ReturnType<typeof peerHelpActivitySteps>;
-}) {
+/** Simple dot-and-line progress: done = filled, current = accent, upcoming = outline. */
+function StepLine({ steps, refunded }: { steps: ReturnType<typeof peerHelpActivitySteps>; refunded: boolean }) {
   return (
-    <ol className="grid gap-2 sm:grid-cols-5">
-      {steps.map((step, i) => {
-        const tone =
-          step.state === "done"
-            ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-900"
-            : step.state === "current"
-              ? "border-dash-accent/40 bg-dash-accent/10 text-dash-foreground"
-              : step.state === "blocked"
-                ? "border-amber-500/40 bg-amber-500/10 text-amber-950"
-                : "border-dash-border bg-dash-muted/20 text-dash-muted-foreground";
+    <ol className="grid grid-cols-4" aria-label="Progress">
+      {steps
+        .filter((step) => step.key !== "work")
+        .map((step, i) => {
+        const done = step.state === "done";
+        const current = step.state === "current";
+        const blocked = step.state === "blocked";
         return (
-          <li key={step.key} className={`rounded-xl border px-2.5 py-2 ${tone}`}>
-            <p className="text-[10px] font-semibold tracking-wide uppercase opacity-70">
-              {i + 1}. {step.label}
-            </p>
-            <p className="mt-1 text-[11px] leading-snug">{step.detail}</p>
+          <li key={step.key} className="relative flex flex-col items-center text-center" aria-current={current ? "step" : undefined}>
+            {i > 0 ? (
+              <span
+                aria-hidden
+                className={`absolute top-3.5 right-1/2 h-0.5 w-full ${step.state === "upcoming" ? "bg-dash-border" : "bg-dash-foreground"}`}
+              />
+            ) : null}
+            <span
+              className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
+                done
+                  ? "bg-dash-foreground text-dash-card"
+                  : current
+                    ? "bg-dash-accent ring-dash-accent/20 text-white ring-4"
+                    : blocked
+                      ? "border-dash-foreground bg-dash-card text-dash-foreground border-2"
+                      : "border-dash-border bg-dash-card text-dash-muted-foreground border"
+              }`}
+            >
+              {done ? <IconCheck size={13} /> : blocked ? "!" : i + 1}
+            </span>
+            <span
+              className={`mt-1.5 px-0.5 text-[11px] leading-tight font-semibold ${
+                current || blocked ? "text-dash-foreground" : "text-dash-muted-foreground"
+              }`}
+            >
+              {step.key === "done" && refunded ? "Refunded" : (STEP_SHORT[step.key] ?? step.label)}
+            </span>
           </li>
-        );
-      })}
+          );
+        })}
     </ol>
   );
 }
 
 function SharedActivityFeed({ events }: { events: PortalJobEscrowEvent[] }) {
   if (!events.length) {
-    return (
-      <div className="rounded-xl border border-dash-border bg-dash-canvas/50 px-3 py-2.5">
-        <p className="text-dash-foreground text-xs font-semibold">Shared activity</p>
-        <p className="text-dash-muted-foreground mt-1 text-[11px]">
-          Upload, poster check, release, and staff actions will appear here for both sides.
-        </p>
-      </div>
-    );
+    return <p className="text-dash-muted-foreground text-sm">Uploads, checks and payments will show here for both sides.</p>;
   }
-  const latest = events.slice(-8).reverse();
+  const latest = events.slice(-10).reverse();
   return (
-    <div className="rounded-xl border border-dash-border bg-dash-canvas/50 px-3 py-2.5">
-      <p className="text-dash-foreground text-xs font-semibold">Shared activity</p>
-      <ul className="mt-2 space-y-1.5">
-        {latest.map((ev) => (
-          <li key={ev.publicId} className="text-dash-muted-foreground flex gap-2 text-[11px] leading-snug">
-            <span className="text-dash-foreground shrink-0 font-semibold tabular-nums">
-              {new Date(ev.createdAt).toLocaleString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </span>
-            <span>
-              <span className="text-dash-foreground capitalize">{ev.actorRole}</span> · {ev.message}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="border-dash-border space-y-3 border-l pl-4">
+      {latest.map((ev) => (
+        <li key={ev.publicId} className="relative text-sm leading-snug">
+          <span aria-hidden className="bg-dash-border absolute top-1.5 -left-[1.3rem] h-2 w-2 rounded-full" />
+          <p className="text-dash-foreground">{ev.message}</p>
+          <p className="text-dash-muted-foreground mt-0.5 text-xs">
+            <span className="capitalize">{ev.actorRole}</span> ·{" "}
+            {new Date(ev.createdAt).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -283,38 +388,81 @@ function HelperUploadZone({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-dash-border bg-dash-canvas/60 p-4">
-      <p className="text-dash-foreground text-sm font-semibold">{revisionNote ? "Re-upload after fix request" : "Upload deliverables (helper)"}</p>
-      <p className="text-dash-muted-foreground text-xs">
-        Upload a clear <strong>preview image</strong> (JPG/PNG/WebP) for watermarked poster check, then the{" "}
-        <strong>final file</strong>. Poster check opens only when both are in.
-      </p>
-      <label className="block text-xs font-semibold text-dash-muted-foreground">
-        Preview image {hasPreview ? "· replaced ok" : "· required"}
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="mt-1 block w-full text-sm"
-          disabled={pending}
-          onChange={(e) => upload("preview", e.target.files?.[0] ?? null)}
-        />
-      </label>
-      <label className="block text-xs font-semibold text-dash-muted-foreground">
-        Final file {hasFinal ? "· replaced ok" : "· required"}
-        <input
-          type="file"
-          accept=".pdf,.png,.jpg,.jpeg,.webp,.zip,.pptx,.docx,application/pdf"
-          className="mt-1 block w-full text-sm"
-          disabled={pending}
-          onChange={(e) => upload("final", e.target.files?.[0] ?? null)}
-        />
-      </label>
-      {pending ? <p className="text-dash-muted-foreground text-xs">Uploading…</p> : null}
-      {status ? (
-        <p className={`text-xs ${status.ok ? "text-emerald-700" : "text-red-600"}`}>
-          {status.ok ? status.message : toUserError(status.message ?? "")}
+    <div className="border-dash-border bg-dash-card divide-dash-border divide-y rounded-xl border">
+      <UploadRow
+        label="Preview image"
+        hint="JPG, PNG or WebP. The poster sees it watermarked."
+        done={hasPreview}
+        redo={Boolean(revisionNote)}
+        accept="image/jpeg,image/png,image/webp"
+        disabled={pending}
+        onFile={(f) => upload("preview", f)}
+      />
+      <UploadRow
+        label="Final file"
+        hint="PDF, Word, PowerPoint, image or ZIP. Unlocked after release."
+        done={hasFinal}
+        redo={Boolean(revisionNote)}
+        accept=".pdf,.png,.jpg,.jpeg,.webp,.zip,.pptx,.docx,application/pdf"
+        disabled={pending}
+        onFile={(f) => upload("final", f)}
+      />
+      {pending || status ? (
+        <p role="status" className={`px-4 py-2.5 text-xs ${status && !status.ok ? "text-red-600" : "text-dash-foreground"}`}>
+          {pending ? "Uploading…" : status?.ok ? status.message : toUserError(status?.message ?? "")}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function UploadRow({
+  label,
+  hint,
+  done,
+  redo,
+  accept,
+  disabled,
+  onFile,
+}: {
+  label: string;
+  hint: string;
+  done: boolean;
+  redo: boolean;
+  accept: string;
+  disabled: boolean;
+  onFile: (file: File | null) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div className="flex min-w-0 flex-1 basis-48 items-start gap-2.5">
+        <span
+          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+            done ? "bg-dash-foreground text-dash-card" : "border-dash-border border"
+          }`}
+        >
+          {done ? <IconCheck size={11} /> : null}
+        </span>
+        <div className="min-w-0">
+          <p className="text-dash-foreground text-sm font-semibold">
+            {label} <span className="text-dash-muted-foreground font-normal">{done ? "· uploaded" : "· needed"}</span>
+          </p>
+          <p className="text-dash-muted-foreground text-xs">{hint}</p>
+        </div>
+      </div>
+      <label className={`${done && !redo ? SOFT : PRIMARY} !py-2 cursor-pointer ${disabled ? "pointer-events-none opacity-60" : ""}`}>
+        {done ? "Replace" : "Choose file"}
+        <input
+          type="file"
+          accept={accept}
+          className="sr-only"
+          disabled={disabled}
+          onChange={(e) => {
+            onFile(e.target.files?.[0] ?? null);
+            e.target.value = "";
+          }}
+        />
+      </label>
     </div>
   );
 }
@@ -333,13 +481,8 @@ function PickedPayoutCard({
   const [other, setOther] = useState(!savedPayout);
 
   return (
-    <div className="space-y-3 rounded-xl border border-dash-border bg-dash-canvas/60 p-4">
-      <div>
-        <p className="text-dash-foreground text-sm font-bold">You were picked. Where should we pay you?</p>
-        <p className="text-dash-muted-foreground mt-1 text-xs leading-relaxed">
-          {formatTsh(amountTsh)} is locked for you. Choose the number you will be paid on, then start the work.
-        </p>
-      </div>
+    <div className="border-dash-border bg-dash-card space-y-3 rounded-xl border p-4">
+      <p className="text-dash-foreground text-sm font-semibold">Payout number for {formatTsh(amountTsh)}</p>
       {savedPayout ? (
         <button
           type="button"
@@ -358,7 +501,7 @@ function PickedPayoutCard({
         </button>
       ) : null}
       {status ? (
-        <p className={`text-xs ${status.ok ? "text-emerald-700" : "text-red-600"}`}>
+        <p className={`text-xs ${status.ok ? "text-dash-foreground" : "text-red-600"}`}>
           {status.ok ? status.message : toUserError(status.message ?? "")}
         </p>
       ) : null}
@@ -410,7 +553,7 @@ function PeerPayoutForm() {
         {pending ? "Saving…" : "Save payout number"}
       </button>
       {status ? (
-        <p className={`text-xs ${status.ok ? "text-emerald-700" : "text-red-600"}`}>
+        <p className={`text-xs ${status.ok ? "text-dash-foreground" : "text-red-600"}`}>
           {status.ok ? status.message : toUserError(status.message ?? "")}
         </p>
       ) : null}
@@ -432,12 +575,7 @@ function PosterReviewActions({
   const canFix = revisionCount < ESCROW_MAX_REVISIONS;
 
   return (
-    <div className="space-y-3 rounded-xl border border-dash-border bg-dash-canvas/60 p-4">
-      <p className="text-dash-foreground text-sm font-semibold">Poster check</p>
-      <p className="text-dash-muted-foreground text-xs">
-        Review the watermarked preview. Release unlocks the final file and queues helper payout. Ask for a fix once or twice,
-        or open a dispute for Honic to decide.
-      </p>
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -522,7 +660,7 @@ function PosterReviewActions({
         </form>
       ) : null}
       {status ? (
-        <p className={`text-xs ${status.ok ? "text-emerald-700" : "text-red-600"}`}>
+        <p className={`text-xs ${status.ok ? "text-dash-foreground" : "text-red-600"}`}>
           {status.ok ? status.message : toUserError(status.message ?? "")}
         </p>
       ) : null}
@@ -537,7 +675,7 @@ function StaffResolve({ escrowPublicId }: { escrowPublicId: string }) {
 
   return (
     <form
-      className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"
+      className="space-y-2 rounded-xl border border-dash-border bg-dash-card p-4"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -561,7 +699,7 @@ function StaffResolve({ escrowPublicId }: { escrowPublicId: string }) {
         {pending ? "Saving…" : "Apply resolution"}
       </button>
       {status ? (
-        <p className={`text-xs ${status.ok ? "text-emerald-700" : "text-red-600"}`}>
+        <p className={`text-xs ${status.ok ? "text-dash-foreground" : "text-red-600"}`}>
           {status.ok ? status.message : toUserError(status.message ?? "")}
         </p>
       ) : null}
@@ -583,7 +721,6 @@ function SecurePreviewVault({
   const objectUrlRef = useRef<string | null>(null);
 
   const load = useCallback(async () => {
-    setError(null);
     const tok = await portalEscrowPreviewTokenAction(deliverablePublicId);
     if (!tok.ok || !tok.token) {
       setError(tok.message || "Could not open preview.");
@@ -634,7 +771,10 @@ function SecurePreviewVault({
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <p className="text-dash-foreground text-sm font-semibold">Secure preview</p>
-        <button type="button" className={`${SOFT} !py-1.5 !text-xs`} onClick={() => void load()}>
+        <button type="button" className={`${SOFT} !py-1.5 !text-xs`} onClick={() => {
+            setError(null);
+            void load();
+          }}>
           Refresh session
         </button>
       </div>
