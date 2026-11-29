@@ -1555,9 +1555,35 @@ export function JobDetailPanel({
   }
   if (posterInbox && mobilePane === "chat") bar = null;
 
+  // Hide the bar while the section it points to is already on screen (no double buttons).
+  const barAction = bar?.action;
+  const [visibleTarget, setVisibleTarget] = useState<BarAction | null>(null);
+  useEffect(() => {
+    if (!barAction || barAction === "start" || typeof IntersectionObserver === "undefined") return;
+    const el =
+      barAction === "escrow"
+        ? escrowRef.current
+        : barAction === "lock"
+          ? lockRef.current
+          : barAction === "apply"
+            ? applyRef.current
+            : barAction === "pick"
+              ? chatsRef.current
+              : document.getElementById("peer-chat");
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setVisibleTarget(entry.isIntersecting ? barAction : null),
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [barAction]);
+  const reserveBar = Boolean(bar);
+  if (bar?.action && visibleTarget === bar.action) bar = null;
+
   return (
     <PolicyWall needed={needsPolicy}>
-      <div className={`mx-auto max-w-6xl space-y-5 ${bar ? "pb-28 lg:pb-12" : "pb-12"}`}>
+      <div className={`mx-auto max-w-6xl space-y-5 ${reserveBar ? "pb-28 lg:pb-12" : "pb-12"}`}>
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <ol className="text-dash-muted-foreground flex min-w-0 items-center gap-1.5">
             <li>
@@ -1613,9 +1639,8 @@ export function JobDetailPanel({
                 <h2 className="text-dash-muted-foreground text-[11px] font-semibold tracking-[0.16em] uppercase">Details</h2>
                 <p className="text-dash-foreground mt-2 leading-relaxed break-words whitespace-pre-wrap">{job.description}</p>
               </div>
+              {job.isMine ? <OwnerTools job={liveJob} canManage={canUseJobs} /> : null}
             </section>
-
-            {job.isMine ? <OwnerTools job={liveJob} canManage={canUseJobs} /> : null}
 
             {showLockCard ? (
               <div ref={lockRef} className="scroll-mt-24">
@@ -1642,14 +1667,31 @@ export function JobDetailPanel({
               </div>
             ) : null}
 
-          {myApplication ? (
-              <div className={`${CARD} flex items-center gap-3 p-4`}>
-                <IconCheck size={18} className="text-dash-foreground shrink-0" />
-            <p className="text-dash-muted-foreground text-sm">
-                  Your offer is <StatusChip status={myApplication.status} />
-                  {myApplication.proposedTsh != null ? ` · proposed ${formatTsh(myApplication.proposedTsh)}` : ""}
-            </p>
-              </div>
+          {myApplication && !escrow?.isHelper ? (
+            <section className={`${CARD} p-5`} aria-label="Your offer">
+              {(() => {
+                const stage = helperStage(myApplication.status, stageInfo, now);
+                return (
+                  <>
+                    <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-[0.16em] uppercase">Your offer</p>
+                    <p className="text-dash-foreground mt-1 text-base font-bold">{stage.label}</p>
+                    <p className="text-dash-muted-foreground mt-0.5 text-sm">{stage.next}</p>
+                  </>
+                );
+              })()}
+              <blockquote className="border-dash-border text-dash-foreground mt-4 border-l-2 pl-3 text-sm leading-relaxed whitespace-pre-wrap">
+                {myApplication.message}
+              </blockquote>
+              <p className="text-dash-muted-foreground mt-3 text-xs">
+                Sent {formatDate(myApplication.createdAt)}
+                {myApplication.proposedTsh != null ? (
+                  <>
+                    {" "}
+                    · your price <span className="text-dash-foreground font-semibold">{formatTsh(myApplication.proposedTsh)}</span>
+                  </>
+                ) : null}
+              </p>
+            </section>
           ) : null}
 
             {posterInbox ? (
@@ -1667,7 +1709,7 @@ export function JobDetailPanel({
                     </>
                   )}
                 </p>
-                <div className={`${CARD} grid h-[min(40rem,calc(100dvh-7rem))] grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[20rem_minmax(0,1fr)]`}>
+                <div className={`${CARD} grid h-[min(40rem,calc(100dvh-7rem))] grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[20rem_minmax(0,1fr)] ${mobilePane === "list" ? "max-lg:h-auto max-lg:max-h-[min(40rem,calc(100dvh-7rem))]" : ""}`}>
                   <div className={`border-dash-border min-h-0 flex-col lg:flex lg:border-r ${mobilePane === "chat" ? "hidden" : "flex"}`}>
                     <ChatThreadList
                       threads={threads}
@@ -1811,6 +1853,7 @@ export function JobDetailPanel({
   );
 }
 
+/** Poster's request tools, shown as a footer row inside the request card. */
 function OwnerTools({ job, canManage }: { job: PortalJob; canManage: boolean }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -1820,15 +1863,19 @@ function OwnerTools({ job, canManage }: { job: PortalJob; canManage: boolean }) 
   const isOpen = job.status === "open";
 
   return (
-    <div className={`${CARD} space-y-3 p-4`}>
+    <div className="border-dash-border mt-5 space-y-3 border-t pt-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-dash-foreground mr-auto text-sm font-semibold">Your request</p>
+        {canEdit ? (
+          <button type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing} className={`${SOFT} !px-3.5 !py-1.5 !text-xs`}>
+            <IconEdit size={14} /> {editing ? "Close edit" : "Edit"}
+          </button>
+        ) : null}
         {isOpen ? (
           <button
             type="button"
             disabled={pending}
             onClick={() => {
-              if (!window.confirm("Mark this request as taken? It will be removed from the open list.")) return;
+              if (!window.confirm("Close this request without picking a helper? It will leave the open list.")) return;
               setStatus(null);
               startTransition(async () => {
                 const res = await portalMarkJobTakenAction(job.publicId);
@@ -1836,17 +1883,16 @@ function OwnerTools({ job, canManage }: { job: PortalJob; canManage: boolean }) 
                 if (res.ok) router.refresh();
               });
             }}
-            className={`${PRIMARY} !py-2`}
+            className={`${SOFT} !px-3.5 !py-1.5 !text-xs`}
           >
-            <IconCheck size={15} /> {pending ? "Saving…" : "Mark as taken"}
+            <IconCheck size={14} /> {pending ? "Saving…" : "Close request"}
           </button>
         ) : null}
-        {canEdit ? (
-          <button type="button" onClick={() => setEditing((v) => !v)} className={`${SOFT} !py-2`}>
-            <IconEdit size={15} /> {editing ? "Cancel edit" : "Edit"}
-          </button>
+        {canManage ? (
+          <span className="ml-auto">
+            <DeleteJobButton jobPublicId={job.publicId} redirectTo="/portal/jobs/mine" />
+          </span>
         ) : null}
-        {canManage ? <DeleteJobButton jobPublicId={job.publicId} redirectTo="/portal/jobs/mine" /> : null}
       </div>
       {status && !status.ok ? <p className="text-xs text-red-600">{toUserError(status.message ?? "")}</p> : null}
       {!canManage ? <p className="text-dash-muted-foreground text-xs">Editing and deleting need an active Nexis Desk plan.</p> : null}
@@ -1855,6 +1901,7 @@ function OwnerTools({ job, canManage }: { job: PortalJob; canManage: boolean }) 
   );
 }
 
+/** Offer form with labels and a short "what happens next". */
 function ApplyForm({ job }: { job: PortalJob }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -1862,7 +1909,7 @@ function ApplyForm({ job }: { job: PortalJob }) {
 
   return (
     <form
-      className={`${CARD} grid gap-3 p-5`}
+      className={`${CARD} grid gap-4 p-5`}
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -1879,27 +1926,63 @@ function ApplyForm({ job }: { job: PortalJob }) {
         });
       }}
     >
-      <div className="flex items-center gap-3">
-        <span className="bg-dash-accent/10 text-dash-accent flex h-10 w-10 items-center justify-center rounded-xl">
-          <IconSend size={18} />
-        </span>
+      <div>
         <h2 className="text-dash-foreground text-base font-bold">Offer to help</h2>
+        <p className="text-dash-muted-foreground mt-0.5 text-xs">Anonymous · the poster sees your helper name only</p>
       </div>
-      <textarea
-        name="message"
-        required
-        minLength={10}
-        rows={3}
-        className={INPUT}
-        placeholder="What peer help you can give. Not writing their full report."
-      />
+      <div className="grid gap-1.5">
+        <FieldLabel htmlFor="offer-message" hint="10+ characters">
+          How you can help
+        </FieldLabel>
+        <textarea
+          id="offer-message"
+          name="message"
+          required
+          minLength={10}
+          rows={4}
+          className={INPUT}
+          placeholder="Your experience with this kind of task, how long you need, and what you'll deliver."
+        />
+      </div>
       {job.priceMode === "negotiable" ? (
-        <input name="proposedTsh" type="number" min={500} step={100} className={INPUT} placeholder={`Your price (optional), e.g. ${job.offerTsh}`} />
-      ) : null}
+        <div className="grid gap-1.5">
+          <FieldLabel htmlFor="offer-price" hint="optional">
+            Your price
+          </FieldLabel>
+          <div className="relative">
+            <span className="text-dash-muted-foreground pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-semibold">
+              TSh
+            </span>
+            <input
+              id="offer-price"
+              name="proposedTsh"
+              type="number"
+              inputMode="numeric"
+              min={500}
+              step={100}
+              className={`${INPUT} pl-12`}
+              placeholder={String(job.offerTsh)}
+            />
+          </div>
+        </div>
+      ) : (
+        <p className="text-dash-muted-foreground text-xs">
+          Fixed price: <span className="text-dash-foreground font-semibold">{formatTsh(job.offerTsh)}</span>
+        </p>
+      )}
       <button type="submit" className={PRIMARY} disabled={pending}>
         <IconSend size={15} /> {pending ? "Sending…" : "Send offer"}
       </button>
-      {status ? <p className={`text-xs ${status.ok ? "text-emerald-700" : "text-red-600"}`}>{status.ok ? status.message : toUserError(status.message ?? "")}</p> : null}
+      {status ? (
+        <p role="status" className={`text-xs ${status.ok ? "text-dash-foreground" : "text-red-600"}`}>
+          {status.ok ? status.message : toUserError(status.message ?? "")}
+        </p>
+      ) : null}
+      <ol className="border-dash-border text-dash-muted-foreground grid gap-1.5 border-t pt-3 text-xs">
+        <li>1. The poster chats with you about the task.</li>
+        <li>2. If they pick you, their money is locked first.</li>
+        <li>3. You do the work and get paid when they approve.</li>
+      </ol>
     </form>
   );
 }
