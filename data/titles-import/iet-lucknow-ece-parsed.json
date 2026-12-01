@@ -1,0 +1,390 @@
+{
+  "topics": [
+    {
+      "year": "2018/2019",
+      "group": "1",
+      "raw_topic": "Vehicle Accident",
+      "title_code": "IET-ECE-18-02"
+    },
+    {
+      "year": "2018/2019",
+      "group": "2",
+      "raw_topic": "Raspberry Pi based reader for blind people",
+      "title_code": "IET-ECE-18-03"
+    },
+    {
+      "year": "2018/2019",
+      "group": "3",
+      "raw_topic": "Processor using MIPS32 ",
+      "title_code": "IET-ECE-18-04"
+    },
+    {
+      "year": "2018/2019",
+      "group": "4",
+      "raw_topic": "Monitoring System",
+      "title_code": "IET-ECE-18-05"
+    },
+    {
+      "year": "2018/2019",
+      "group": "5",
+      "raw_topic": "Drought Surveillance & Smart Cultivation System",
+      "title_code": "IET-ECE-18-06"
+    },
+    {
+      "year": "2018/2019",
+      "group": "6",
+      "raw_topic": "Sewer Gas Sensing And Monitoring System",
+      "title_code": "IET-ECE-18-07"
+    },
+    {
+      "year": "2018/2019",
+      "group": "7",
+      "raw_topic": "Sixth Sense Device",
+      "title_code": "IET-ECE-18-08"
+    },
+    {
+      "year": "2018/2019",
+      "group": "8",
+      "raw_topic": "Smart Garbage Monitoring And Compression System",
+      "title_code": "IET-ECE-18-09"
+    },
+    {
+      "year": "2018/2019",
+      "group": "9",
+      "raw_topic": "Implementation and performance analysis of virtual eye kit for visually impaired people",
+      "title_code": "IET-ECE-18-10"
+    },
+    {
+      "year": "2018/2019",
+      "group": "10",
+      "raw_topic": "CHAUHAN Online voting system ",
+      "title_code": "IET-ECE-18-11"
+    },
+    {
+      "year": "2018/2019",
+      "group": "11",
+      "raw_topic": "Real time oscilloscope And Its Application Using",
+      "title_code": "IET-ECE-18-12",
+      "detail": {
+        "title": "REAL TIME OSCILLOSCOPE AND ITS",
+        "problem": "",
+        "solution": "",
+        "overview": "In the project oscilloscope or logic analyser using Arduino, Arduino is programmed and interfaced with TFT Module to plot the graph for outputs from the serial monitor of Arduino or TFT screen.Here Arduino is programmed such that it displays the output waveforms as the oscilloscope does. Initially the voltage is stepped down using the po tential divider circuit such that the voltage ranges between 0-5V. This is given as input to Arduino and output is noted from serial moniter. Arduino gives values only, so it is interfaced with TFT Module using graphics library are plotted for the outputs from Arduino plotter on TFT screen. Hence Arduino works as an oscilloscope when analog inputs are given. Logic analyser works for digital inputs. Arduino can display 6 analog and 8 digital waves which can\u2019t be done by an oscilloscope. This oscilloscope can be used to measure the frequency upto 100 KHz. The ARDUINO Board,the heart of the oscilloscope read value from its inbuilt analog to digital converter (ADC) and pushes this to TFT module by USB port. TFT as Oscilloscope The oscilloscope is one of the most powerful electronic instruments that is available to electronics hobbyist, experimenters, and engineers. It is mainly used to measure time -varying signals. Any time you have a signal that varies with time( slowly, quickly, and /or periodically ) you can use an oscilloscope to measure it , "
+      }
+    },
+    {
+      "year": "2018/2019",
+      "group": "12",
+      "raw_topic": "Brain Tumor Detection Using Matlab and GUI ",
+      "title_code": "IET-ECE-18-13"
+    },
+    {
+      "year": "2018/2019",
+      "group": "13",
+      "raw_topic": "Women Safety Device",
+      "title_code": "IET-ECE-18-14"
+    },
+    {
+      "year": "2018/2019",
+      "group": "14",
+      "raw_topic": "3D Printer",
+      "title_code": "IET-ECE-18-15",
+      "detail": {
+        "title": "3D PRINTER",
+        "problem": "\uf0b7 The present 3D printing technology is very time consuming with a high manufacturing cost. \uf0b7 This project aims not only to reduce the cost of the 3D Printer but also working upon its accuracy and time constraints.",
+        "solution": "The possible solution is designing a frame and using only the most important materials and using the printing technology that minimizes the wastage of plastic to give maximum efficiency to the product output.",
+        "overview": "3D Printing technology is an additive manufacturing technology where a three dimensional object is created. This technology is a rapid prototyping technology. Additive Manufacturing - It refers to technology that create s objects through sequential layering."
+      }
+    },
+    {
+      "year": "2018/2019",
+      "group": "15",
+      "raw_topic": "Industrial Automation using",
+      "title_code": "IET-ECE-18-16"
+    },
+    {
+      "year": "2018/2019",
+      "group": "16",
+      "raw_topic": "SHARMA Sun tracking Solar",
+      "title_code": "IET-ECE-18-17"
+    },
+    {
+      "year": "2018/2019",
+      "group": "17",
+      "raw_topic": "Home Security system",
+      "title_code": "IET-ECE-18-18"
+    },
+    {
+      "year": "2018/2019",
+      "group": "18",
+      "raw_topic": "Density Based Traffic Control System Using Microcontroller",
+      "title_code": "IET-ECE-18-19"
+    },
+    {
+      "year": "2018/2019",
+      "group": "20",
+      "raw_topic": "Recognition System",
+      "title_code": "IET-ECE-18-20"
+    },
+    {
+      "year": "2017/2018",
+      "group": "2",
+      "raw_topic": "Analysis and Simulation of High Power Low Loss Microwave Components",
+      "title_code": "IET-ECE-17-06",
+      "detail": {
+        "title": "Analysis and simulation of High Power Low Loss Microwave Components",
+        "problem": "",
+        "solution": "",
+        "overview": ""
+      }
+    },
+    {
+      "year": "2017/2018",
+      "group": "3",
+      "raw_topic": "Automation and Power Certainment Using Internet of Things",
+      "title_code": "IET-ECE-17-07"
+    },
+    {
+      "year": "2017/2018",
+      "group": "4",
+      "raw_topic": "Design of Adder High Speed Using Quarternary Number System",
+      "title_code": "IET-ECE-17-08"
+    },
+    {
+      "year": "2017/2018",
+      "group": "5",
+      "raw_topic": "Power Optimization Street Light with Motion Detection and Smart Automation",
+      "title_code": "IET-ECE-17-09"
+    },
+    {
+      "year": "2017/2018",
+      "group": "9",
+      "raw_topic": "Performance Evaluation of Digital Reversible Logic circuit using VHDL",
+      "title_code": "IET-ECE-17-10"
+    },
+    {
+      "year": "2017/2018",
+      "group": "10",
+      "raw_topic": "Automatic Plant Irrigation System using Soil Moisture Sensor",
+      "title_code": "IET-ECE-17-11"
+    },
+    {
+      "year": "2017/2018",
+      "group": "11",
+      "raw_topic": "Tracking Location using GSM",
+      "title_code": "IET-ECE-17-12"
+    },
+    {
+      "year": "2017/2018",
+      "group": "12",
+      "raw_topic": "using ARDUINO",
+      "title_code": "IET-ECE-17-13",
+      "detail": {
+        "title": "GSM based Fire Alarm Using Arduino",
+        "problem": "",
+        "solution": "",
+        "overview": ""
+      }
+    },
+    {
+      "year": "2017/2018",
+      "group": "15",
+      "raw_topic": "A Device for Monitoring and Controlling of Electrical Energy used in Domestic Environment",
+      "title_code": "IET-ECE-17-14"
+    },
+    {
+      "year": "2017/2018",
+      "group": "16",
+      "raw_topic": "DTMF based RF Remote",
+      "title_code": "IET-ECE-17-15"
+    },
+    {
+      "year": "2017/2018",
+      "group": "17",
+      "raw_topic": "Hand Talk Assistive Technology for Deaf and Dumb people using Flex Sensor",
+      "title_code": "IET-ECE-17-16"
+    },
+    {
+      "year": "2017/2018",
+      "group": "18",
+      "raw_topic": "Ultrasonic Distance Measurement System using ATMEGA 8",
+      "title_code": "IET-ECE-17-17"
+    },
+    {
+      "year": "2017/2018",
+      "group": "19",
+      "raw_topic": "& Product 1405231054 VISHAD SAXENA",
+      "title_code": "IET-ECE-17-18"
+    },
+    {
+      "year": "2017/2018",
+      "group": "20",
+      "raw_topic": "system using GSM/ MATLAB",
+      "title_code": "IET-ECE-17-19"
+    },
+    {
+      "year": "2016/2017",
+      "group": "16",
+      "raw_topic": "49 1305231052 17 VISHAL MALIK of Digital Image Watermarking Using and Discrete Sine transform",
+      "title_code": "IET-ECE-16-06"
+    },
+    {
+      "year": "2018/2019",
+      "group": "0",
+      "raw_topic": "Real Time Oscilloscope And Its Application Using Arduino",
+      "title_code": "IET-ECE-18-01",
+      "detail": {
+        "title": "REAL TIME OSCILLOSCOPE AND ITS",
+        "problem": "",
+        "solution": "",
+        "overview": "In the project oscilloscope or logic analyser using Arduino, Arduino is programmed and interfaced with TFT Module to plot the graph for outputs from the serial monitor of Arduino or TFT screen.Here Arduino is programmed such that it displays the output waveforms as the oscilloscope does. Initially the voltage is stepped down using the po tential divider circuit such that the voltage ranges between 0-5V. This is given as input to Arduino and output is noted from serial moniter. Arduino gives values only, so it is interfaced with TFT Module using graphics library are plotted for the outputs from Arduino plotter on TFT screen. Hence Arduino works as an oscilloscope when analog inputs are given. Logic analyser works for digital inputs. Arduino can display 6 analog and 8 digital waves which can\u2019t be done by an oscilloscope. This oscilloscope can be used to measure the frequency upto 100 KHz. The ARDUINO Board,the heart of the oscilloscope read value from its inbuilt analog to digital converter (ADC) and pushes this to TFT module by USB port. TFT as Oscilloscope The oscilloscope is one of the most powerful electronic instruments that is available to electronics hobbyist, experimenters, and engineers. It is mainly used to measure time -varying signals. Any time you have a signal that varies with time( slowly, quickly, and /or periodically ) you can use an oscilloscope to measure it , "
+      }
+    },
+    {
+      "year": "2017/2018",
+      "group": "0",
+      "raw_topic": "Automation using speech Recognition",
+      "title_code": "IET-ECE-17-02",
+      "detail": {
+        "title": "Automation using speech Recognition",
+        "problem": "",
+        "solution": "",
+        "overview": ""
+      }
+    },
+    {
+      "year": "2017/2018",
+      "group": "0",
+      "raw_topic": "Power Optimizing Street Light with smart Automation and Motion Detection",
+      "title_code": "IET-ECE-17-05"
+    },
+    {
+      "year": "2017/2018",
+      "group": "0",
+      "raw_topic": "GSM based Fire Alarm Using Arduino",
+      "title_code": "IET-ECE-17-03",
+      "detail": {
+        "title": "GSM based Fire Alarm Using Arduino",
+        "problem": "",
+        "solution": "",
+        "overview": ""
+      }
+    },
+    {
+      "year": "2017/2018",
+      "group": "0",
+      "raw_topic": "Automation and Power Curtailment using IOT",
+      "title_code": "IET-ECE-17-01",
+      "detail": {
+        "title": "Automation and Power Curtailment using IOT",
+        "problem": "",
+        "solution": "",
+        "overview": ""
+      }
+    },
+    {
+      "year": "2017/2018",
+      "group": "0",
+      "raw_topic": "Power Optimizing Street Light w ith smart Automation and Motion Detection",
+      "title_code": "IET-ECE-17-04",
+      "detail": {
+        "title": "Power Optimizing Street Light w ith smart Automation and Motion Detection",
+        "problem": "",
+        "solution": "for energy saving. This is achieved by sensing and approaching a vehicle using Motion detection sensor when LDR sensor gives a high output whenever light goes below an acceptable desired intensity level. Upon sensin g the movement the sensor transmit the data to the microcontroller which furthermore vary the intensity of street light. Implementation Of User Interface Circuit ELECTRONICS AND COMMUNICATION ENGINEERING DEPARTMENT 27 Practical Implementation of Complete Circuit This",
+        "overview": ""
+      }
+    },
+    {
+      "year": "2016/2017",
+      "group": "0",
+      "raw_topic": "Audio Noise Cancellation Using DSP Kit",
+      "title_code": "IET-ECE-16-01"
+    },
+    {
+      "year": "2016/2017",
+      "group": "0",
+      "raw_topic": "SCADA Based Plant Health Monitoring System",
+      "title_code": "IET-ECE-16-05"
+    },
+    {
+      "year": "2016/2017",
+      "group": "0",
+      "raw_topic": "Density Based Traffic Control Using FSM",
+      "title_code": "IET-ECE-16-02"
+    },
+    {
+      "year": "2016/2017",
+      "group": "0",
+      "raw_topic": "Electronically Tunable Current Mode Filter For Analog VLSI Circuit",
+      "title_code": "IET-ECE-16-03"
+    },
+    {
+      "year": "2016/2017",
+      "group": "0",
+      "raw_topic": "Password Detection Using Statistical Parameters of an Image",
+      "title_code": "IET-ECE-16-04"
+    },
+    {
+      "year": "2015/2016",
+      "group": "0",
+      "raw_topic": "Double Threshold Energy Detection of Cooperative Spectrum Sensing in Cognitive",
+      "title_code": "IET-ECE-15-01"
+    },
+    {
+      "year": "2015/2016",
+      "group": "0",
+      "raw_topic": "Visualization of Electromagnetic Waves In Waveguide",
+      "title_code": "IET-ECE-15-03"
+    },
+    {
+      "year": "2015/2016",
+      "group": "0",
+      "raw_topic": "Simulation of Universal Logic Board Using VHDL",
+      "title_code": "IET-ECE-15-02"
+    }
+  ],
+  "details": [
+    {
+      "title": "3D PRINTER",
+      "problem": "\uf0b7 The present 3D printing technology is very time consuming with a high manufacturing cost. \uf0b7 This project aims not only to reduce the cost of the 3D Printer but also working upon its accuracy and time constraints.",
+      "solution": "The possible solution is designing a frame and using only the most important materials and using the printing technology that minimizes the wastage of plastic to give maximum efficiency to the product output.",
+      "overview": "3D Printing technology is an additive manufacturing technology where a three dimensional object is created. This technology is a rapid prototyping technology. Additive Manufacturing - It refers to technology that create s objects through sequential layering."
+    },
+    {
+      "title": "REAL TIME OSCILLOSCOPE AND ITS",
+      "problem": "",
+      "solution": "",
+      "overview": "In the project oscilloscope or logic analyser using Arduino, Arduino is programmed and interfaced with TFT Module to plot the graph for outputs from the serial monitor of Arduino or TFT screen.Here Arduino is programmed such that it displays the output waveforms as the oscilloscope does. Initially the voltage is stepped down using the po tential divider circuit such that the voltage ranges between 0-5V. This is given as input to Arduino and output is noted from serial moniter. Arduino gives values only, so it is interfaced with TFT Module using graphics library are plotted for the outputs from Arduino plotter on TFT screen. Hence Arduino works as an oscilloscope when analog inputs are given. Logic analyser works for digital inputs. Arduino can display 6 analog and 8 digital waves which can\u2019t be done by an oscilloscope. This oscilloscope can be used to measure the frequency upto 100 KHz. The ARDUINO Board,the heart of the oscilloscope read value from its inbuilt analog to digital converter (ADC) and pushes this to TFT module by USB port. TFT as Oscilloscope The oscilloscope is one of the most powerful electronic instruments that is available to electronics hobbyist, experimenters, and engineers. It is mainly used to measure time -varying signals. Any time you have a signal that varies with time( slowly, quickly, and /or periodically ) you can use an oscilloscope to measure it , "
+    },
+    {
+      "title": "Automation using speech Recognition",
+      "problem": "",
+      "solution": "",
+      "overview": ""
+    },
+    {
+      "title": "Power Optimizing Street Light w ith smart Automation and Motion Detection",
+      "problem": "",
+      "solution": "for energy saving. This is achieved by sensing and approaching a vehicle using Motion detection sensor when LDR sensor gives a high output whenever light goes below an acceptable desired intensity level. Upon sensin g the movement the sensor transmit the data to the microcontroller which furthermore vary the intensity of street light. Implementation Of User Interface Circuit ELECTRONICS AND COMMUNICATION ENGINEERING DEPARTMENT 27 Practical Implementation of Complete Circuit This",
+      "overview": ""
+    },
+    {
+      "title": "GSM based Fire Alarm Using Arduino",
+      "problem": "",
+      "solution": "",
+      "overview": ""
+    },
+    {
+      "title": "Automation and Power Curtailment using IOT",
+      "problem": "",
+      "solution": "",
+      "overview": ""
+    },
+    {
+      "title": "Analysis and simulation of High Power Low Loss Microwave Components",
+      "problem": "",
+      "solution": "",
+      "overview": ""
+    }
+  ]
+}
