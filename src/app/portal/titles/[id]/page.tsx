@@ -450,7 +450,7 @@ function TitleDetail({
             </div>
           ) : null}
 
-          <div className="mt-6 xl:hidden">{selectPanel}</div>
+          <div data-make-yours className="mt-6 scroll-mt-28 xl:hidden">{selectPanel}</div>
 
           <TitleJumpNav jumps={jumps} />
 
@@ -458,6 +458,9 @@ function TitleDetail({
             titleId={item.id}
             guest={readOnly && readOnlyReason === "guest"}
             next={`/portal/titles/${encodeURIComponent(routeId)}`}
+            isMine={isMine}
+            isHidden={isHiddenFromPeers}
+            canChoose={item.canChoose && !readOnly}
           />
 
           {facts.length ? (
@@ -592,7 +595,7 @@ function TitleDetail({
         <aside
           className={`min-w-0 space-y-8 xl:sticky xl:max-h-[calc(100dvh-3.6rem)] xl:overflow-y-auto xl:pr-0.5 sm:xl:max-h-[calc(100dvh-4.25rem)] ${portalFixedHeaderAsideSticky}`}
         >
-          <div className="hidden xl:block">{selectPanel}</div>
+          <div data-make-yours className="hidden scroll-mt-28 xl:block">{selectPanel}</div>
           <TitleRelated item={item} related={related} listFilters={listFilters} className="mt-0" />
         </aside>
       </div>

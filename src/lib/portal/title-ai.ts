@@ -84,6 +84,10 @@ export async function takeGuestAllowance(
 
 // ---------- prompts ----------
 
+/** CJK, Hangul, Cyrillic, Arabic, Thai, Devanagari… — not expected in English / Swahili answers. */
+const FOREIGN_SCRIPT = /[Ѐ-ӿ؀-ۿऀ-ॿ฀-๿ᄀ-ᇿ぀-ヿ㐀-鿿가-힯]/;
+const FOREIGN_SCRIPT_ALL = new RegExp(FOREIGN_SCRIPT.source + "+", "g");
+
 function clip(value: string | null | undefined, max: number): string {
   const t = (value ?? "").replace(/\s+/g, " ").trim();
   return t.length > max ? `${t.slice(0, max)}…` : t;
@@ -113,11 +117,17 @@ Task: read the student's message and decide what they need.
 1. They want project titles or ideas (any field, budget, level, interest) → pick the best titles from the CATALOGUE above.
 2. They ask a general question about choosing or doing a final year project → answer it in "reply" (max 80 words, "- " lines allowed) and add titles only if they help.
 3. They only greet or the message is unclear → a short friendly "reply" asking what field or interest they have; no titles.
+A message can ask several things at once (e.g. titles AND cost AND time). Answer every part.
+- Cost / budget questions ("bei gani", "inagharimu kiasi gani", "how much"): give a rough range in TSh for building a typical
+  student prototype of the picked kind of project (parts only), e.g. "makadirio TSh 150,000 – 400,000", and say it is only an estimate.
+  Use realistic Tanzanian student budgets: simple sensor/IoT builds ~TSh 80,000–300,000; solar or power electronics ~TSh 200,000–800,000.
+- Time or difficulty questions: give a short honest estimate (weeks, Easy/Medium/Hard).
 Rules for titles:
 - Only pick titles from the catalogue, by their number. Never make up a title.
 - Up to 6, best first. Fewer is fine. If nothing fits, say so in "reply" and suggest other words to try.
 - "why": one short line (max 18 words) in the student's language saying why it fits.
-- "reply": 1 to 3 short sentences (more only for case 2).
+- "reply": 1 to 3 short sentences, plus "- " lines for cost / time answers (more only for case 2).
+- Use only Latin letters (English or Swahili). Never mix in words from other scripts.
 Return JSON only: {"reply": string, "picks": [{"n": number, "why": string}]}
 
 Student message:
@@ -138,7 +148,9 @@ Student message:
     const item = Number.isInteger(n) ? list[n - 1] : undefined;
     if (!item || seen.has(n)) continue;
     seen.add(n);
-    const why = clip(String((raw as { why?: unknown }).why ?? ""), 160);
+    const rawWhy = String((raw as { why?: unknown }).why ?? "");
+    // The lite model sometimes slips in a word from another script ("n 에너지"); drop that line rather than show it.
+    const why = FOREIGN_SCRIPT.test(rawWhy) ? "" : clip(rawWhy, 160);
     const sameAsTitle = why.toLowerCase().replace(/\W+/g, "") === item.title.toLowerCase().replace(/\W+/g, "");
     picks.push({
       id: item.id,
@@ -151,7 +163,11 @@ Student message:
   }
   const said = typeof parsed.reply === "string" ? parsed.reply : typeof parsed.intro === "string" ? parsed.intro : "";
   // Keep line breaks: the reply may hold "- " list lines.
-  const intro = said.replace(/[ \t]+/g, " ").trim().slice(0, 900);
+  const intro = said
+    .replace(FOREIGN_SCRIPT_ALL, "")
+    .replace(/[ \t]+/g, " ")
+    .trim()
+    .slice(0, 900);
   return { ok: true, intro: intro || (picks.length ? "These titles fit what you asked." : "No title fits that well. Try other words."), picks };
 }
 

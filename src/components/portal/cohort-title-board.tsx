@@ -449,7 +449,7 @@ function TitlesFrameBody({
             aria-label="Account"
             onClick={() => setAccountOpen((open) => !open)}
           >
-            <span className="bg-dash-foreground inline-flex h-8 w-8 items-center justify-center rounded-full text-white">
+            <span className="bg-dash-foreground text-dash-canvas inline-flex h-8 w-8 items-center justify-center rounded-full">
               <AccountIcon />
             </span>
             <span className="hidden max-w-[6rem] truncate text-xs font-medium sm:inline sm:max-w-[11rem]">{viewer?.name ?? "Account"}</span>
@@ -840,13 +840,13 @@ function CategoryToggle({
       title={`${detail} Tap to ${visible ? "hide" : "show"}.`}
       className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
         visible
-          ? "border-dash-foreground bg-dash-foreground text-white"
+          ? "border-dash-accent bg-dash-accent/15 text-dash-foreground"
           : "border-dash-border text-dash-muted-foreground hover:bg-dash-muted"
       }`}
     >
       {visible ? <CheckSmallIcon /> : <EyeOffIcon />}
       <span className={visible ? "" : "line-through decoration-1"}>{label}</span>
-      <span className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${visible ? "bg-white/20" : "bg-dash-muted"}`}>
+      <span className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${visible ? "bg-dash-accent/25 text-dash-foreground" : "bg-dash-muted"}`}>
         {count}
       </span>
     </button>
@@ -855,7 +855,7 @@ function CategoryToggle({
 
 function CheckSmallIcon() {
   return (
-    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden="true">
+    <svg className="text-dash-accent h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   );
@@ -1299,7 +1299,7 @@ function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<stri
         <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:w-28 sm:flex-col">
           <Link
             href={titleDetailHref(item.id, listFilters)}
-            className="bg-dash-foreground inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+            className="bg-dash-accent text-white dark:text-slate-950 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition hover:opacity-90"
           >
             Select
           </Link>

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 
+import { EXTRA_TITLE_HIDE_FEE_TSH, HIDE_PACK_COUNT, HIDE_PACK_TSH, PAID_PLAN_FREE_HIDES } from "@/lib/portal/config";
 import {
   titleDetailHref,
   type TitleListFilters,
@@ -152,7 +153,7 @@ function AccountAsk({ next }: { next: string }) {
       </p>
       <Link
         href={`/portal?auth=signup&next=${encodeURIComponent(next)}`}
-        className="bg-dash-accent inline-flex items-center rounded-lg px-3.5 py-2 text-xs font-semibold text-white"
+        className="bg-dash-accent text-white dark:text-slate-950 inline-flex items-center rounded-lg px-3.5 py-2 text-xs font-semibold"
       >
         Create free account
       </Link>
@@ -221,7 +222,7 @@ export function TitleAiSearch({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-dash-foreground flex items-center gap-2 text-sm font-semibold">
-          <span className="bg-dash-foreground inline-flex h-7 w-7 items-center justify-center rounded-lg text-white">
+          <span className="bg-dash-accent/15 text-dash-accent ring-dash-accent/25 inline-flex h-8 w-8 items-center justify-center rounded-lg ring-1">
             <SparkIcon />
           </span>
           Find titles with AI
@@ -250,7 +251,7 @@ export function TitleAiSearch({
         <button
           type="submit"
           disabled={busy || wish.trim().length < 3}
-          className="bg-dash-foreground inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="bg-dash-accent text-white dark:text-slate-950 inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition hover:opacity-90 disabled:opacity-50"
         >
           <SparkIcon /> {busy ? "Finding…" : "Ask AI"}
         </button>
@@ -298,9 +299,9 @@ export function TitleAiSearch({
                           ? `/portal?auth=signup&next=${encodeURIComponent(href)}`
                           : href
                       }
-                      className="border-dash-border hover:border-dash-foreground/40 hover:bg-dash-muted/50 group flex gap-3 rounded-xl border px-3.5 py-3 transition-colors"
+                      className="border-dash-border hover:border-dash-accent/60 hover:bg-dash-muted/50 group flex gap-3 rounded-xl border px-3.5 py-3 transition-colors"
                     >
-                      <span className="bg-dash-muted text-dash-foreground inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums">
+                      <span className="bg-dash-accent/15 text-dash-accent inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums">
                         {i + 1}
                       </span>
                       <span className="min-w-0">
@@ -357,11 +358,18 @@ export function TitleAiHelp({
   titleId,
   guest,
   next,
+  isMine = false,
+  isHidden = false,
+  canChoose = true,
 }: {
   titleId: string;
   guest: boolean;
   next: string;
+  isMine?: boolean;
+  isHidden?: boolean;
+  canChoose?: boolean;
 }) {
+  const [showMine, setShowMine] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [data, setData] = useState<AiResponse | null>(null);
   const [heading, setHeading] = useState("");
@@ -369,6 +377,7 @@ export function TitleAiHelp({
 
   async function run(mode: string, label: string, text = "") {
     if (busy) return;
+    setShowMine(false);
     setBusy(mode);
     setHeading(label);
     setData(await askAi({ mode, titleId, text }));
@@ -383,7 +392,7 @@ export function TitleAiHelp({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-dash-foreground flex items-center gap-2 text-sm font-semibold">
-          <span className="bg-dash-foreground inline-flex h-7 w-7 items-center justify-center rounded-lg text-white">
+          <span className="bg-dash-accent/15 text-dash-accent ring-dash-accent/25 inline-flex h-8 w-8 items-center justify-center rounded-lg ring-1">
             <SparkIcon />
           </span>
           Ask AI about this title
@@ -400,11 +409,20 @@ export function TitleAiHelp({
             key={q.mode}
             type="button"
             disabled={Boolean(busy)}
-            onClick={() => void run(q.mode, q.label)}
-            aria-pressed={heading === q.label && Boolean(data?.ok)}
+            onClick={() => {
+              // "Make it mine" is about owning the title on Honic: no AI call, instant answer.
+              if (q.mode === "mine") {
+                setData(null);
+                setHeading(q.label);
+                setShowMine(true);
+                return;
+              }
+              void run(q.mode, q.label);
+            }}
+            aria-pressed={heading === q.label && (Boolean(data?.ok) || (q.mode === "mine" && showMine))}
             className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors disabled:opacity-60 sm:text-sm ${
-              heading === q.label && data?.ok
-                ? "border-dash-foreground bg-dash-foreground text-white"
+              heading === q.label && (data?.ok || (q.mode === "mine" && showMine))
+                ? "border-dash-accent bg-dash-accent/15 text-dash-foreground"
                 : "border-dash-border text-dash-foreground hover:bg-dash-muted"
             }`}
           >
@@ -432,13 +450,22 @@ export function TitleAiHelp({
         <button
           type="submit"
           disabled={Boolean(busy) || question.trim().length < 3}
-          className="bg-dash-foreground inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="bg-dash-accent text-white dark:text-slate-950 inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold shadow-sm transition hover:opacity-90 disabled:opacity-50"
         >
           {busy === "ask" ? "…" : "Ask"}
         </button>
       </form>
 
-      {busy ? (
+      {showMine ? (
+        <MakeItYours
+          guest={guest}
+          next={next}
+          isMine={isMine}
+          isHidden={isHidden}
+          canChoose={canChoose}
+          onIdeas={() => void run("mine", "Ideas to change it so it is your own work")}
+        />
+      ) : busy ? (
         <p
           className="text-dash-muted-foreground mt-4 flex items-center gap-2 text-sm"
           role="status"
@@ -463,5 +490,102 @@ export function TitleAiHelp({
         </div>
       ) : null}
     </section>
+  );
+}
+
+const tsh = (n: number) => `TSh ${n.toLocaleString("en-TZ")}`;
+
+/** Scrolls to the visible Select / pay panel on the title page. */
+function goToMakeYours() {
+  const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-make-yours]"));
+  const visible = panels.find((el) => el.offsetParent !== null) ?? panels[0];
+  visible?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/** "How do I make it mine?" — owning a title on Honic means paying to hide it from classmates. */
+function MakeItYours({
+  guest,
+  next,
+  isMine,
+  isHidden,
+  canChoose,
+  onIdeas,
+}: {
+  guest: boolean;
+  next: string;
+  isMine: boolean;
+  isHidden: boolean;
+  canChoose: boolean;
+  onIdeas: () => void;
+}) {
+  if (isHidden) {
+    return (
+      <div className="border-dash-accent/40 bg-dash-accent/10 mt-4 rounded-xl border p-4" aria-live="polite">
+        <p className="text-dash-foreground text-sm font-semibold">This title is already yours.</p>
+        <p className="text-dash-muted-foreground mt-1 text-sm">It is hidden from classmates at your institution, course and level.</p>
+        <button type="button" onClick={onIdeas} className="text-dash-accent mt-3 text-sm font-semibold">
+          Get AI ideas to change it so it is your own work →
+        </button>
+      </div>
+    );
+  }
+  const steps = [
+    {
+      t: isMine ? "Selected ✓" : "Select it (free)",
+      d: "It goes on your shortlist. Classmates can still see it and take it.",
+    },
+    {
+      t: `Pay ${tsh(EXTRA_TITLE_HIDE_FEE_TSH)} to make it yours`,
+      d: `It is hidden from classmates at your institution, course and level, so nobody else takes it. Save with ${HIDE_PACK_COUNT} titles for ${tsh(HIDE_PACK_TSH)}. Semester and Monthly plans include ${PAID_PLAN_FREE_HIDES} free; Yearly is unlimited.`,
+    },
+    {
+      t: "Change it a little",
+      d: "Add your own feature or local context so the panel sees your work, not a copy.",
+    },
+  ];
+  return (
+    <div className="border-dash-border mt-4 border-t pt-4" aria-live="polite">
+      <p className="text-dash-foreground text-base font-semibold">Make this title yours</p>
+      <ol className="mt-3 space-y-3">
+        {steps.map((step, i) => (
+          <li key={step.t} className="flex gap-3">
+            <span className="bg-dash-accent/15 text-dash-accent inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+              {i + 1}
+            </span>
+            <div className="min-w-0">
+              <p className="text-dash-foreground text-sm font-semibold">{step.t}</p>
+              <p className="text-dash-muted-foreground mt-0.5 text-sm leading-relaxed">{step.d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {guest ? (
+          <Link
+            href={`/portal?auth=signup&next=${encodeURIComponent(next)}`}
+            className="bg-dash-accent inline-flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 dark:text-slate-950"
+          >
+            Create free account to make it yours
+          </Link>
+        ) : canChoose ? (
+          <button
+            type="button"
+            onClick={goToMakeYours}
+            className="bg-dash-accent inline-flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 dark:text-slate-950"
+          >
+            Make it yours · {tsh(EXTRA_TITLE_HIDE_FEE_TSH)}
+          </button>
+        ) : (
+          <p className="text-dash-muted-foreground text-sm">This title cannot be taken for your group.</p>
+        )}
+        <button
+          type="button"
+          onClick={onIdeas}
+          className="border-dash-border text-dash-foreground hover:bg-dash-muted inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-sm font-semibold"
+        >
+          <SparkIcon className="text-dash-accent h-4 w-4" /> Ideas to change it
+        </button>
+      </div>
+    </div>
   );
 }
