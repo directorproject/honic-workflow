@@ -115,6 +115,7 @@ export async function PortalHome({
   if (needsProjectsData) {
     const entitlement = titleHideEntitlement({
       deskExpiresAt: profile.deskExpiresAt,
+      deskPlan: profile.deskPlan,
       changeCredits: profile.changeCredits,
       selectedCount: choices.mine.length,
       hiddenCount: choices.mine.filter((t) => t.hiddenFromPeers).length,

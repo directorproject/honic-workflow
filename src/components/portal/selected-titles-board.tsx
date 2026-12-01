@@ -11,6 +11,8 @@ import type { PortalTitle } from "@/lib/portal/data";
 import {
   EXTRA_TITLE_HIDE_FEE_TSH,
   FREE_TITLE_SLOTS,
+  HIDE_PACK_COUNT,
+  HIDE_PACK_TSH,
   MAX_TITLE_CHOICES,
   type TitleHideEntitlement,
 } from "@/lib/portal/title-limits";
@@ -33,7 +35,10 @@ export function SelectedTitlesBoard({
   const [pay, setPay] = useState<PayMode>(null);
   const [waiting, setWaiting] = useState(false);
   const [status, setStatus] = useState<PortalResult | null>(null);
+  const [pack, setPack] = useState(true);
   const [, startTransition] = useTransition();
+  const packFee = HIDE_PACK_TSH.toLocaleString();
+  const unlimited = Boolean(entitlement?.unlimited);
 
   const fee = TITLE_CHANGE_FEE_TSH.toLocaleString();
   const hideFee = EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString();
@@ -64,7 +69,7 @@ export function SelectedTitlesBoard({
     startTransition(async () => {
       const network = String(fd.get("network") ?? "");
       const tel = String(fd.get("phone") ?? "");
-      const res = await portalPayForHideAction(network, tel);
+      const res = await portalPayForHideAction(network, tel, undefined, pack);
       setWaiting(false);
       setStatus(res);
       if (res.ok) {
@@ -88,7 +93,7 @@ export function SelectedTitlesBoard({
         <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
           <span className="text-dash-muted-foreground tabular-nums">
             {selected.length} shortlisted · {selected.filter((t) => t.hiddenFromPeers).length} hidden
-            {entitlement?.hasPaidPlan ? ` · ${entitlement.freeRemaining} free left` : null}
+            {unlimited ? " · unlimited hides" : entitlement?.hasPaidPlan && entitlement.freeAllowance > 0 ? ` · ${entitlement.freeRemaining} free left` : null}
             {entitlement && entitlement.hideCredits > 0 ? ` · ${entitlement.hideCredits} credit` : null}
           </span>
         </div>
@@ -100,9 +105,11 @@ export function SelectedTitlesBoard({
             <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-[0.18em] uppercase">No titles yet</p>
             <h3 className="text-dash-foreground mt-4 text-xl font-semibold tracking-tight">Open a final year title</h3>
             <p className="text-dash-muted-foreground mt-2 max-w-[28rem] text-sm leading-relaxed">
-              {hasPaidPlan
-                ? `Your paid plan includes ${FREE_TITLE_SLOTS} free hides.`
-                : `On a free plan, pay TSh ${hideFee} to hide and make a title yours.`}
+              {unlimited
+                ? "Your Yearly plan hides unlimited titles for free."
+                : hasPaidPlan && (entitlement?.freeAllowance ?? 0) > 0
+                  ? `Your plan includes ${FREE_TITLE_SLOTS} free hides.`
+                  : `Make a title yours for TSh ${hideFee}, or ${HIDE_PACK_COUNT} titles for TSh ${packFee}.`}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/portal/titles" className="text-dash-accent text-sm font-semibold underline-offset-4 hover:underline">
@@ -117,7 +124,7 @@ export function SelectedTitlesBoard({
                     setStatus(null);
                   }}
                 >
-                  Buy hide credit (TSh {hideFee})
+                  Buy hides (from TSh {hideFee})
                 </button>
               ) : null}
             </div>
@@ -215,10 +222,12 @@ export function SelectedTitlesBoard({
           <p className="text-dash-foreground text-sm font-semibold">Hide another title</p>
           <p className="text-dash-muted-foreground mt-1 max-w-xl text-sm">
             {needsPayToAdd
-              ? `Buy a hide credit for TSh ${hideFee}, then pick from final year titles.`
+              ? `Get ${HIDE_PACK_COUNT} hides for TSh ${packFee} or 1 for TSh ${hideFee}, then pick from final year titles. Yearly plan: unlimited.`
               : entitlement && entitlement.hideCredits > 0
                 ? `You have ${entitlement.hideCredits} hide credit${entitlement.hideCredits === 1 ? "" : "s"}. Choose the next title.`
-                : `You still have ${entitlement?.freeRemaining ?? 0} free hide${(entitlement?.freeRemaining ?? 0) === 1 ? "" : "s"} on your plan.`}
+                : unlimited
+                  ? "Your Yearly plan hides unlimited titles. Choose the next one."
+                  : `You still have ${entitlement?.freeRemaining ?? 0} free hide${(entitlement?.freeRemaining ?? 0) === 1 ? "" : "s"} on your plan.`}
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Link href="/portal/titles" className="text-dash-accent text-sm font-semibold underline-offset-4 hover:underline">
@@ -233,7 +242,7 @@ export function SelectedTitlesBoard({
                   setStatus(null);
                 }}
               >
-                Buy hide credit (TSh {hideFee})
+                Buy hides (from TSh {hideFee})
               </button>
             ) : null}
           </div>
@@ -243,7 +252,7 @@ export function SelectedTitlesBoard({
       {pay?.kind === "hide" ? (
         <div className="border-dash-border mt-6 max-w-sm border-t pt-4">
           {waiting ? (
-            <p className="text-dash-muted-foreground text-sm">Check your phone and approve TSh {hideFee}…</p>
+            <p className="text-dash-muted-foreground text-sm">Check your phone and approve TSh {pack ? packFee : hideFee}…</p>
           ) : (
             <form
               className="grid gap-3"
@@ -252,7 +261,27 @@ export function SelectedTitlesBoard({
                 runHide(new FormData(e.currentTarget));
               }}
             >
-              <p className="text-dash-foreground text-sm font-semibold">Buy 1 hide credit (TSh {hideFee})</p>
+              <p className="text-dash-foreground text-sm font-semibold">Buy hides</p>
+              <div role="radiogroup" aria-label="How many hides" className="grid gap-2">
+                {[
+                  { id: true, title: `${HIDE_PACK_COUNT} hides · TSh ${packFee}`, body: "Best value. Use them on any titles." },
+                  { id: false, title: `1 hide · TSh ${hideFee}`, body: "Just one title." },
+                ].map((o) => (
+                  <button
+                    key={String(o.id)}
+                    type="button"
+                    role="radio"
+                    aria-checked={pack === o.id}
+                    onClick={() => setPack(o.id)}
+                    className={`rounded-lg border px-3 py-2.5 text-left transition ${
+                      pack === o.id ? "border-dash-foreground ring-dash-foreground/15 ring-2" : "border-dash-border hover:bg-dash-muted/40"
+                    }`}
+                  >
+                    <span className="text-dash-foreground block text-sm font-semibold">{o.title}</span>
+                    <span className="text-dash-muted-foreground block text-xs">{o.body}</span>
+                  </button>
+                ))}
+              </div>
               <Field label="Pay with">
                 <select name="network" className={INPUT} defaultValue={PAYMENT_NETWORKS[0]}>
                   {PAYMENT_NETWORKS.map((n) => (

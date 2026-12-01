@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
+  HIDE_PACK_COUNT,
+  HIDE_PACK_TSH,
   MAX_MEMBERSHIP_MONTHS,
   SUBSCRIPTION_MONTH_TSH,
   SUBSCRIPTION_SEMESTER_TSH,
@@ -166,7 +168,7 @@ export async function fulfillTitleChangePayment(
     .update(patch)
     .eq("id", payment.id)
     .eq("status", "pending")
-    .select("id")
+    .select("id, amount")
     .maybeSingle();
   if (payErr) return { ok: false, message: payErr.message };
   // Another worker already fulfilled — treat as success, do not re-grant credit.
@@ -175,6 +177,8 @@ export async function fulfillTitleChangePayment(
   const ref = String(payment.reference).toUpperCase();
   const isHidePay = ref.startsWith("HID");
   const isDocsPay = ref.startsWith("DOC");
+  // Hide pack: the stored order amount decides how many hides were bought.
+  const hidesBought = isHidePay && Math.round(Number(claimed.amount ?? 0)) >= HIDE_PACK_TSH ? HIDE_PACK_COUNT : 1;
 
   // Project-documents unlock: marking paid is enough (checked via DOC* paid rows).
   if (isDocsPay) {
@@ -190,6 +194,7 @@ export async function fulfillTitleChangePayment(
       .eq("user_id", payment.user_id)
       .is("released_at", null)
       .is("hidden_at", null);
+    if (hidesBought > 1) await addHideCredits(db, payment.user_id, hidesBought - 1);
     return { ok: true, fulfilled: true };
   }
 
@@ -226,23 +231,19 @@ export async function fulfillTitleChangePayment(
     }
   }
 
-  // Hide credit (no selection) or change credit after release.
-  const { data: profile } = await db
-    .from("student_profiles")
-    .select("change_credits")
-    .eq("user_id", payment.user_id)
-    .maybeSingle();
-  if (profile) {
-    await db
-      .from("student_profiles")
-      .update({
-        change_credits: Number(profile.change_credits ?? 0) + 1,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("user_id", payment.user_id);
-  }
+  // Hide credit(s) (no selection) or change credit after release.
+  await addHideCredits(db, payment.user_id, isHidePay ? hidesBought : 1);
 
   return { ok: true, fulfilled: true };
+}
+
+async function addHideCredits(db: SupabaseClient, userId: string, n: number): Promise<void> {
+  const { data: profile } = await db.from("student_profiles").select("change_credits").eq("user_id", userId).maybeSingle();
+  if (!profile) return;
+  await db
+    .from("student_profiles")
+    .update({ change_credits: Number(profile.change_credits ?? 0) + n, updated_at: new Date().toISOString() })
+    .eq("user_id", userId);
 }
 
 export async function fulfillInvoicePayment(

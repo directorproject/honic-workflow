@@ -12,7 +12,7 @@ import {
 } from "@/app/portal/actions";
 import { Field, INPUT, PRIMARY, SECONDARY, StatusText } from "@/components/portal/portal-ui";
 import { PAYMENT_NETWORKS } from "@/lib/portal/config";
-import { EXTRA_TITLE_HIDE_FEE_TSH, MAX_TITLE_CHOICES } from "@/lib/portal/title-limits";
+import { EXTRA_TITLE_HIDE_FEE_TSH, HIDE_PACK_COUNT, HIDE_PACK_TSH, MAX_TITLE_CHOICES } from "@/lib/portal/title-limits";
 import { parseTitleListFilters, titleDetailHrefWithNotice } from "@/lib/portal/title-list-filters";
 
 export function TitleSelectAction({
@@ -50,6 +50,7 @@ export function TitleSelectAction({
   const [error, setError] = useState<string | null>(null);
   const [payOpen, setPayOpen] = useState(false);
   const [payStatus, setPayStatus] = useState<PortalResult | null>(null);
+  const [pack, setPack] = useState(true);
   const full = selectedCount >= MAX_TITLE_CHOICES && !isMine;
   const fee = EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString();
   const canOwnFree = freeRemaining > 0 || hideCredits > 0;
@@ -89,6 +90,7 @@ export function TitleSelectAction({
         String(fd.get("network") ?? ""),
         String(fd.get("phone") ?? ""),
         proposalId,
+        pack,
       );
       setPayStatus(res);
       if (res.ok) {
@@ -156,13 +158,31 @@ export function TitleSelectAction({
         payToOwn(new FormData(e.currentTarget));
       }}
     >
-      <p className="text-dash-foreground text-sm font-semibold">
-        Pay TSh {fee} to make this title yours and hide it from others
-      </p>
+      <p className="text-dash-foreground text-sm font-semibold">Make this title yours</p>
       <p className="text-dash-muted-foreground text-xs leading-relaxed">
         After payment it is on your list and hidden from classmates. Not selling the title, only protecting your defence
         choice.
       </p>
+      <div role="radiogroup" aria-label="How many titles" className="grid gap-2">
+        {[
+          { id: true, title: `${HIDE_PACK_COUNT} titles · TSh ${HIDE_PACK_TSH.toLocaleString()}`, body: `This one now + ${HIDE_PACK_COUNT - 1} more to use later. Best value.` },
+          { id: false, title: `This title · TSh ${fee}`, body: "Just this one." },
+        ].map((o) => (
+          <button
+            key={String(o.id)}
+            type="button"
+            role="radio"
+            aria-checked={pack === o.id}
+            onClick={() => setPack(o.id)}
+            className={`rounded-lg border px-3 py-2.5 text-left transition ${
+              pack === o.id ? "border-dash-foreground ring-dash-foreground/15 ring-2" : "border-dash-border hover:bg-dash-muted/40"
+            }`}
+          >
+            <span className="text-dash-foreground block text-sm font-semibold">{o.title}</span>
+            <span className="text-dash-muted-foreground block text-xs">{o.body}</span>
+          </button>
+        ))}
+      </div>
       <Field label="Pay with">
         <select name="network" className={INPUT} defaultValue={PAYMENT_NETWORKS[0]}>
           {PAYMENT_NETWORKS.map((n) => (
@@ -174,8 +194,15 @@ export function TitleSelectAction({
         <input name="phone" required className={INPUT} defaultValue={phone} placeholder="07XX XXX XXX" />
       </Field>
       <button type="submit" disabled={pending} className={`${PRIMARY} w-full disabled:opacity-60`}>
-        {pending ? "Sending…" : `Pay TSh ${fee}`}
+        {pending ? "Sending…" : `Pay TSh ${pack ? HIDE_PACK_TSH.toLocaleString() : fee}`}
       </button>
+      <p className="text-dash-muted-foreground text-xs">
+        Need more?{" "}
+        <Link href="/portal/packs#plans" className="text-dash-accent font-semibold">
+          Yearly plan
+        </Link>{" "}
+        hides unlimited titles and includes free consultancy.
+      </p>
       <button type="button" className={SECONDARY} onClick={() => setPayOpen(false)}>
         Cancel
       </button>
@@ -189,11 +216,11 @@ export function TitleSelectAction({
       <div className="w-full space-y-3 lg:text-right">
         {canOwnFree ? (
           <button type="button" disabled={pending} onClick={ownAndHideFree} className={`${PRIMARY} w-full disabled:opacity-60`}>
-            {pending ? "Saving…" : freeRemaining > 0 ? "Make yours & hide (free on plan)" : "Make yours & hide (use credit)"}
+            {pending ? "Saving…" : freeRemaining > 0 ? "Make yours & hide (free on your plan)" : "Make yours & hide (use 1 credit)"}
           </button>
         ) : (
           <button type="button" className={`${PRIMARY} w-full`} onClick={openPay}>
-            Pay TSh {fee} to make yours and hide from others
+            Make yours & hide · from TSh {fee}
           </button>
         )}
         {payForm}
@@ -222,7 +249,7 @@ export function TitleSelectAction({
         </button>
       ) : (
         <button type="button" className={`${PRIMARY} w-full`} onClick={openPay}>
-          Pay TSh {fee} to make yours and hide from others
+          Make yours & hide · from TSh {fee}
         </button>
       )}
       <button

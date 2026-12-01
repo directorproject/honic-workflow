@@ -9,6 +9,8 @@ import {
   SUBSCRIPTION_MONTH_TSH,
   PAID_PLAN_FREE_HIDES,
   EXTRA_TITLE_HIDE_FEE_TSH,
+  HIDE_PACK_COUNT,
+  HIDE_PACK_TSH,
   formatStorageQuota,
   FREE_PLAN_FILE_STORAGE_BYTES,
   MONTHLY_PLAN_FILE_STORAGE_BYTES,
@@ -30,7 +32,7 @@ const PLANS = [
     cta: "Get Started",
     popular: false,
     features: [
-      `${PAID_PLAN_FREE_HIDES} free title hides/month (additional: ${EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString()} TSH each)`,
+      `Make titles yours: ${EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString()} TSH each, or ${HIDE_PACK_COUNT} for ${HIDE_PACK_TSH.toLocaleString()} TSH`,
       "Browse available jobs",
       `${formatStorageQuota(FREE_PLAN_FILE_STORAGE_BYTES)} project file storage`,
       "Access public project library",
@@ -68,6 +70,7 @@ const PLANS = [
     badge: "Best for a term",
     features: [
       `${PAID_PLAN_FREE_HIDES} free title hides included`,
+      "Free consultancy with Honic",
       "Post & apply for jobs",
       `${formatStorageQuota(SEMESTER_PLAN_FILE_STORAGE_BYTES)} project file storage`,
       "Full workspace tools (Gantt, calendar, documents)",
@@ -87,7 +90,8 @@ const PLANS = [
     popular: false,
     badge: "Best value",
     features: [
-      `${PAID_PLAN_FREE_HIDES} free title hides included`,
+      "Unlimited title hides",
+      "Free consultancy with Honic",
       "Post & apply for jobs",
       `${formatStorageQuota(YEAR_PLAN_FILE_STORAGE_BYTES)} project file storage`,
       "Full workspace tools (Gantt, calendar, documents)",

@@ -265,6 +265,7 @@ export default async function PortalTitlePage(props: {
               profile
                 ? titleHideEntitlement({
                     deskExpiresAt: profile.deskExpiresAt,
+                    deskPlan: profile.deskPlan,
                     changeCredits: profile.changeCredits,
                     selectedCount: review.mine.length,
                     hiddenCount: review.mine.filter((t) => t.isHiddenFromPeers).length,

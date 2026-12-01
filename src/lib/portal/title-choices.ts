@@ -678,6 +678,7 @@ export async function hideTitleFromPeers(
   const hiddenCount = review.mine.filter((item) => item.isHiddenFromPeers).length;
   const entitlement = titleHideEntitlement({
     deskExpiresAt: profile.deskExpiresAt,
+    deskPlan: profile.deskPlan,
     changeCredits: profile.changeCredits,
     selectedCount: review.mine.length,
     hiddenCount,

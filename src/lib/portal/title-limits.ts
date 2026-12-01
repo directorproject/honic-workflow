@@ -2,10 +2,24 @@ import {
   EXTRA_TITLE_HIDE_FEE_TSH,
   FREE_PLAN_FREE_HIDES,
   FREE_TITLE_SLOTS,
+  HIDE_PACK_COUNT,
+  HIDE_PACK_TSH,
   PAID_PLAN_FREE_HIDES,
+  UNLIMITED_HIDE_PLANS,
+  planIncludesConsultancy,
 } from "@/lib/portal/config";
 
-export { FREE_TITLE_SLOTS, EXTRA_TITLE_HIDE_FEE_TSH, PAID_PLAN_FREE_HIDES, FREE_PLAN_FREE_HIDES };
+export {
+  FREE_TITLE_SLOTS,
+  EXTRA_TITLE_HIDE_FEE_TSH,
+  PAID_PLAN_FREE_HIDES,
+  FREE_PLAN_FREE_HIDES,
+  HIDE_PACK_COUNT,
+  HIDE_PACK_TSH,
+};
+
+/** Stand-in "count" for unlimited hides (kept finite so it survives JSON / server→client props). */
+export const UNLIMITED_HIDES = 999;
 
 /** Soft upper bound on simultaneous shortlisted titles. */
 export const MAX_TITLE_CHOICES = 20;
@@ -22,8 +36,16 @@ export function hasActiveDeskPlan(deskExpiresAt: string | null | undefined): boo
   return Number.isFinite(t) && t > Date.now();
 }
 
-export function freeHideAllowance(hasPaidPlan: boolean): number {
-  return hasPaidPlan ? PAID_PLAN_FREE_HIDES : FREE_PLAN_FREE_HIDES;
+/**
+ * Free hides by plan: Yearly unlimited, Semester/Monthly 2, Free plan and the 2-week trial none.
+ * (Trial users can still buy hides.)
+ */
+export function freeHideAllowance(hasPaidPlan: boolean, deskPlan?: string | null): number {
+  if (!hasPaidPlan) return FREE_PLAN_FREE_HIDES;
+  const plan = String(deskPlan ?? "").toLowerCase();
+  if (plan === "trial") return 0;
+  if ((UNLIMITED_HIDE_PLANS as readonly string[]).includes(plan)) return UNLIMITED_HIDES;
+  return PAID_PLAN_FREE_HIDES;
 }
 
 export function planModeLabel(input: {
@@ -46,8 +68,8 @@ export function planModeLabel(input: {
       mode: "trial",
       title: "2-week free trial",
       detail: until
-        ? `Full monthly Desk limits until ${until}. Pay a plan to keep access after the trial.`
-        : `Full monthly Desk limits. Pay a plan to keep access after the trial.`,
+        ? `Desk tools until ${until}. Hiding titles is paid during the trial. Pay a plan to keep access after.`
+        : `Desk tools for 2 weeks. Hiding titles is paid during the trial. Pay a plan to keep access after.`,
     };
   }
   const plan =
@@ -56,17 +78,20 @@ export function planModeLabel(input: {
       : input.deskPlan === "monthly"
         ? "Nexis Desk · Monthly"
         : "Nexis Desk · Full year";
+  const hides =
+    freeHideAllowance(true, input.deskPlan) >= UNLIMITED_HIDES ? "unlimited title hides" : `${PAID_PLAN_FREE_HIDES} free title hides`;
+  const perks = `${hides}${planIncludesConsultancy(input.deskPlan) ? ", free consultancy" : ""}, Jobs posting & applying`;
   return {
     mode: "paid",
     title: plan,
-    detail: until
-      ? `Active until ${until}. Includes ${PAID_PLAN_FREE_HIDES} free hides, Jobs posting & applying.`
-      : `Includes ${PAID_PLAN_FREE_HIDES} free hides, Jobs posting & applying.`,
+    detail: until ? `Active until ${until}. Includes ${perks}.` : `Includes ${perks}.`,
   };
 }
 
 export type TitleHideEntitlement = {
   hasPaidPlan: boolean;
+  /** Yearly plan: hide as many titles as you like. */
+  unlimited: boolean;
   freeAllowance: number;
   freeRemaining: number;
   hideCredits: number;
@@ -77,22 +102,27 @@ export type TitleHideEntitlement = {
   canHideNow: boolean;
   needsPayment: boolean;
   feeTsh: number;
+  packTsh: number;
+  packCount: number;
 };
 
 /** How many peer-hides this student may still apply without paying again. */
 export function titleHideEntitlement(input: {
   deskExpiresAt?: string | null;
+  deskPlan?: string | null;
   changeCredits: number;
   selectedCount: number;
   hiddenCount: number;
 }): TitleHideEntitlement {
   const hasPaidPlan = hasActiveDeskPlan(input.deskExpiresAt);
-  const freeAllowance = freeHideAllowance(hasPaidPlan);
-  const freeRemaining = Math.max(0, freeAllowance - input.hiddenCount);
+  const freeAllowance = freeHideAllowance(hasPaidPlan, input.deskPlan);
+  const unlimited = freeAllowance >= UNLIMITED_HIDES;
+  const freeRemaining = unlimited ? UNLIMITED_HIDES : Math.max(0, freeAllowance - input.hiddenCount);
   const hideCredits = Math.max(0, Math.floor(Number(input.changeCredits) || 0));
   const canHideNow = freeRemaining > 0 || hideCredits > 0;
   return {
     hasPaidPlan,
+    unlimited,
     freeAllowance,
     freeRemaining,
     hideCredits,
@@ -101,5 +131,7 @@ export function titleHideEntitlement(input: {
     canHideNow,
     needsPayment: !canHideNow,
     feeTsh: EXTRA_TITLE_HIDE_FEE_TSH,
+    packTsh: HIDE_PACK_TSH,
+    packCount: HIDE_PACK_COUNT,
   };
 }

@@ -3,9 +3,9 @@ export const FINAL_YEAR_TITLES_LABEL = "Final year titles";
 
 /**
  * Honic Nexis / Nexis Desk membership (mobile money via Snippe).
- * Paid plan: up to 2 title hides free; Jobs posting & applying included.
- * Free plan: every hide costs EXTRA_TITLE_HIDE_FEE_TSH; Jobs browse only.
- * 3rd+ hide on a paid plan also costs EXTRA_TITLE_HIDE_FEE_TSH each.
+ * Title hides: Yearly = unlimited free; Semester & Monthly = 2 free; Free plan & 2-week trial = none free.
+ * Anyone can buy more: HIDE_PACK_COUNT hides for HIDE_PACK_TSH, or EXTRA_TITLE_HIDE_FEE_TSH per title.
+ * Yearly and Semester include free consultancy.
  */
 export const SUBSCRIPTION_YEAR_TSH = 24_000;
 /** Six-month / one-semester plan. */
@@ -23,8 +23,22 @@ export const FREE_PLAN_FREE_HIDES = 0;
 /** @deprecated Use PAID_PLAN_FREE_HIDES — kept for older UI imports. */
 export const FREE_TITLE_SLOTS = PAID_PLAN_FREE_HIDES;
 
-/** Pay this to hide one title when no free hide remains (free plan, or 3rd+ on paid plan). */
-export const EXTRA_TITLE_HIDE_FEE_TSH = 3_500;
+/** Pay this to hide one title when no free hide remains. */
+export const EXTRA_TITLE_HIDE_FEE_TSH = 900;
+
+/** Offer: hide up to HIDE_PACK_COUNT titles for one payment of HIDE_PACK_TSH. */
+export const HIDE_PACK_TSH = 2_000;
+export const HIDE_PACK_COUNT = 3;
+
+/** Plans with unlimited free title hides. */
+export const UNLIMITED_HIDE_PLANS = ["year"] as const;
+
+/** Plans that include free consultancy with Honic. */
+export const CONSULTANCY_PLANS = ["year", "semester"] as const;
+
+export function planIncludesConsultancy(deskPlan: string | null | undefined): boolean {
+  return (CONSULTANCY_PLANS as readonly string[]).includes(String(deskPlan ?? ""));
+}
 
 /** How long a pending mobile-money prompt stays open before it expires (students can retry after). */
 export const PENDING_PAYMENT_TTL_MS = 15 * 60 * 1000;
@@ -68,7 +82,8 @@ export function formatStorageQuota(bytes: number): string {
  * Legacy: fee to release a held title and pick a replacement.
  * Prefer EXTRA_TITLE_HIDE_FEE_TSH for new “extra hide” purchases.
  */
-export const TITLE_CHANGE_FEE_TSH = EXTRA_TITLE_HIDE_FEE_TSH;
+/** Release a held title and pick another (kept separate from the hide price). */
+export const TITLE_CHANGE_FEE_TSH = 3_500;
 
 /** Legacy alias kept so older copy still compiles. */
 export const TITLE_SELECT_FEE_TSH = EXTRA_TITLE_HIDE_FEE_TSH;

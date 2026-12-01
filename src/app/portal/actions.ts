@@ -39,6 +39,9 @@ import {
   STUDY_LEVELS,
   SUBSCRIPTION_MONTH_TSH,
   TITLE_CHANGE_FEE_TSH,
+  EXTRA_TITLE_HIDE_FEE_TSH,
+  HIDE_PACK_COUNT,
+  HIDE_PACK_TSH,
 } from "@/lib/portal/config";
 import {
   getPortalUser,
@@ -325,8 +328,8 @@ export async function portalSaveProfileAction(input: ProfileInput): Promise<Port
 const SELECT_ERRORS: Record<string, string> = {
   no_profile: "Fill in your details first.",
   already_has_title: "You already hold this title, or you reached the hide limit.",
-  payment_required: `Pay TSh ${TITLE_CHANGE_FEE_TSH.toLocaleString()} to hide a title from classmates.`,
-  payment_required_hide: `Pay TSh ${TITLE_CHANGE_FEE_TSH.toLocaleString()} to hide this title from classmates. Selecting alone only keeps it on your shortlist. This is not a title shop.`,
+  payment_required: `Pay TSh ${EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString()} (or ${HIDE_PACK_COUNT} titles for TSh ${HIDE_PACK_TSH.toLocaleString()}) to hide a title from classmates.`,
+  payment_required_hide: `Pay TSh ${EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString()} to hide this title, or TSh ${HIDE_PACK_TSH.toLocaleString()} for ${HIDE_PACK_COUNT} titles. Selecting alone only keeps it on your shortlist.`,
   not_available: "Someone else just hid this title from your group. Please choose another one.",
 };
 
@@ -721,10 +724,15 @@ export async function portalPayForChangeAction(network: string, phone: string, t
 }
 
 /**
- * Buy peer-hide protection (TSh EXTRA_TITLE_HIDE_FEE).
- * Pass titleId to hide that shortlisted title after payment; otherwise credit is banked.
+ * Buy peer-hide protection: one title (EXTRA_TITLE_HIDE_FEE_TSH) or the pack (HIDE_PACK_COUNT for HIDE_PACK_TSH).
+ * Pass titleId to hide that shortlisted title after payment; the rest of a pack is banked as credits.
  */
-export async function portalPayForHideAction(network: string, phone: string, titleId?: string): Promise<PortalResult> {
+export async function portalPayForHideAction(
+  network: string,
+  phone: string,
+  titleId?: string,
+  pack = false,
+): Promise<PortalResult> {
   try {
     const { user, db } = await requireStudent();
     const contact = parsePayContact(network, phone);
@@ -735,10 +743,12 @@ export async function portalPayForHideAction(network: string, phone: string, tit
 
     const { data: profile } = await db
       .from("student_profiles")
-      .select("full_name, change_credits, desk_expires_at")
+      .select("full_name, change_credits, desk_expires_at, desk_plan")
       .eq("user_id", user.id)
       .maybeSingle();
     if (!profile) return { ok: false, message: PAY_ERRORS.no_profile };
+    const amount = pack ? HIDE_PACK_TSH : EXTRA_TITLE_HIDE_FEE_TSH;
+    const credits = pack ? HIDE_PACK_COUNT : 1;
 
     const [{ count: selectedCount }, { count: hiddenCount }] = await Promise.all([
       db.from("title_selections").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("released_at", null),
@@ -752,11 +762,16 @@ export async function portalPayForHideAction(network: string, phone: string, tit
 
     const entitlement = titleHideEntitlement({
       deskExpiresAt: profile.desk_expires_at ? String(profile.desk_expires_at) : null,
+      deskPlan: profile.desk_plan ? String(profile.desk_plan) : null,
       changeCredits: Number(profile.change_credits ?? 0),
       selectedCount: selectedCount ?? 0,
       hiddenCount: hiddenCount ?? 0,
     });
-    if (!entitlement.needsPayment) {
+    if (entitlement.unlimited) {
+      return { ok: true, message: "Your Yearly plan hides unlimited titles for free. Open a title and tap Make yours & hide." };
+    }
+    // A pack can be bought any time (stock up); a single hide only when nothing free is left.
+    if (!pack && !entitlement.needsPayment) {
       return {
         ok: true,
         message: entitlement.freeRemaining > 0
@@ -819,7 +834,7 @@ export async function portalPayForHideAction(network: string, phone: string, tit
       .from("title_change_payments")
       .insert({
         user_id: user.id,
-        amount: TITLE_CHANGE_FEE_TSH,
+        amount,
         currency: "TZS",
         provider: live ? "snippe" : "simulated",
         network: contact.net,
@@ -839,13 +854,13 @@ export async function portalPayForHideAction(network: string, phone: string, tit
       try {
         const name = splitName(profile.full_name);
         const payment = await createMobilePayment({
-          amountTsh: TITLE_CHANGE_FEE_TSH,
+          amountTsh: amount,
           phoneNumber: contact.tel,
           customer: { ...name, email: user.email || "student@honiccompany.com" },
           orderId: reference,
           webhookUrl: publicWebhookUrl(),
           idempotencyKey: reference,
-          metadata: { purpose: "title_hide", ...(wanted ? { title_id: wanted } : {}) },
+          metadata: { purpose: "title_hide", hides: String(credits), ...(wanted ? { title_id: wanted } : {}) },
         });
         const expiresAt = resolvePendingExpiresAt(payment.expiresAt);
         await db
@@ -861,8 +876,8 @@ export async function portalPayForHideAction(network: string, phone: string, tit
       return {
         ok: true,
         message: selectionId
-          ? `Check your phone (ref ${reference}). Approve before it expires (~15 min). After payment, this title is hidden from classmates.`
-          : `Check your phone (ref ${reference}). Approve before it expires (~15 min). After payment you get 1 hide credit.`,
+          ? `Check your phone and approve TSh ${amount.toLocaleString()} (~15 min). After payment, this title is yours and hidden from classmates${credits > 1 ? `, and you get ${credits - 1} more hides` : ""}.`
+          : `Check your phone and approve TSh ${amount.toLocaleString()} (~15 min). After payment you get ${credits} hide${credits > 1 ? "s" : ""}.`,
       };
     }
 
@@ -872,7 +887,7 @@ export async function portalPayForHideAction(network: string, phone: string, tit
       selection_id: selectionId,
       status: "pending",
       reference,
-      amount: TITLE_CHANGE_FEE_TSH,
+      amount,
     });
     if (!fulfilled.ok) return { ok: false, message: toUserError(fulfilled.message, paymentUnavailableMessage()) };
 
@@ -881,8 +896,8 @@ export async function portalPayForHideAction(network: string, phone: string, tit
     return {
       ok: true,
       message: selectionId
-        ? `Simulated hide payment received (ref ${reference}). This title is now hidden from classmates.`
-        : `Simulated hide payment received (ref ${reference}). You have 1 hide credit. Open a shortlisted title and hide it.`,
+        ? `Paid (test mode). This title is yours and hidden from classmates${credits > 1 ? `. You have ${credits - 1} more hides` : ""}.`
+        : `Paid (test mode). You have ${credits} hide${credits > 1 ? "s" : ""}. Open a title and tap Make yours & hide.`,
     };
   } catch (err) {
     return { ok: false, message: toUserError(err, paymentUnavailableMessage()) };

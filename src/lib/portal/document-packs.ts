@@ -68,14 +68,14 @@ export function honicShareTsh(priceTsh: number): number {
 /**
  * Active Honic Nexis / Nexis Desk pricing (Tanzania).
  * - Membership: full Nexis Desk access for a year or a semester.
- * - Titles: paid plan gets 2 free hides; free plan pays per hide; 3rd+ on paid plan also paid.
+ * - Titles: Yearly unlimited hides; Semester/Monthly 2 free; Free plan & trial pay (900 each or 3 for 2,000).
  * - Jobs: browse free; posting and applying require an active paid plan.
  * - Project documents (literature / earlier project files): separate unlock.
  */
 export const PRICING_BOARD = {
   trial: {
     days: 14,
-    note: "Every registered account gets a free 2-week Nexis Desk trial with the same service limits as the Monthly plan. Access ends after 14 days unless you pay a plan.",
+    note: "Every registered account gets a free 2-week Nexis Desk trial. Hiding titles is paid during the trial. Access ends after 14 days unless you pay a plan.",
   },
   membership: [
     {
@@ -90,20 +90,20 @@ export const PRICING_BOARD = {
       name: "Full year",
       priceTsh: SUBSCRIPTION_YEAR_TSH,
       period: "12 months",
-      summary: `Full Nexis Desk for the academic year — workspace, Help desk, final year titles, Jobs posting & applying, and file storage up to ${formatStorageQuota(YEAR_PLAN_FILE_STORAGE_BYTES)}.`,
+      summary: `Full Nexis Desk for the academic year — unlimited title hides, free consultancy, workspace, Help desk, Jobs posting & applying, and file storage up to ${formatStorageQuota(YEAR_PLAN_FILE_STORAGE_BYTES)}.`,
     },
     {
       id: "semester",
       name: "One semester",
       priceTsh: SUBSCRIPTION_SEMESTER_TSH,
       period: "6 months",
-      summary: `Same full Nexis Desk for one semester — including Jobs posting & applying and file storage up to ${formatStorageQuota(SEMESTER_PLAN_FILE_STORAGE_BYTES)}.`,
+      summary: `Full Nexis Desk for one semester — ${FREE_TITLE_SLOTS} free title hides, free consultancy, Jobs posting & applying, and file storage up to ${formatStorageQuota(SEMESTER_PLAN_FILE_STORAGE_BYTES)}.`,
     },
   ],
   titles: {
     freeHides: FREE_TITLE_SLOTS,
     extraHideTsh: EXTRA_TITLE_HIDE_FEE_TSH,
-    note: `Paid plan: hide ${FREE_TITLE_SLOTS} titles free; each extra hide is ${EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString("en-TZ")} TSh. Free plan: every hide costs ${EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString("en-TZ")} TSh.`,
+    note: `Yearly plan: unlimited free hides. Semester and Monthly: ${FREE_TITLE_SLOTS} free. Free plan and trial: ${EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString("en-TZ")} TSh per title, or 3 titles for 2,000 TSh.`,
   },
   jobs: {
     note: "Browse Jobs listings on any plan. Posting, applying, and messaging need an active paid Nexis Desk plan.",

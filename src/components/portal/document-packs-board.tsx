@@ -14,6 +14,7 @@ import { Field, INPUT, PRIMARY, SECONDARY, StatusText } from "@/components/porta
 import { formatTsh, PRICING_BOARD } from "@/lib/portal/document-packs";
 import {
   EXTRA_TITLE_HIDE_FEE_TSH,
+  HIDE_PACK_TSH,
   FREE_TITLE_SLOTS,
   MAX_MEMBERSHIP_MONTHS,
   MONTHLY_PLAN_FILE_STORAGE_BYTES,
@@ -57,16 +58,18 @@ export function DocumentPacksBoard({
   const yearPoints = [
     "Full Nexis Desk for the academic year",
     "Workspace, help desk, final year titles",
+    "Unlimited title hides",
+    "Free consultancy",
     "Peer help post, offer, and message",
-    `${FREE_TITLE_SLOTS} free title hides`,
     `Storage up to ${YEAR_STORAGE}`,
     `${YEAR_STORAGE} vs ${SEMESTER_STORAGE} on semester`,
   ];
   const semesterPoints = [
     "Full Nexis Desk for one project cycle",
     "Workspace, help desk, final year titles",
-    "Peer help post, offer, and message",
     `${FREE_TITLE_SLOTS} free title hides`,
+    "Free consultancy",
+    "Peer help post, offer, and message",
     `Storage up to ${SEMESTER_STORAGE}`,
   ];
 
@@ -139,7 +142,7 @@ export function DocumentPacksBoard({
               Pick the length that fits
             </h2>
             <p className="text-dash-muted-foreground mt-1.5 text-[13px] leading-relaxed sm:mt-2 sm:text-sm">
-              {PRICING_BOARD.trial.note} Paid plans include {FREE_TITLE_SLOTS} free hides and peer-help posting.
+              {PRICING_BOARD.trial.note} Yearly hides unlimited titles; Semester and Monthly include {FREE_TITLE_SLOTS}. Yearly and Semester add free consultancy.
               Renewals stack — you never lose days.
             </p>
           </div>
@@ -235,7 +238,7 @@ export function DocumentPacksBoard({
             />
             <BenefitRow
               title="Title hides"
-              body={`${formatTsh(EXTRA_TITLE_HIDE_FEE_TSH)} per hide outside the ${FREE_TITLE_SLOTS} included.`}
+              body={`${formatTsh(EXTRA_TITLE_HIDE_FEE_TSH)} per title, or 3 titles for ${formatTsh(HIDE_PACK_TSH)}. Yearly plan: unlimited.`}
               action={
                 <Link href="/portal/titles" className="text-dash-accent text-sm font-semibold">
                   Open →
@@ -287,7 +290,7 @@ export function DocumentPacksBoard({
                 {
                   n: "2",
                   t: "Hide when ready",
-                  d: `Free plan pays ${formatTsh(EXTRA_TITLE_HIDE_FEE_TSH)} per hide. Paid plans include ${FREE_TITLE_SLOTS}.`,
+                  d: `${formatTsh(EXTRA_TITLE_HIDE_FEE_TSH)} per title or 3 for ${formatTsh(HIDE_PACK_TSH)}. Semester/Monthly include ${FREE_TITLE_SLOTS}; Yearly is unlimited.`,
                 },
                 { n: "3", t: "Not a title shop", d: "Payment only activates classmate-hide protection on this portal." },
                 { n: "4", t: "Defend clearly", d: "Hiding blocks others at your institution, course, and level." },
