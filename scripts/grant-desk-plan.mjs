@@ -24,9 +24,9 @@ async function main() {
   if (!ref) throw new Error("NEXT_PUBLIC_SUPABASE_URL missing.");
 
   const needle = String(process.argv[2] || "honic").toLowerCase();
-  const plan = String(process.argv[3] || "year"); // monthly | semester | year
-  if (!["monthly", "semester", "year"].includes(plan)) {
-    throw new Error("Plan must be monthly, semester, or year.");
+  const plan = String(process.argv[3] || "year"); // monthly | semester | year | trial
+  if (!["monthly", "semester", "year", "trial"].includes(plan)) {
+    throw new Error("Plan must be monthly, semester, year, or trial.");
   }
 
   async function query(sql) {
@@ -72,8 +72,9 @@ async function main() {
     matches.find((u) => /honic|inova/.test(String(u.email || "").toLowerCase())) ||
     matches[0];
 
-  const days = plan === "year" ? 365 : plan === "semester" ? 183 : 31;
+  const days = plan === "trial" ? 14 : plan === "year" ? 365 : plan === "semester" ? 183 : 31;
   const expires = new Date(Date.now() + days * 24 * 3600 * 1000).toISOString();
+  const deskPlanValue = plan === "trial" ? "trial" : plan;
   const displayName = String(target.name || "").trim() || String(target.email || "Honic").split("@")[0];
 
   const existing = await query(
@@ -83,8 +84,9 @@ async function main() {
   const updated = existing?.[0]
     ? await query(`
         update public.student_profiles
-        set desk_plan = '${plan}',
+        set desk_plan = '${deskPlanValue}',
             desk_expires_at = '${expires}'::timestamptz,
+            ${plan === "trial" ? "desk_trial_started_at = coalesce(desk_trial_started_at, now())," : ""}
             updated_at = now()
         where user_id = '${target.id}'::uuid
         returning user_id::text as user_id, desk_plan, desk_expires_at, full_name;
@@ -103,7 +105,7 @@ async function main() {
           to_char(now(), 'YYYY'),
           '0700000000',
           'HONIC-' || substr(replace('${target.id}'::text, '-', ''), 1, 10),
-          '${plan}',
+          '${deskPlanValue}',
           '${expires}'::timestamptz,
           now()
         )
