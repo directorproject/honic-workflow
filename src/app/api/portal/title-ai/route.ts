@@ -45,9 +45,7 @@ export async function POST(request: NextRequest) {
   const db = getSupabaseAdminClient();
   if (!db || !geminiReady()) return fail("AI help is not available right now.", 503);
 
-  const T0 = Date.now(); const lap = (l: string) => console.log("[ai-timing]", l, Date.now() - T0);
   const state = await loadPortalState();
-  lap("state");
   const { user, profile } = state;
   const guest = !user;
   if (user && !state.isStaff && !profile) return fail("Finish your profile first to use AI help.", 403);
@@ -83,8 +81,6 @@ export async function POST(request: NextRequest) {
     }
     left = take.left;
   }
-
-  lap("allowance");
   const refund = async () => {
     await refundAiAllowance(db, identity);
     if (ipIdentity) await refundAiAllowance(db, ipIdentity);
@@ -95,14 +91,13 @@ export async function POST(request: NextRequest) {
       user && profile && !state.isStaff
         ? await loadStudentLiteratureCatalogue(user.id, profile)
         : await loadGuestLiteratureCatalogue({ forGuest: guest });
-    lap("catalogue");
     const items = [...catalogue.mine, ...catalogue.items.filter((i) => !catalogue.mine.some((m) => m.id === i.id))];
     const courseNames = new Map(state.courses.map((c) => [c.code, c.name]));
     const courseName = (code: string | null) => (code ? (courseNames.get(code) ?? code) : null);
 
     let payload: Record<string, unknown>;
     if (mode === "match") {
-      const res = await matchTitles(items, text, courseName);
+      const res = await matchTitles(items, text);
       if (!res.ok) {
         await refund();
         return fail(res.error, 502);
@@ -122,8 +117,6 @@ export async function POST(request: NextRequest) {
       }
       payload = { answer: res.answer };
     }
-
-    lap("ai");
     const response = NextResponse.json({ ok: true, ...payload, left, limit, guest });
     if (newGuestId) {
       response.cookies.set(GUEST_COOKIE, newGuestId, {

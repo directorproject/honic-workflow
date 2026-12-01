@@ -3,9 +3,18 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 
-import { titleDetailHref, type TitleListFilters } from "@/lib/portal/title-list-filters";
+import {
+  titleDetailHref,
+  type TitleListFilters,
+} from "@/lib/portal/title-list-filters";
 
-type Pick = { id: string; title: string; why: string; courseCode: string | null; yearLabel: string };
+type Pick = {
+  id: string;
+  title: string;
+  why: string;
+  courseCode: string | null;
+  yearLabel: string;
+};
 type AiResponse = {
   ok: boolean;
   message?: string;
@@ -31,13 +40,23 @@ async function askAi(body: Record<string, string>): Promise<AiResponse> {
     const data = (await res.json().catch(() => null)) as AiResponse | null;
     return data ?? { ok: false, message: "AI help failed. Try again." };
   } catch {
-    return { ok: false, message: "No connection. Check your internet and try again." };
+    return {
+      ok: false,
+      message: "No connection. Check your internet and try again.",
+    };
   }
 }
 
 export function SparkIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      aria-hidden="true"
+    >
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -79,7 +98,10 @@ export function AiText({ text }: { text: string }) {
     if (!list) return;
     const Tag = list.ordered ? "ol" : "ul";
     blocks.push(
-      <Tag key={blocks.length} className={`${list.ordered ? "list-decimal" : "list-disc"} space-y-1.5 pl-5`}>
+      <Tag
+        key={blocks.length}
+        className={`${list.ordered ? "list-decimal" : "list-disc"} space-y-1.5 pl-5`}
+      >
         {list.items.map((item, i) => (
           <li key={i}>{bold(item)}</li>
         ))}
@@ -106,7 +128,11 @@ export function AiText({ text }: { text: string }) {
     blocks.push(<p key={blocks.length}>{bold(line)}</p>);
   }
   flush();
-  return <div className="text-dash-foreground space-y-2.5 text-sm leading-relaxed break-words">{blocks}</div>;
+  return (
+    <div className="text-dash-foreground space-y-2.5 text-sm leading-relaxed break-words">
+      {blocks}
+    </div>
+  );
 }
 
 function LeftNote({ data }: { data: AiResponse | null }) {
@@ -121,7 +147,9 @@ function LeftNote({ data }: { data: AiResponse | null }) {
 function AccountAsk({ next }: { next: string }) {
   return (
     <div className="border-dash-border bg-dash-muted/60 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3">
-      <p className="text-dash-foreground text-sm">Create a free account to keep asking: 5 AI answers a day.</p>
+      <p className="text-dash-foreground text-sm">
+        Create a free account to keep asking: 5 AI answers a day.
+      </p>
       <Link
         href={`/portal?auth=signup&next=${encodeURIComponent(next)}`}
         className="bg-dash-accent inline-flex items-center rounded-lg px-3.5 py-2 text-xs font-semibold text-white"
@@ -140,7 +168,10 @@ function ErrorLine({ data, next }: { data: AiResponse; next: string }) {
         {data.upgrade ? (
           <>
             {" "}
-            <Link href="/portal/packs#plans" className="text-dash-foreground font-semibold underline">
+            <Link
+              href="/portal/packs#plans"
+              className="text-dash-foreground font-semibold underline"
+            >
               See plans
             </Link>
           </>
@@ -151,10 +182,24 @@ function ErrorLine({ data, next }: { data: AiResponse; next: string }) {
   );
 }
 
-const EXAMPLES = ["Solar and IoT, cheap parts", "Health app for clinics", "Security with sensors", "Water monitoring"];
+const EXAMPLES = [
+  "Solar and IoT, cheap parts",
+  "Health app for clinics",
+  "Security with sensors",
+  "Water monitoring",
+];
 
 /** Titles list: describe what you like, AI picks titles from the catalogue. */
-export function TitleAiSearch({ guest, listFilters }: { guest: boolean; listFilters: TitleListFilters }) {
+export function TitleAiSearch({
+  guest,
+  listFilters,
+  openIds,
+}: {
+  guest: boolean;
+  listFilters: TitleListFilters;
+  /** Guests can only open the preview titles; other picks lead to sign-up. */
+  openIds?: ReadonlySet<string> | null;
+}) {
   const [wish, setWish] = useState("");
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState<AiResponse | null>(null);
@@ -170,7 +215,10 @@ export function TitleAiSearch({ guest, listFilters }: { guest: boolean; listFilt
   }
 
   return (
-    <section aria-label="Find titles with AI" className="border-dash-border bg-dash-card mb-3 rounded-2xl border p-4 sm:p-5">
+    <section
+      aria-label="Find titles with AI"
+      className="border-dash-border bg-dash-card mb-3 rounded-2xl border p-4 sm:p-5"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-dash-foreground flex items-center gap-2 text-sm font-semibold">
           <span className="bg-dash-foreground inline-flex h-7 w-7 items-center justify-center rounded-lg text-white">
@@ -178,7 +226,11 @@ export function TitleAiSearch({ guest, listFilters }: { guest: boolean; listFilt
           </span>
           Find titles with AI
         </h2>
-        {guest ? <span className="text-dash-muted-foreground text-xs">1 free try</span> : <LeftNote data={data} />}
+        {guest ? (
+          <span className="text-dash-muted-foreground text-xs">1 free try</span>
+        ) : (
+          <LeftNote data={data} />
+        )}
       </div>
       <form
         className="mt-3 flex flex-col gap-2 sm:flex-row"
@@ -222,8 +274,12 @@ export function TitleAiSearch({ guest, listFilters }: { guest: boolean; listFilt
       ) : null}
 
       {busy ? (
-        <p className="text-dash-muted-foreground mt-4 flex items-center gap-2 text-sm" role="status">
-          <Dots /> Reading the catalogue for “{asked}”…
+        <p
+          className="text-dash-muted-foreground mt-4 flex items-center gap-2 text-sm"
+          role="status"
+        >
+          <Dots /> Reading the catalogue for “{asked}”. This can take up to 30
+          seconds.
         </p>
       ) : data && !data.ok ? (
         <ErrorLine data={data} next="/portal/titles" />
@@ -232,24 +288,41 @@ export function TitleAiSearch({ guest, listFilters }: { guest: boolean; listFilt
           <p className="text-dash-foreground text-sm">{data.intro}</p>
           {data.picks?.length ? (
             <ol className="mt-3 grid gap-2">
-              {data.picks.map((pick, i) => (
-                <li key={pick.id}>
-                  <Link
-                    href={titleDetailHref(pick.id, listFilters)}
-                    className="border-dash-border hover:border-dash-foreground/40 hover:bg-dash-muted/50 group flex gap-3 rounded-xl border px-3.5 py-3 transition-colors"
-                  >
-                    <span className="bg-dash-muted text-dash-foreground inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums">
-                      {i + 1}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="text-dash-foreground block text-sm leading-snug font-semibold group-hover:underline">
-                        {pick.title}
+              {data.picks.map((pick, i) => {
+                const locked = guest && !openIds?.has(pick.id);
+                const href = titleDetailHref(pick.id, listFilters);
+                return (
+                  <li key={pick.id}>
+                    <Link
+                      href={
+                        locked
+                          ? `/portal?auth=signup&next=${encodeURIComponent(href)}`
+                          : href
+                      }
+                      className="border-dash-border hover:border-dash-foreground/40 hover:bg-dash-muted/50 group flex gap-3 rounded-xl border px-3.5 py-3 transition-colors"
+                    >
+                      <span className="bg-dash-muted text-dash-foreground inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums">
+                        {i + 1}
                       </span>
-                      <span className="text-dash-muted-foreground mt-0.5 block text-xs leading-relaxed">{pick.why}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                      <span className="min-w-0">
+                        <span className="text-dash-foreground block text-sm leading-snug font-semibold group-hover:underline">
+                          {pick.title}
+                        </span>
+                        {pick.why ? (
+                          <span className="text-dash-muted-foreground mt-0.5 block text-xs leading-relaxed">
+                            {pick.why}
+                          </span>
+                        ) : null}
+                        {locked ? (
+                          <span className="text-dash-foreground mt-1 block text-xs font-semibold">
+                            Create a free account to open →
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ol>
           ) : null}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -272,15 +345,24 @@ export function TitleAiSearch({ guest, listFilters }: { guest: boolean; listFilt
   );
 }
 
-const QUICK: { mode: "explain" | "mine" | "parts" | "panel"; label: string }[] = [
-  { mode: "explain", label: "Explain simply" },
-  { mode: "mine", label: "How do I make it mine?" },
-  { mode: "parts", label: "Parts and difficulty" },
-  { mode: "panel", label: "What will the panel ask?" },
-];
+const QUICK: { mode: "explain" | "mine" | "parts" | "panel"; label: string }[] =
+  [
+    { mode: "explain", label: "Explain simply" },
+    { mode: "mine", label: "How do I make it mine?" },
+    { mode: "parts", label: "Parts and difficulty" },
+    { mode: "panel", label: "What will the panel ask?" },
+  ];
 
 /** Title page: quick AI help about this one title. */
-export function TitleAiHelp({ titleId, guest, next }: { titleId: string; guest: boolean; next: string }) {
+export function TitleAiHelp({
+  titleId,
+  guest,
+  next,
+}: {
+  titleId: string;
+  guest: boolean;
+  next: string;
+}) {
   const [busy, setBusy] = useState<string | null>(null);
   const [data, setData] = useState<AiResponse | null>(null);
   const [heading, setHeading] = useState("");
@@ -295,7 +377,11 @@ export function TitleAiHelp({ titleId, guest, next }: { titleId: string; guest: 
   }
 
   return (
-    <section id="ai" aria-label="Ask AI about this title" className="border-dash-border bg-dash-card mt-8 scroll-mt-28 rounded-2xl border p-4 sm:p-5">
+    <section
+      id="ai"
+      aria-label="Ask AI about this title"
+      className="border-dash-border bg-dash-card mt-8 scroll-mt-28 rounded-2xl border p-4 sm:p-5"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-dash-foreground flex items-center gap-2 text-sm font-semibold">
           <span className="bg-dash-foreground inline-flex h-7 w-7 items-center justify-center rounded-lg text-white">
@@ -303,7 +389,11 @@ export function TitleAiHelp({ titleId, guest, next }: { titleId: string; guest: 
           </span>
           Ask AI about this title
         </h2>
-        {guest ? <span className="text-dash-muted-foreground text-xs">1 free try</span> : <LeftNote data={data} />}
+        {guest ? (
+          <span className="text-dash-muted-foreground text-xs">1 free try</span>
+        ) : (
+          <LeftNote data={data} />
+        )}
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {QUICK.map((q) => (
@@ -350,16 +440,26 @@ export function TitleAiHelp({ titleId, guest, next }: { titleId: string; guest: 
       </form>
 
       {busy ? (
-        <p className="text-dash-muted-foreground mt-4 flex items-center gap-2 text-sm" role="status">
-          <Dots /> Thinking about this title…
+        <p
+          className="text-dash-muted-foreground mt-4 flex items-center gap-2 text-sm"
+          role="status"
+        >
+          <Dots /> Thinking about this title. This can take up to 30 seconds.
         </p>
       ) : data && !data.ok ? (
         <ErrorLine data={data} next={next} />
       ) : data?.ok && data.answer ? (
-        <div className="border-dash-border mt-4 border-t pt-4" aria-live="polite">
-          <p className="text-dash-muted-foreground mb-2 text-[11px] font-semibold tracking-[0.14em] uppercase">{heading}</p>
+        <div
+          className="border-dash-border mt-4 border-t pt-4"
+          aria-live="polite"
+        >
+          <p className="text-dash-muted-foreground mb-2 text-[11px] font-semibold tracking-[0.14em] uppercase">
+            {heading}
+          </p>
           <AiText text={data.answer} />
-          <p className="text-dash-muted-foreground mt-3 text-xs">{DISCLAIMER}</p>
+          <p className="text-dash-muted-foreground mt-3 text-xs">
+            {DISCLAIMER}
+          </p>
           {data.guest ? <AccountAsk next={next} /> : null}
         </div>
       ) : null}

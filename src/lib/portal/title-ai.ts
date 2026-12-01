@@ -93,16 +93,11 @@ function clip(value: string | null | undefined, max: number): string {
 export async function matchTitles(
   items: ReviewItem[],
   wish: string,
-  courseName: (code: string | null) => string | null,
 ): Promise<{ ok: true; intro: string; picks: TitleAiPick[] } | { ok: false; error: string }> {
   const list = items.slice(0, 2500);
   if (!list.length) return { ok: false, error: "There are no titles to search yet." };
-  const lines = list
-    .map((item, i) =>
-      [i + 1, clip(item.title, 160), courseName(item.courseCode) ?? item.courseCode ?? "", item.institution ?? "", item.yearLabel]
-        .join(" | "),
-    )
-    .join("\n");
+  // Compact lines keep the prompt small (speed + cost): number|title|department code.
+  const lines = list.map((item, i) => `${i + 1}|${clip(item.title, 120)}|${item.courseCode ?? ""}`).join("\n");
   const prompt = `${BASE_RULES}
 
 Task: the student describes the kind of final year project they want. Pick the titles from the CATALOGUE below that fit best.
@@ -115,10 +110,10 @@ Return JSON only: {"intro": string, "picks": [{"n": number, "why": string}]}
 Student wants:
 """${clip(wish, 400)}"""
 
-CATALOGUE (number | title | department | institution | year):
+CATALOGUE (number|title|department code):
 ${lines}`;
 
-  const res = await geminiGenerate(prompt, { json: true, temperature: 0.2, maxOutputTokens: 2048, timeoutMs: 40_000 });
+  const res = await geminiGenerate(prompt, { json: true, temperature: 0.2, maxOutputTokens: 2048, deadlineMs: 50_000 });
   if (!res.ok) return res;
   let parsed: { intro?: unknown; picks?: unknown };
   try {
@@ -133,10 +128,12 @@ ${lines}`;
     const item = Number.isInteger(n) ? list[n - 1] : undefined;
     if (!item || seen.has(n)) continue;
     seen.add(n);
+    const why = clip(String((raw as { why?: unknown }).why ?? ""), 160);
+    const sameAsTitle = why.toLowerCase().replace(/\W+/g, "") === item.title.toLowerCase().replace(/\W+/g, "");
     picks.push({
       id: item.id,
       title: item.title,
-      why: clip(String((raw as { why?: unknown }).why ?? ""), 160),
+      why: sameAsTitle ? "" : why,
       courseCode: item.courseCode,
       yearLabel: item.yearLabel,
     });
@@ -187,7 +184,7 @@ Task: ${MODE_TASK[mode]}
 PROJECT:
 ${ctx}
 ${mode === "ask" ? `\nStudent question:\n"""${clip(question, 400)}"""` : ""}`;
-  const res = await geminiGenerate(prompt, { temperature: 0.4, maxOutputTokens: 2048 });
+  const res = await geminiGenerate(prompt, { temperature: 0.4, maxOutputTokens: 2048, deadlineMs: 45_000 });
   if (!res.ok) return res;
   return { ok: true, answer: res.text.replace(/^#+\s*/gm, "").slice(0, 2500) };
 }

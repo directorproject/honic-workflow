@@ -644,7 +644,9 @@ function TitleCatalogue() {
     proposalCount,
     listFilters,
     guest,
+    items,
   } = useTitlesFrame();
+  const openIds = useMemo(() => (guest ? new Set(items.map((item) => item.id)) : null), [guest, items]);
   const pathname = usePathname();
   const router = useRouter();
   const [showEarlier, setShowEarlier] = useState(true);
@@ -711,7 +713,7 @@ function TitleCatalogue() {
   return (
     <>
       <div className="mx-3 mt-4 mb-4 sm:mx-8 sm:mt-5 sm:mb-5">
-        <TitleAiSearch guest={guest} listFilters={listFilters} />
+        <TitleAiSearch guest={guest} listFilters={listFilters} openIds={openIds} />
         <form
           className="border-dash-border bg-dash-card mb-3 flex gap-2 rounded-lg border px-3 py-2.5 sm:px-4"
           onSubmit={(e) => {
