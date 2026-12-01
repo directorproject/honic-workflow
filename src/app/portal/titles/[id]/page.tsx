@@ -9,6 +9,7 @@ import { DocumentsUnlockPanel } from "@/components/portal/documents-unlock-panel
 import { LinkifiedText } from "@/components/portal/linkified-text";
 import { ProfileForm } from "@/components/portal/profile-form";
 import { SiteFooter } from "@/components/portal/site-footer";
+import { TitleAiHelp } from "@/components/portal/title-ai";
 import { TitleJumpNav } from "@/components/portal/title-jump-nav";
 import { TitleRelated } from "@/components/portal/title-related";
 import { TitleBriefReplacePanel } from "@/components/portal/title-brief-replace-panel";
@@ -367,6 +368,7 @@ function TitleDetail({
   const hasSourceFile = Boolean(files.length || item.sourceUrl);
   const sectionTitle = "text-blue-600 text-sm font-semibold dark:text-blue-400";
   const jumps: [string, string][] = [
+    ["#ai", "Ask AI"],
     ["#details", "Details"],
     ["#brief", "Problem & objectives"],
     ["#recommendations", "Recommendations"],
@@ -451,6 +453,12 @@ function TitleDetail({
           <div className="mt-6 xl:hidden">{selectPanel}</div>
 
           <TitleJumpNav jumps={jumps} />
+
+          <TitleAiHelp
+            titleId={item.id}
+            guest={readOnly && readOnlyReason === "guest"}
+            next={`/portal/titles/${encodeURIComponent(routeId)}`}
+          />
 
           {facts.length ? (
             <dl id="details" className={`border-dash-border mt-8 border-t ${portalTitleSectionScrollMt}`}>

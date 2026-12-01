@@ -20,6 +20,7 @@ import { LinkifiedText } from "@/components/portal/linkified-text";
 import { PortalNavLinks } from "@/components/portal/portal-nav";
 import { PlanModeChip } from "@/components/portal/plan-mode-chip";
 import { SiteFooter } from "@/components/portal/site-footer";
+import { TitleAiSearch } from "@/components/portal/title-ai";
 import { TitleRules } from "@/components/portal/title-terms-gate";
 import type { Course } from "@/lib/portal/data";
 import { isTanzanianCatalogueTitle, projectMark } from "@/lib/portal/project-mark";
@@ -65,6 +66,7 @@ type FrameValue = {
   completedCount: number;
   proposalCount: number;
   listFilters: TitleListFilters;
+  guest: boolean;
 };
 
 const FrameContext = createContext<FrameValue | null>(null);
@@ -525,6 +527,7 @@ function TitlesFrameBody({
     completedCount,
     proposalCount,
     listFilters,
+    guest,
   };
 
   return (
@@ -640,6 +643,7 @@ function TitleCatalogue() {
     completedCount,
     proposalCount,
     listFilters,
+    guest,
   } = useTitlesFrame();
   const pathname = usePathname();
   const router = useRouter();
@@ -707,6 +711,7 @@ function TitleCatalogue() {
   return (
     <>
       <div className="mx-3 mt-4 mb-4 sm:mx-8 sm:mt-5 sm:mb-5">
+        <TitleAiSearch guest={guest} listFilters={listFilters} />
         <form
           className="border-dash-border bg-dash-card mb-3 flex gap-2 rounded-lg border px-3 py-2.5 sm:px-4"
           onSubmit={(e) => {
@@ -739,36 +744,33 @@ function TitleCatalogue() {
             </button>
           ) : null}
         </form>
-        <div className="border-dash-border bg-dash-card flex flex-col gap-3 rounded-lg border px-3 py-3 sm:flex-row sm:items-stretch sm:gap-0 sm:px-5">
-          <div className="grid min-w-0 flex-1 gap-0 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-            <CategoryCard
-              count={completedCount}
-              label="Final year projects"
-              detail="Tanzanian institute titles (DIT and other local programmes). Use them as FYP starting points."
-              visible={showEarlier}
-              onToggle={() => setShowEarlier((v) => !v)}
-              hideLabel="Hide final year projects"
-              showLabel="Show final year projects"
-            />
-            <div className="border-dash-border my-3 border-t sm:mx-4 sm:my-0 sm:border-t-0 sm:border-l" aria-hidden />
-            <CategoryCard
-              count={proposalCount}
-              label="New project titles"
-              detail="Outsourced ideas from global sources and open repositories. Browse, then adapt them to your course."
-              visible={showStudy}
-              onToggle={() => setShowStudy((v) => !v)}
-              hideLabel="Hide new project titles"
-              showLabel="Show new project titles"
-            />
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-dash-muted-foreground mr-1 text-xs font-semibold">Show</span>
+          <CategoryToggle
+            count={completedCount}
+            label="Final year projects"
+            detail="Titles from Tanzanian institutes (DIT and other local programmes)."
+            visible={showEarlier}
+            onToggle={() => setShowEarlier((v) => !v)}
+          />
+          <CategoryToggle
+            count={proposalCount}
+            label="New project titles"
+            detail="Ideas from global sources and open repositories. Adapt them to your course."
+            visible={showStudy}
+            onToggle={() => setShowStudy((v) => !v)}
+          />
           <button
             type="button"
             onClick={() => setOrder(shuffle(matched.map((item) => item.id)))}
-            className="text-dash-foreground w-full shrink-0 rounded-lg border border-current px-3 py-2 text-xs font-semibold sm:ml-4 sm:w-auto sm:self-center sm:py-1.5"
+            className="border-dash-border text-dash-foreground hover:bg-dash-muted ml-auto inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold"
           >
-            Shuffle
+            <ShuffleIcon /> Shuffle
           </button>
         </div>
+        <p className="text-dash-muted-foreground mt-3 text-xs leading-relaxed">
+          Every title is a starting point. Study the gap, then change the project before you submit it.
+        </p>
         {filtering ? (
           <p className="text-dash-muted-foreground mt-2 text-xs leading-relaxed">
             Filter match: <span className="text-dash-foreground font-semibold tabular-nums">{matched.length}</span>
@@ -814,55 +816,53 @@ function TitleCatalogue() {
   );
 }
 
-function CategoryCard({
+/** Pill switch: tap to show or hide one category. Count = titles matching the current filters. */
+function CategoryToggle({
   count,
   label,
   detail,
   visible,
   onToggle,
-  hideLabel,
-  showLabel,
 }: {
   count: number;
   label: string;
   detail: string;
   visible: boolean;
   onToggle: () => void;
-  hideLabel: string;
-  showLabel: string;
 }) {
   return (
-    <div className={`min-w-0 py-0.5 ${visible ? "" : "opacity-55"}`}>
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-dash-foreground text-sm">
-          <span className="text-lg font-semibold tabular-nums">{count}</span>
-          <span className="ml-2 font-medium">{label}</span>
-        </p>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-pressed={!visible}
-          aria-label={visible ? hideLabel : showLabel}
-          title={visible ? hideLabel : showLabel}
-          className="text-dash-muted-foreground hover:bg-dash-muted hover:text-dash-foreground inline-flex shrink-0 rounded-md p-1.5"
-        >
-          {visible ? <EyeIcon /> : <EyeOffIcon />}
-        </button>
-      </div>
-      <p className="text-dash-muted-foreground mt-0.5 text-xs leading-relaxed">{detail}</p>
-    </div>
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={visible}
+      title={`${detail} Tap to ${visible ? "hide" : "show"}.`}
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+        visible
+          ? "border-dash-foreground bg-dash-foreground text-white"
+          : "border-dash-border text-dash-muted-foreground hover:bg-dash-muted"
+      }`}
+    >
+      {visible ? <CheckSmallIcon /> : <EyeOffIcon />}
+      <span className={visible ? "" : "line-through decoration-1"}>{label}</span>
+      <span className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${visible ? "bg-white/20" : "bg-dash-muted"}`}>
+        {count}
+      </span>
+    </button>
   );
 }
 
-function EyeIcon() {
+function CheckSmallIcon() {
   return (
-    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden>
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .638C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
-      />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+function ShuffleIcon() {
+  return (
+    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
     </svg>
   );
 }
@@ -1231,28 +1231,26 @@ function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<stri
     <li className="border-dash-foreground/15 border-b py-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-dash-muted-foreground text-[11px] leading-relaxed tracking-wide break-words uppercase">
-            <span>{mark.year}</span>
-            <span aria-hidden="true"> | </span>
-            <span>{mark.group}</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Chip strong>{mark.year}</Chip>
+            <Chip>{mark.group}</Chip>
             {mark.courseCode ? (
-              <>
-                <span aria-hidden="true"> | </span>
+              <Chip title={courseFull ?? undefined}>
                 <span className="lg:hidden">{mark.courseCode}</span>
                 <span className="hidden lg:inline">{courseFull}</span>
-              </>
+              </Chip>
             ) : null}
-            {mark.institute ? (
-              <>
-                <span aria-hidden="true"> | </span>
-                <span className="break-words">{mark.institute}</span>
-              </>
-            ) : null}
+            {mark.institute ? <Chip>{mark.institute}</Chip> : null}
+          </div>
+          <p className="text-dash-foreground mt-2 text-base leading-snug font-semibold break-words sm:text-lg">
+            <Link href={titleDetailHref(item.id, listFilters)} className="hover:underline">
+              {item.title}
+            </Link>
           </p>
-          <p className="text-dash-foreground mt-1 text-base leading-snug font-semibold break-words sm:text-lg">{item.title}</p>
-          {item.batch ? <p className="text-dash-muted-foreground mt-1 text-xs break-words">{item.batch}</p> : null}
-          <p className="text-dash-muted-foreground mt-1 text-xs break-words">{mark.citation}</p>
-          <p className="mt-2 text-xs leading-relaxed text-blue-950 italic dark:text-blue-300">{mark.note}</p>
+          <p className="text-dash-muted-foreground mt-1 text-xs break-words">
+            {item.batch && !mark.citation.includes(item.batch) ? `${item.batch} · ` : ""}
+            {mark.citation}
+          </p>
           {open ? (
             <div className="border-dash-border mt-3 space-y-3 rounded-lg border px-3 py-3">
               {briefLoading ? <p className="text-dash-muted-foreground text-sm">Loading brief…</p> : null}
@@ -1296,17 +1294,17 @@ function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<stri
             </div>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-4 sm:flex-col sm:items-end sm:gap-2">
+        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:w-28 sm:flex-col">
           <Link
             href={titleDetailHref(item.id, listFilters)}
-            className="text-dash-foreground border-b border-current text-sm font-semibold"
+            className="bg-dash-foreground inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
           >
             Select
           </Link>
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
-            className="text-dash-muted-foreground border-b border-current text-sm font-semibold"
+            className="border-dash-border text-dash-foreground hover:bg-dash-muted inline-flex items-center justify-center rounded-lg border px-4 py-2 text-sm font-semibold"
             aria-expanded={open}
           >
             {open ? "Hide" : "Read"}
@@ -1314,6 +1312,19 @@ function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<stri
         </div>
       </div>
     </li>
+  );
+}
+
+function Chip({ children, strong = false, title }: { children: ReactNode; strong?: boolean; title?: string }) {
+  return (
+    <span
+      title={title}
+      className={`inline-flex max-w-full items-center truncate rounded-md px-2 py-0.5 text-[11px] font-medium ${
+        strong ? "bg-dash-foreground/10 text-dash-foreground" : "bg-dash-muted text-dash-muted-foreground"
+      }`}
+    >
+      {children}
+    </span>
   );
 }
 

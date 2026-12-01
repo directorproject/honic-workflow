@@ -1,0 +1,427 @@
+                            DAR ES SALAAM INSTITUTE OF TECHNOLOGY(DIT)
+                        DEPARTMENT OF ELECTRONICS AND TELECOMMUNICATION ENG.
+                               BACHELOR OF ENGINEERING PROGRAMME
+                                      Beng Title Defending 2024/2025
+
+S. No Name        Reg. No         Supervisor Title                   Comments
+                                             Design automatic
+                                             circuit system based
+                                             on sending monthly
+                                             dawasco water billing
+     USSI,                        Mr.        via sms in residential
+   1 Mohamedi A   2106307227069   Mburuma area
+                                             student queue
+     Magdalena                               management and
+     Mathew                       Mr Johnson notification system for
+   2 Mrema         220647477040   Lyimo      presentations at DIT
+                                             IoT - Based ICU
+     GEOFREY                                 Patient Monitoring
+     DISMAS                       Mr Johnson System at Muhimbili
+   3 MHANGA     2106307221104     Lymo       National Hospital
+     MAIKO                        Prof.      smart water meter
+   4 JUMA ABASI 2106307224157     Greyson    system
+                                             WEARABLE
+                                             HEALTH
+                                             MONITORING
+                                             DEVICE FOR
+                                             HEART RATE AND
+                                             TEMPERATURE
+     GLADNESS                     ENG        TRACKING WITH
+     DAVID                        YUSUPH EMERGENCY
+   5 MALUILA      2106307122468   AFIDHU     NOTIFICATIONS.
+     ARNOLD                       Eng.
+     AIGEN                        Emmanuel
+   6 MASUBA        200120120023   Kajange    Smart noticeboard
+                                             INTELLIGENT SIGN
+                                             LANGUAGE GLOVE
+                                             WITH REAL-TIME
+     TUMAINI                      Dr         GESTURE-TO-
+     SHIJA                        Mkiramwen SOUND
+   7 KELLO        2106307220684   e          CONVERSION
+                                             Smart mining safety
+     YOHANE                       ENG.       monitoring system
+     PAULO                        YUSUPH using IoT sensors and
+   8 MAKINYA   2106307223902      AFIDHU     Machine learning
+     AGGREY
+     ROBINSON                Dr. Petro
+   9 MAHINYA   2106307222607 Pesha
+     ABDULRAZA
+     KI                      ms.justiner IoT based maize crop
+  10 LIKUNGILO 2106307224066 mkumbi      monitoring system
+                                             DEVELOP THE
+                                             AUTOMATED SUB
+                                             ENERGY METER
+     SHABANI                                 SYSTEM FOR
+  11 ATHUMANI     2106307228976 Dr Hosea     TENANTS
+     NASSIR                    Prof.         Vehicle Fuel level
+  12 HUSSEIN ALI 2106307221617 Greyson       monitoring system
+   LETICIA                                advanced school bus
+   IHOYELLO                               safety and monitoring
+13 JACKSON     2106307131170 Dr. Matiko   system
+                                          Smart greenhouse
+  SULEIMAN J                 Dr Joseph    control and
+14 KATEGILE     220647478329 w. Matiko    monitoring system
+                                          DESIGN
+                                          AUTOMATIC
+                                          VISITOR COUNTER
+                                          AND
+                                          INFORMATION
+                                          SYSTEM BASED ON
+  DAUDI                                   IR SENSORS & RFID
+15 JULIUS       220141483717 Dr.Matiko    CARD
+                                          SOLAR BASED
+                                          SMART
+                                          PARALYZED
+                                          HEALTH
+                                          MONITORING AND
+  AMBROSIA                                FACILITATION
+16 MGANI       2106307122542 Mrs. Nzowa   SYSTEM
+                                          Digitization of bus
+                                          stop announcement in
+   DIANA E                 DR             Tanzania public
+17 STANSLAUS 2106307224035 PROMOTA        transport
+                                          Developing
+                                          fingerprint based
+  HONOLINA                   Dr. Petro    electronic voting
+18 B LYIMO     2106307120975 Pesha        machine
+                                          Air monitoring system
+  DAUD                       Dr. John     with proper room
+19 AHMED        220647465557 Msumba       ventilation control
+                                          Designing of smart
+  ROGATH W.                  Prof.        water quality
+20 ALOYCE      2106307224686 Greyson      monitoring system
+                                          Gsm based gas leak
+  IBRAHIM J.                              detection system with
+21 MSAMI       2106307227481 Dr.Mmbaga    mobile application
+                                          Design and
+                                          Development of a Sun-
+   CYPRIAN                                Tracking Solar Panel
+   KENNEDY                  DR            System for Enhanced
+22 SHUMUNI    2106307227176 PROMOTA       Energy Efficiency
+   JEREMIAH B
+   MWAKILEM                 Mr.MASH Intelligent restaurant
+23 BE         2106307221450 URANO   system
+                                        Automated Vehicle
+                                        Compliance
+                                        Verification and
+                                        Control System Using
+  ABDUL Y                    Dr.        License Plate
+24 SALUMU      2106307224660 Rugumira Recognition( LPR)
+                                        Real time health and
+  YUSUPH R                   Dr.Rugumir safety monitoring
+25 RASHID      2106307223118 a          system for divers
+                                        Real time GPS
+                                        ambulance tracking
+  MOHAMED                    Mr         with integrated patient
+26 A MWINYI    2106307223894 Mashurano healthy monitoring
+                                        Ai powered smart
+   PRECIOUSLY                           home security
+27 O. TWAYA   2106307222813 Ms Enatha   platform
+   EDWARD                       DR.PROM AI and IoT for Maize
+   FREDRICK                     OTA     health and climate
+28 SHUMA          2106307220916 HAULE   monitoring
+   FURAHA
+29 MIKINA          220647414704 Dr. Lyimo
+                                      Fingerprint-Based
+                                      Examination Hall
+   FATUMA                             Authentication and
+   MIKIDADI                 Mr        real time attendance
+30 JUMAPILI   2106307123441 mburuma System
+                                      SECURED
+                                      EXAMINATION
+   DATIVA                             ACCESS
+   VALENCE                  DR PAUL MANAGEMENT
+31 KWAY        220647434710 MBAGGA SYSTEM FOR DIT
+   BILAL                              CLEARANCE BY
+   BASHIR                             PLATE NUMBER
+32 KHALIFA    2006307212428           RECOGNITION
+                                      SMART WHITE
+                                      CANE WITH
+   VERONICA J                         VIBRATION
+   MWASHIUY                 Mr        FEEDBACK FOR
+33 A          2106307123839 Mashurano VISION IMPARED
+                                      solar-powered smart
+                                      irrigation with
+                                      automatic soil
+                                      nutrients(NPK)
+   GOODLUCK                           management system
+   WILFRED                  Ms.       and water source
+34 LUKUMAY    2106307222730 Justiner  selection.
+                                      Eco-Friendly Fly
+                                      Repellent and
+   JOACHIM                            Monitoring System for
+   WILSON                   Ms.       Enhanced Agricultural
+35 LOGOLIE    2106307229222 JUSTINER Productivity
+   RAJABU
+   SADIKI                       Mr.
+36 MUSHI           220242452563 NOFATI    smart electricity meter
+                                          AFFORDABLE
+                                          AUTOMATIC RAIN
+                                          GAUGE WITH
+     NASSORO J                 Mr.        WIRELESS DATA
+37   NGUZO        220647406627 Kajange    TRANSMISSION
+                                          desin and
+                                          implementation of a
+                                          microcontroller based
+                                          natural Gase detection
+     ELIZABETH J                          and determine Gase
+38   PHILIPO      220647457232 Mr kajange gauge
+     IBRAHIM                              Dit Smart Course
+     JAMES                                Work Management
+39   TASINGA     2106307220866 Ms. Enatha System
+                                          Smart Poultry Feeding
+     Rocky Jacob               Dr. Paul   System Using Real-
+40   Mshanga      220647472579 Mmbaga     Time Clock (RTC)
+   CALEB                                       IOT BASED
+   ADAM                          Athumani      MONITORING OF
+41 NDIMBO          2106307225840 mfinanga      FRUIT FRESHNESS
+                                               Real-time remote
+                                               monitoring system for
+                                               community water
+                                               supply tanks
+                                 Mr            (reservoirs) to help
+   MICHAEL L.                    Athumani O    water supply
+42 NGAKOKA          220141426823 Mfinanga      authorities
+                                               Design of a Low-Cost
+                                               Weather Monitoring
+                                               and Automatic
+                                               Irrigation System for
+                                               Farmers with GSM
+   David Francis                               Alerts and LCD
+43 Ngowi           2106307229545 Ms. Enatha    Display
+                                               Automated base
+   PONSIAN,                                    solution
+   AVITUS                                      measurements system
+44 MJUNI            220647453355 Ms. Enatha    at DIT
+                                               IoT-Enhanced Smart
+                                               Metering System for
+   Husna Shabani                 Dr. Promota   Energy Optimization
+45 Ramadhani        220545405512 Haule         in Automated Homes
+   ISMAIL                                      Real -time road speed
+   MUSSA                                       monitoring system by
+46 HAMAD           2106307226194 Dr.Matiko     using IoT
+   GASPER                                      Gas leak detection and
+   KANUTI                                      prevention system
+47 GABRIEL         2106307229198 Dr.Matiko     using IoT
+   NASIBU                                      SMART
+   ADDHAMU                       DR. JOHN      FIREFIGHTING
+48 ZUBERI          2106307222995 MSUMBA        ROBOT
+                                               Smart Multi-User
+                                               Submetering System
+                                               with Unique ID-Based
+   JOKHA                                       Credit Control and
+   NASSOR                        Prof.Greyso   Automatic Power
+49 AMIN            2106307121056 n             Management
+   CHRISTINE
+   JOSEPH                                   Smart Cow
+50 NSUMBA           220647428332 Mr Kajange monitoring system
+   Komisha,
+   Ezekiel                       Dr Paul   IoT based agriculture
+51 Canisio         2106307227028 Mbaga     monitoring system
+                                           Designing of a
+   FRANCIS                       Prof.     footsteps electric
+   ISAAC                         Kennedy   energy harnessing
+52 ALPHONCE         220647453793 Gregson   system
+                                           Hybrid IoT-AI System
+                                           for Enhanced Air
+                                           Quality Prediction and
+   GODWIN                        Dr        Management in Smart
+   SLVERY                        Mkiramwen Cities, A Case study
+53 ARUGA           2106307220783 i         in Dar es salaam.
+                                                Automatic
+                                                chlorination and sand
+   GRACE E                        Dr Asinta     filtration water
+54 KOMBE             220647457638 Manyele       treatment system
+   HABIL
+   KHAMISI                        Dr
+55 SAID              220647455665 rugumira
+                                                Design and
+                                                implimentation of
+   Sunday                                       GSM-based smart fire
+   Jumanne                        Mr. John      alarm and
+56 Mwenegoha        2106307223506 Mashurano     extinguishing
+                                                Designing  andsystem
+                                                implementation of an
+   MUSA                                         Advanced Automatic
+   KAWETE                                       Toilet Flushing
+57 MBWAWA           2106307228224 Ms.Nzowa      System
+                                                GSM patient
+   WILFRED                                      healthcare monitoring
+58 MWAGHUI           220647436293 Mrs. Nzowa    system
+                                                IoT BASED
+                                                PATIENT
+                                                ATTENDENCE
+                                                TRACKING AND
+                                                ARRIVAL TIME
+   KARIM                          Ms.           MANAGEMENT
+   SHABAN                         JUSTINER      SYSTEM FOR
+59 LWINDE           2106307226038 MKUMBI        HOSPITALS
+                                                SMART DOOR
+                                                ACCESS CONTROL
+                                                SYSTEM WITH
+   MAKORI,                        Eng.          APPLICATION
+60 DAVID M.          220647475671 AFIDHU        INTERFACE
+                                                Automated cradle
+   EDNA                                         with offline cry
+   ROBERT                                       analysis and diaper
+61 MALIBICHE        2106307122294 Eng. Afidhu   delay time monitoring
+                                  Mr.           Smart Bank locker
+62 Astrid L. Urio    220647458032 Mburuma       system
+                                                Enhanced Electronic
+                                                Voting System (Case
+                                                study: DITSO General
+   KHALID                                       Election at Dar es
+   HASHIM                         Mr.           Salaam Institute of
+63 NGATA             220647411023 Mfinanga      Technology - DIT)
+                                                Chicken age based
+                                                Temperature and
+                                  Mr            Humidity control
+   Suzana John                    Athumani O    system in the poultry
+64 Ng'ende           220647457166 Mfinanga      room
+                                                AI Mtoto wetu growth
+                                                and temperature
+                                                monitoring and
+   GOSBERTH                       Dr.           analysis system for
+   GORDIAN                        Mkiramwen     Tanzania child
+65 CYPRIAN          2106307223720 e             healthcare clinics
+                                                Developing an
+   GERVAS                                       automated WiFi
+   MWANDA                                       Voucher Supply
+66 BENARD           2106307223241 Dr. Hosea     System
+   JOHNPRINCE                         plantation robot in
+67 A NTWARA 2106307226566 Mr Kajange arid regions
+                                      Designing and
+                                      implementation of
+   DAUDI                              smart library
+   PIASON                             management system at
+68 CHIMAISI  220647458727 Dr. Hossea DIT
+   LUCHABAN                           Fast traffic lights
+   YA                                 response system for
+   CHARLES                            emergence response
+69 NYANDA   2106307225618 Mr. kajange Crop
+                                      vehicles
+                                            advisory and
+                                      yield prediction
+                                      system using
+                                      environmental and
+   DAVID                              soil data for
+   CHESCO                             suistainable
+70 MGOVANO   220647474963 Mr.Lyimo agriculture
+                                      Transport fare
+                                      charging system based
+   ABRAHAMA                           on distance travelled
+   N NURU                             in public transport at
+71 MRITA    2106307221310 Mr.Lyimo Dar-Es-Salaam
+
+   RAJABU M                      Mr          Biometric Attendance
+72 NDEMBO          2106307227002 Mfinanga    system tracking at DIT
+                                             home appliances
+   Delphina                                  monitoring,measuring
+   Ernest                        Ally        and controlling based
+73 Mayowela         210640719097 Jumanne     on internet technology
+   MBIRO                         Mr.Jumann Real-Time Forest Fire
+74 SAMUEL B         220647418507 e Ally      Detection Using IoT"
+   Edward G                      Dr. John
+75 Zipper          2106397223746 msumba      network jammer
+                                             Smart hospital
+   Judith Rashid                             emergency
+76 Makukuma         220647468718 Eng. Afidhu management system
+                                             SMART QR CODE
+                                             TICKETING
+                                             SYSTEM FOR
+   AHMED                         Mr ally     CARDLESS ACCESS
+77 MAULID          2106307223464 Jumanne     CONTROL
+   EZRA J
+78 OGUTU           2006307211818 Mr Nofati
+                                      Automated fault
+                                      detection system for
+                                      air conditioners based
+   MWACHOLO                           on noise and vibration
+79 NEWMAN B 2106307223548 Dr Hosea patterns
+                                      Optimizing Water
+                                      Conservation in Arid
+                                      Regions through Soil
+   JOSEPH M.               Dr.        Moisture Monitoring
+80 KIIZA     2106307222029 Manyele    and Analysis
+                                      Solar powered
+                                      Intelligent Theft
+                                      Detection and
+   LILIAN                             Prevention system for
+   LEONARD                            SGR infrastructure in
+81 MANGOWI    220647465748 Dr. Hossea Tanzania.
+                                      GSM-Enabled
+                                      Liqufied Petroleum
+                                      Gas leakege detection
+                                      system with Auto cut-
+   VALLERIAN                          off gas regulator for
+82 Y.KITINYA 2106307222219 Dr.Manyele enhanced safety
+                                      Real-time Bee health
+                           Dr.        tracking based on
+   ASSENGA                 Mbazigwa activity and behavior
+   PETER                   Mkiramwen patterns using RFID
+83 PROSPER    190630722410 i          technology
+                                      Smart Access and
+                                      Attendance
+                                      Management System
+                                      Using RFID and
+   HARRISON                           Biometric Technology
+84 M. MUDOGO 220647415347 Mr Nofati for DIT Classrooms
+                                      Optimizing the
+                                      Utilization of Excess
+                                      Solar Energy for
+                                      Green Hydrogen
+                                      Production and
+   NATASHA                            Storage to Enhance
+   FARAJA                             Renewable Energy
+85 NASSORO   2106307120926 Ms Nzowa Efficiency
+                                      Automatic fire
+                           Mr         extinguisher for
+   BARAKA A                Jumanne    vehicle system using
+86 MATUMBO 2106307227143 Ally         IoT
+                                      Adaptive Power
+                                      consumption
+                                      Monitoring with
+                                      Predictive Analytics
+   BARAKAEL                           for Energy Efficiency
+87 MASERI    2106307225873 Dr. Pesha in WsN
+                                      Automatic Fault
+                                      Locator for
+   KILOYA                             TANESCO’s
+   KULWA                   Dr.        Transmission and
+88 SELEMANI  2106307225964 Rugumira Distribution Lines:
+
+                             Dr.       Smart Automatic Load
+   KENNETH A.                Mkiramwen Shedding System For
+89 CHISARA      220647493831 e         Electric Grid Stability
+   EMMANUEL
+90 MUNA         220647412401 Mr Nofati
+                                        Smart Rotating
+                                        Antenna System for
+   NICHOLAUS                Mr          TBC Outdoor
+91 MWANYILU    220647407609 Mashurano Broadcasting Events
+                                        WiFi Security Camera
+   AHMADI                               Doorbell System .
+92 PONGOLANI 2106307225683 Ms Enatha
+                                        RFID token based
+   BLANDINA K               Dr. Promota calling system in
+93 SHAMIKA    2106307125305 Haule       hospitals
+                                       Design and
+   AGAPITE C                           implementation of a
+   MWAMBENJ                Mr. John    Multi-Material laser
+94 A         2106307223795 Mashurano   engraving system
+   SOSPETER                            Soldier Health
+95 MANYAMA    210640729963 Mr. Lyimo   Monitoring system
+
+                                         FREIGHT VEHICLES
+                                         CARYING
+                                         CAPACITY
+                                         MONITORING
+                                         SYSTEM AND USER
+   CREDO                                 IDENTIFICATION
+96 NGURUMI       220647483717 Ms. Enatha SYSTEM
+   Beatrice A                            Design school bus
+97 Malele        190630712643 Dr.Hosea digital logbook
+   MWAISAKA                              IoT-based smart
+   GWAMAKA                               aquaculture
+98 ISRAEL       2106307228869 Ms.Nzowa monitoring systems
+

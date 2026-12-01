@@ -1,0 +1,154 @@
+                      Final Year Students Project Topics 2023/2024
+      S/N    ID NUMBER                              STUDENT PROJECT TOPICS
+1.          EEE/18U/0822 Design and Construction of intravenous drip monitoring and control system
+2.          EEE/18U/0844 Design and Construction of 10V/3A Switched Mode Power Supply Phone
+                         charger
+3.          EEE/17U/0807 Design and Construction of microcontroller based multi-user energy meter
+4.          EEE/18U/0827 Design and Construction of Smart farm monitoring and irrigation system
+5.          EEE/17U/0827 Design and Construction of small hydro-electric power generation 50W
+6.          EEE/16U/0745 Design and Construction of RADAR security system for military camp
+7.          EEE/17U/0773 Design and Construction of an automatic printed circuit board (PCB) drilling
+                         machine
+8.          EEE/18U/0877 Design and Construction of a Lecture Schedule system to monitor students’
+                         attendance and disallow entry using RFID
+9.          EEE/17U/0800 Design and Construction of a smart security robot using GSM module and
+                         magnetic switch.
+10.         EEE/19D/0983 Design and Construction of an automatic temperature control bakery oven
+                         with digital system.
+11.         EEE/18U/0866 Design and Construction of microcontroller based non-contact AC voltage
+                         detector with high sensitivity mode for checking breakpoint
+12.         EEE/19D/0978 Design and Construction SMPS Automatic Voltage Stabilizer 1000VA
+13.         EEE/18U/0830 Design and Construction of Temperature controlled egg hatcher incubator
+14.         EEE/18U/0875 Design and Construction of a turbulence/blast alert system using piezo
+                         sensor
+15.         EEE/18U/0832 Design and Construction of an IR wireless underwater communication
+                         system
+16.         EEE/18U/0842 Design and Construction Arduino based object counter scale using HX711
+                         load cell in a super market
+17.         EEE/18U/0849 Design and Construction of building automation system to control natural
+                         ventilation in school buildings
+18.         EEE/16U/0762 Design and Construction of an operated soft drink vending machine for
+                         elect/elect engineering dept using the RFID card with GSM module
+19.         EEE/16U/0787 Design and Construction of an android APP based water management system
+                         for residential homes.
+20.         EEE/18U/0872 Design and Construction of health care monitoring system using wireless
+                         body area network (WBAN)
+21.         EEE/18U/0848 Design and Construction of microcontroller-based traffic light control
+22.         EEE/17U/0837 Design and construction of Free energy generator
+23.         EEE/18U/0818 Design and Construction an automatic Bus-ticketing system with GSM
+                         module using RFID
+24.         EEE/17U/0810 Design and Construction of an over voltage protection system for solar DC
+                         pump.
+25.         EEE/17U/0847 Design and Construction of a Digital clock using LED dot matrix display
+26.         EEE/18U/0825 Design and Construction of a Digital distance measuring instrument.
+27.         EEE/18U/0831 Design and Construction of a health monitoring system for elderly persons.
+28.         EEE/16U/0757 Design and Construction of an automated welding machine with LCD display.
+29.   EEE/19D/0987   Design and Construction of an overvoltage protection system for Refrigerator
+                     with LCD display.
+30.   EEE/18D/0893   Design and Construction of 500Watts Solar Inverter for poultry farming
+31.   EEE/18U/0846   Design and Construction of biometric and facial recognition system for
+                     company recruitments.
+32.   EEE/16U/0778   Design and Construction of 8L, 12V portable thermo-electric (non-
+                     compressor) refrigerator with digital display.
+33.   EEE/19D/0980   Design and Construction of overvoltage and undervoltage protection system
+                     for a single-phase electric motor 1HP.
+34.   EEE/17U/0830   Design and Construction of a MPPT Solar tracker system using Arduino.
+35.   EEE/18U/0857   Design and Construction of an automated 4-level elevator control system
+                     with overload alert.
+36.   EEE/18U/0865   Design and Construction of a microcontroller-based consumer energy
+                     monitoring system for a residential home.
+37.   EEE/18U/0845   Design and Construction of a GPS based personal tracking system.
+38.   EEE/18U/0858   Design and Construction of IOT mining tracker and safety helmet.
+39.   EEE/17U/0781   Design and Construction of a hearing aid device for deaf persons.
+40.   EEE/18U/0870   Design and Construction of solar remote controlled pesticides sprayer.
+41.   EEE/18U/085    Design and Construction of an automated weight scale blender with time
+                     control
+42.   EEE/16U/0738   Design and Construction of Auto-pet feeder and food dispenser.
+43.   EEE/19D/0982   Design and Construction of 1KVA fueless generator.
+44.   EEE/18U/0838   Design and Construction of wireless cell phone detection system to detect
+                     exam malpractice.
+45.   EEE/18U/0824   Design and Construction of a smart stick for the visually impaired with GPS
+46.   EEE/18U/0835   Design and Construction of a near field wireless power transfer using
+                     magnetic resonant coupling
+47.   EEE/16U/0757   Design and Construction of Radio frequency jammer for security purposes.
+48.   EEE/18U/0826   Design and Construction of a smart digital school bell with GSM module and
+                     timetable display
+49.   EEE/16U/0786   Design and Construction of photovoltaic cells of 250Watts, 36Volts and 6.9A
+50.   EEE/17U/0797   Design and Construction of microcontroller based industrial digital
+                     multimeter for AC/DC Voltage, AC/DC current, capacitance, resistance,
+                     transistors and diodes
+51.   EEE/18U/0839   Design and Construction of 300W class D Audio power amplifier with 2.0
+                     channels
+52.   EEE/16U/0746   Design and Construction of a microcontroller-based TV cable antenna
+                     positioning system with GSM module
+53.   EEE/17U/0791   Design and Construction of remote-controlled metal detecting robot with
+                     image sensing.
+54.   EEE/17U/0816   Design and Construction of goods and transportation management and
+                     tracking system for an industrial plant.
+55.   EEE/17U/0842   Design and Construction of a Microcontroller based Home Automation and
+                     Temperature Controller using GSM Module
+56.   EEE/18D/0897   Design and Construction of a GAS cylinder digital weighing scale
+57.   EEE/16U/0818   Design and Construction of wireless notice board for the Student Affairs
+                     Division unit in MAU Yola with 20x4 LCD and GSM module.
+58.   EEE/18U/0862 Design and Construction of 88.00MHz – 108.00MHz Radio Receiver using
+                   AN7223
+59.   EEE/17U/0791 Design and Construction of a Joystick-Controlled Industrial Automation
+                   System
+60.   EEE/17U/0853 Design and Construction of an electromagnetic field (EMF) tester to
+                   determine the radiation level around computer monitors.
+61.   EEE/17U/0817 Design and Construction of an Auto Power Switching Mains, Solar Inverter or
+                   Generator.
+62.   EEE/18U/0819 Design and Construction of an IOT garbage segregator and Bin Level Indicator
+63.   EEE/18U/0879 Design and Construction of Rain Sensing Motorized umbrella Bag Mounted
+64.   EEE/18U/0859 Design and Construction of a microcontroller based non-invasive glucometer
+                   for testing blood sugar level using near-infra red spectroscopy
+65.   EEE/18U/0850 Design and Construction of a digital mini-metrological system for
+                   humanitarian services in remote areas
+66.   EEE/18U/0864 Design and Construction of 12V/45A MPPT charge controller for photovoltaic
+                   system
+67.   EEE/18U/0854 Design and Construction of a Microcontroller based Induction motor speed
+                   controller
+68.   EEE/18U/0841 Design and Construction of an Efficient Speed Control of DC Geared Motor
+                   with Display Facility for Robotics Application
+69.   EEE/18U/0852 Design and Construction of a Power management system with
+                   programmable interface for Yola North LGA
+70.   EEE/18U/0856 Design and Construction of wireless charging system using capacitive
+                   coupling
+71.   EEE/18U/0843 Design and Construction of a 150W Mini-Refrigerator
+72.   EEE/19D/0979 Design and Construction of microcontroller-based power factor correction
+                   system
+73.   EEE/18U/0821 Design and Construction of Factory worker Alcohol detector with automatic
+                   machine shutdown
+74.   EEE/15U/0616 Design and Construction of Wireless AC power detector
+75.   EEE/17U/0849 Design and Construction of Automatic Fault detection in Power Transmission
+                   lines at Transmission Company of Nigeria (TCN) using GSM Technology
+Dr I M Visa     Dr S Y Musa         Dr Munzali Abana   Dr Aminu MohD    Dr Zummo A.
+EEE/19D/0979    EEE/17U/0827        EEE/18U/0849       EEE/19D/0978     EEE/17U/0853
+EEE/19D/0980    EEE/18U/0852        EEE/18U/0818       EEE/17U/0800     EEE/16U/0818
+EEE/18U/0821    EEE/17U/0849        EEE/18U/0831       EEE/18D/0893     EEE/18U/0830
+EEE/17U/0810    EEE/18U/0838        EEE/16U/0757       EEE/18U/0854     EEE/18U/0870
+EEE/18U/0844    EEE/18U/0866        EEE/18U/0856       EEE/19D/0982     EEE/18U/0875
+                                                                        EEE/18U/0824
+
+
+
+
+Engr Yahya A    Engr Zara O         Engr Kadalla       Engr Pallam S.   Engr Usman I
+EEE/16U/0757    EEE/18U/0872        EEE/17U/0773       EEE/18U/0846     EEE/16U/0746
+EEE/18D/0897    EEE/18U/085         EEE/18U/0827       EEE/17U/0807     EEE/16U/0738
+EEE/18U/0879    EEE/18U/0826        EEE/18U/0865       EEE/16U/0787     EEE/18U/0864
+EEE/18U/0839    EEE/18U/0862        EEE/17U/0816       EEE/18U/0858     EEE/16U/0778
+EEE/17U/0847    EEE/18U/0842        EEE/18U/0850       EEE/18U/0845     EEE/17U/0791
+EEE/17U/0781
+
+
+
+
+Engr Angeti J   Engr Abdullahi A.   Engr Dubukumah     Dr Matt Luka
+EEE/17U/0791    EEE/18U/0877        EEE/15U/0616       EEE/18U/0835
+EEE/17U/0830    EEE/17U/0837        EEE/18U/0819       EEE/17U/0842
+EEE/18U/0857    EEE/18U/0825        EEE/16U/0762       EEE/18U/0859
+EEE/18U/0822    EEE/19D/0983        EEE/16U/0786       EEE/18U/0832
+EEE/18U/0841    EEE/19D/0987        EEE/18U/0843       EEE/16U/0745
+                                    EEE/17U/0817       EEE/17U/0797
+

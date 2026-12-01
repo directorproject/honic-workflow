@@ -22,10 +22,11 @@ Root API: [https://libraryrepository.udsm.ac.tz/server/api](https://libraryrepos
 | Imported | DIT lab tech assessment forms | Paths in `scripts/import-dit-labtech-forms.mjs` | `scripts/import-dit-labtech-forms.mjs` | Laboratory science forms |
 | Imported | BENG 19 ETE report PDFs | Folder arg to script (default `../../_beng19_extract/...`) | `scripts/import-beng19-ete-reports.mjs` | PDF → storage + briefs |
 | Imported | Gift DMI WhatsApp (BMTE) | `data/titles-import/gift-dmi-chat.md` · zip: handoff `Gift DMI.zip` | `scripts/import-gift-dmi-chat-titles.mjs` | 8 DMI BMTE 2022/23 titles |
-| **Imported** | Scribd — EE topics & supervisors list | [Project presentation title defending](https://www.scribd.com/document/793903583/Project-presentation-title-defending) · raw: `scribd-ee-topics-supervisors-raw.txt` | `scripts/import-scribd-ee-topics.mjs` | **87** titles (`SCRIBD-EE-###`); names/matric/supervisors stripped |
+| **Imported** | Scribd — EE topics & supervisors list (Nigeria-style paste; **not** same PDF as 793903583 DIT doc) | raw: `scribd-ee-topics-supervisors-raw.txt` | `scripts/import-scribd-ee-topics.mjs` | **87** titles (`SCRIBD-EE-###`) |
+| **Imported** | DIT Beng title defence **2024/2025** | `dit-beng-title-defence-2024-25.txt` · parse: `dit-beng-defence-2024-25-scribd-parsed.json` | `scripts/import-dit-beng-defence-json.mjs` | **~78** titles (`DIT-DEF25-###`); reg in notes only |
+| **Imported** | Final year EEE topics **2023/24** (reference) | `final-year-eee-topics-2023-24.txt` | `scripts/import-final-year-eee-2024.mjs` | **75** titles (`EEE-FY24-###`); student IDs stripped |
 | **Imported** | 100 EE project ideas (numbered Scribd list) | raw: `ee-100-project-ideas-raw.txt` | `scripts/import-ee-100-project-ideas.mjs` | **97** unique (`EE-IDEA-###`); 3 repeats dropped from items 78–80 / near-duplicates |
 | **Imported** | Creativity Think Gadag — EEE CT catalogue 2024/25 | paste: `creativity-think-gadag-paste.txt` | `scripts/import-creativity-think-eee.mjs` | **292** unique (`CT-REF-###`); vendor CT 001–295, prices/categories stripped |
-| Saved | DIT Beng title defence 2024/25 (Scribd HTML) | `Innovative Engineering Projects at DIT … .html` (Downloads) · parsed: `dit-beng-defence-2024-25-scribd-parsed.json` | `scripts/_parse-dit-scribd-html.mjs` | **80** titles parsed; **not** imported yet |
 | **Reference** | Scribd — EE title defense schedule (TZ, has reg. nos.) | [Title Defense](https://www.scribd.com/document/998237171/Title-Defense) | Not imported | Use only if you have rights; strip names/numbers before catalogue |
 
 **Scribd note:** Automated copy from Scribd preview is blocked (login/subscription, ads). Save the PDF locally, then import like IET Lucknow / BENG19 PDFs.
