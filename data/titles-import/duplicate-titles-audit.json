@@ -1,0 +1,4867 @@
+{
+  "generated_at": "2026-12-01T22:28:11.178Z",
+  "total_rows": 2141,
+  "exact_duplicate_group_count": 129,
+  "rows_in_exact_duplicate_groups": 258,
+  "cross_source_exact_group_count": 60,
+  "reference_only_exact_group_count": 2,
+  "near_duplicate_pairs_total": 54,
+  "near_duplicate_pairs_in_report": 54,
+  "exact_duplicate_groups": [
+    {
+      "normalized": "design of an automatic control of caustic soda concentration in bottle washer case study cocacola in dar es salaam",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "b2a3072f-20e8-49ac-bc15-eaa386f43f92",
+          "title": "DESIGN OF AN AUTOMATIC CONTROL OF CAUSTIC SODA CONCENTRATION IN BOTTLE WASHER. CASE STUDY: COCACOLA IN DAR ES SALAAM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-03765179791ee009",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "9eb465e7-4ac7-4669-9ed8-764687a70caf",
+          "title": "DESIGN OF AN AUTOMATIC CONTROL OF CAUSTIC SODA CONCENTRATION IN BOTTLE WASHER. CASE STUDY: COCACOLA IN DAR ES SALAAM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-0f5ee0eb2b080825",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "based system for pre and primary school",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "4cdd3082-568f-438c-b206-643a38a01453",
+          "title": "IOT-BASED SYSTEM FOR PRE AND PRIMARY SCHOOL",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-2c34c1d11df9ce44",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "75068149-025a-47ec-8ce1-3a0cd9a300d3",
+          "title": "IOT-BASED SYSTEM FOR PRE AND PRIMARY SCHOOL",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-1889a1788efbf232",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "real time soldier health status and position monitoring system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "7577dc07-1f11-47a2-8604-211f8eddc0b1",
+          "title": "REAL TIME SOLDIER HEALTH STATUS AND POSITION MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-249d9ef9cb410662",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "980162de-4a91-482b-aa1b-f36181ad9a7e",
+          "title": "REAL TIME SOLDIER HEALTH STATUS AND POSITION MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-2fc1832ddab1b206",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "solar based thermal electric peltier vaccine cooling system for rural areas hospitals",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "25bc0fc3-777b-48d0-bfc0-0d66c2d8d6db",
+          "title": "SOLAR BASED THERMAL ELECTRIC PELTIER VACCINE COOLING SYSTEM FOR RURAL AREAS HOSPITALS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-288e5c3265b6740f",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "cd4670d9-8d10-451b-83b3-3a2d3671a19c",
+          "title": "SOLAR BASED THERMAL ELECTRIC PELTIER VACCINE COOLING SYSTEM FOR RURAL AREAS HOSPITALS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-b14b854a5c2eafcb",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "based fire gas leakage detection system",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "a0b0d659-a72a-455f-b789-11aafb7ca96c",
+          "title": "GSM-Based Fire Gas Leakage Detection system",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "DIT ETE/CST Approved titles",
+          "seed_key": "dit-dit-ete-cst-2025-f2ac2096ffb2a3",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "b482b655-4c44-4978-bfd0-11d2d882bade",
+          "title": "GSM-Based Fire Gas Leakage Detection system",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "ete-cst-w15-48",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic water disperse at urination place in toilet at dit",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "6fc1190d-9e0a-401f-b0e0-10e6e519011c",
+          "title": "AUTOMATIC WATER DISPERSE AT URINATION PLACE IN TOILET AT DIT",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-a1fbc5191d339194",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "adb817df-0b3a-40e1-94a9-38486eda9eb8",
+          "title": "AUTOMATIC WATER DISPERSE AT URINATION PLACE IN TOILET AT DIT",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-d95c8ff3792e9cc3",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "real time osciloscope using microcontroler",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "751d89d5-cac6-40f5-9b43-db9400e5ed5e",
+          "title": "REAL TIME OSCILOSCOPE USING MICROCONTROLER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-061e642b05a2f68e",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "25bbaef7-a6e8-4ab6-a0cd-b1a75e57aa51",
+          "title": "REAL TIME OSCILOSCOPE USING MICROCONTROLER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-1dac1f6935451c91",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic juice mixing machine",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "bcf4f73e-7c70-4f68-811f-7a4e291441b2",
+          "title": "AUTOMATIC JUICE MIXING MACHINE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-add795f3ec2d9613",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "0d7593d4-e926-417d-b035-dccd166d506d",
+          "title": "AUTOMATIC JUICE MIXING MACHINE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-64b4d21194f1a331",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic headlight control system on moving motor vehicle",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "0084a545-d224-4fea-82e6-24e0275a31d9",
+          "title": "AUTOMATIC HEADLIGHT CONTROL SYSTEM ON MOVING MOTOR VEHICLE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-246fb5a84e53870e",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "687e9dce-2c30-4858-9d8b-ec16bd629b0a",
+          "title": "AUTOMATIC HEADLIGHT CONTROL SYSTEM ON MOVING MOTOR VEHICLE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-8d2f07aaf0d5db85",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic irrigation system for home gardens using recycled water",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "f3b34698-0ccd-4062-bfe5-9d162c4bd756",
+          "title": "AUTOMATIC IRRIGATION SYSTEM FOR HOME GARDENS USING RECYCLED WATER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-1024f567c376ff7e",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "53e90738-af47-48e6-861e-8473d0531b1f",
+          "title": "AUTOMATIC IRRIGATION SYSTEM FOR HOME GARDENS USING RECYCLED WATER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-d29dc1b6305d180e",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "based smart forestry for illegal lloging",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "6c3324b4-5702-49ff-a630-abc9e640e9e2",
+          "title": "IoT BASED SMART FORESTRY FOR ILLEGAL LLOGING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-b36afe75dc6b77a8",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "befca585-b595-40c0-b1b5-dec0f3d4486c",
+          "title": "IoT BASED SMART FORESTRY FOR ILLEGAL LLOGING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-c8e99df8b74c9db9",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic coin based mobile phone charging system using solar energy",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "1ebf35ab-0441-4e08-a447-5dbde2b0be69",
+          "title": "AUTOMATIC COIN BASED MOBILE PHONE CHARGING SYSTEM USING SOLAR ENERGY",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-1079ff7ed6878f93",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "9cef0a55-1bcf-4654-aaef-4cf47aae2c75",
+          "title": "AUTOMATIC COIN BASED MOBILE PHONE CHARGING SYSTEM USING SOLAR ENERGY",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-8bc03992c585a0f2",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic coin sorting and counting machine",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "b3e456b6-f253-41d4-8b17-a44058803cbb",
+          "title": "AUTOMATIC COIN SORTING AND COUNTING MACHINE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-d1a82b5c0ce9ea16",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "ff4c884a-c5c4-4e57-87ea-9d554dc8a7b9",
+          "title": "AUTOMATIC COIN SORTING AND COUNTING MACHINE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-0fb1814718e45d09",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automated bran drying machine",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "9d10d07e-af3a-4ef1-9848-20b6c3c915ab",
+          "title": "Automated Bran Drying Machine",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-1ce3c26e85047c",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "967d4e13-184f-40aa-aa04-31eae5463132",
+          "title": "Automated Bran Drying Machine",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-15",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "ai based institute enquiry chatbot",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "39dfa0ea-ef61-4a26-8446-d15d67d77d06",
+          "title": "AI-BASED INSTITUTE ENQUIRY CHATBOT",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-e7cae16c36ecc49d",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "7812de14-f10d-46b3-a66d-8f95cbe1ee2d",
+          "title": "AI-BASED INSTITUTE ENQUIRY CHATBOT",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-f064dbc927c60f86",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "motorbike theft detection notification and remote motor locking",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "8773387f-1e32-48f7-9b6e-51a9c2e046d4",
+          "title": "MOTORBIKE THEFT DETECTION/NOTIFICATION AND REMOTE MOTOR LOCKING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-98c274c30b8be965",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "819c2573-8412-454d-b811-df783edd0a60",
+          "title": "MOTORBIKE THEFT DETECTION/NOTIFICATION AND REMOTE MOTOR LOCKING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-c65985e428e79595",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "wireless health patient monitoring and alert system for temperature and heart rate",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "5b538e30-982e-44b3-b9ae-9d534286adb0",
+          "title": "Wireless Health Patient Monitoring and Alert System for Temperature and Heart Rate",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-75edb00c2f0cee",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "a959ab38-c85e-4f37-b6cf-330b9596cabf",
+          "title": "Wireless Health Patient Monitoring and Alert System for Temperature and Heart Rate",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-30",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "an automatic antisleep alarm for vehicle drivers",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "bf1cf881-fa00-495b-a0e9-67b5d626e38b",
+          "title": "An Automatic Antisleep Alarm for Vehicle Drivers",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-10",
+          "bucket": "other"
+        },
+        {
+          "id": "f015e8a2-98f3-4385-883a-bb8964610eff",
+          "title": "An Automatic Antisleep Alarm for Vehicle Drivers",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-3849ef0e2bab19",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "based venue reservation and payment verification system",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "798afd30-ab26-4425-b3b4-12ce31c3720b",
+          "title": "Gsm Based Venue Reservation and Payment Verification System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-240a2b9874f9cc",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "59435e2c-2d5c-4941-9c6f-2b80a272cf51",
+          "title": "GSM Based Venue Reservation and Payment Verification System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-54",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "designing and implementation of backup power supply for lights in supermarkets",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "7f940150-5865-4657-aa8b-6c5070527cf9",
+          "title": "Designing and Implementation of Backup Power Supply for Lights in Supermarkets",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-35",
+          "bucket": "other"
+        },
+        {
+          "id": "f92844b5-6c3e-47db-994f-72f34055f1b2",
+          "title": "Designing and Implementation of Backup Power Supply for Lights in Supermarkets",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-f330fe41324ee0",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart shopping trolley that follows the customer",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "50267fdb-f40a-476b-b11a-3b9e4092f419",
+          "title": "Smart Shopping Trolley that Follows the Customer",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-39",
+          "bucket": "other"
+        },
+        {
+          "id": "4926508c-a3d4-41e8-b5dc-5efaaadf777f",
+          "title": "Smart Shopping Trolley That Follows the Customer",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-f6865d52468952",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart gate pass system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "2c4b14a5-e7f0-4388-87f0-f99771f5150d",
+          "title": "Smart Gate Pass System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-48",
+          "bucket": "other"
+        },
+        {
+          "id": "77a446f8-d2f5-4f3a-b903-eb3920929254",
+          "title": "Smart Gate Pass System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-cdc02f51be0449",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "home gas leak mitigation",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "fa0eeaa0-5af8-461f-b4bb-ba027b64893b",
+          "title": "Home Gas Leak Mitigation",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-57",
+          "bucket": "other"
+        },
+        {
+          "id": "078e7c37-253f-4142-a83b-4b0186d1dfc8",
+          "title": "Home Gas Leak Mitigation .",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-e58863a857c447",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic elevator abnormality detection system with alerting and calling",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "a6776b05-ef6b-4c32-9b7c-1fd4c138c918",
+          "title": "Automatic Elevator Abnormality Detection System with Alerting and Calling",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-61",
+          "bucket": "other"
+        },
+        {
+          "id": "72e59371-95ce-4310-86c9-465ec3f6b136",
+          "title": "Automatic Elevator Abnormality Detection System with Alerting and Calling",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-e09c0a7f9a5313",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic air condition detection when the door is open",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "9b78ce48-dc0f-4bae-9eb3-4e8e00a8dbee",
+          "title": "Automatic Air Condition Detection When the Door Is Open",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-78f071cfbdff7e",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "f979d7d5-6d1c-438c-a98f-b5c7ff49161e",
+          "title": "Automatic Air Condition Detection when the Door is Open",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-58",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "home parking car anti theft backup system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "5dcd5216-59bf-4359-82a1-5dd85e83aad9",
+          "title": "Home parking-Car anti theft Backup system",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "ete-cst-w15-1",
+          "bucket": "other"
+        },
+        {
+          "id": "a0055b02-cc58-47c5-924a-4879544f0117",
+          "title": "Home parking – car anti theft backup system",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-ac732b1deba0d0",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "meter gauge railway monitoring system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "781d94a2-0a96-452f-8721-879b5d4e68f7",
+          "title": "METER GAUGE RAILWAY MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-b207b5081fd6f881",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "656212f4-866d-4b06-8ae7-6661279f6057",
+          "title": "METER GAUGE RAILWAY MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-b9ef06191b3152ef",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic traffic lights notification system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "d6369987-9464-41f9-be8f-43634efaa5b0",
+          "title": "AUTOMATIC TRAFFIC LIGHTS NOTIFICATION SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-f34b6cc58872c636",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "9b6d6bba-311f-48a2-a68a-15b2a4612f4f",
+          "title": "AUTOMATIC TRAFFIC LIGHTS NOTIFICATION SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-0a4885f823e1d787",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic system for removing clothes during raining",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "cac729b3-49b8-4c6f-a2cf-6816b7e5327b",
+          "title": "Automatic System for Removing Clothes During Raining",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-ab2bcf53c49482",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "9f90f02e-b4ab-4fb9-bade-29cb97f24ab7",
+          "title": "Automatic System for Removing Clothes During Raining",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-11",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "water levelling and detection system",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "64d3b691-8647-4157-8f53-349e527f8eec",
+          "title": "Water Levelling and Detection System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-8dbdb5dd066b10",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "c38f1c8f-c297-44bf-bf54-ac950d011d5b",
+          "title": "Water Levelling and Detection System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-3",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "smart mining helmet for gas detection and gps tracking",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "574c1422-3972-478d-8448-48b2e445f9f8",
+          "title": "Smart Mining Helmet for Gas Detection and GPS Tracking",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-2",
+          "bucket": "other"
+        },
+        {
+          "id": "b0fc7626-8d1a-4a10-b686-8d9f0ea8a019",
+          "title": "Smart Mining Helmet for Gas Detection and Gps Tracking",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-236ba685546849",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "school bus monitoring system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "c0eb7396-b4e9-45ed-9c53-4010d21b47e0",
+          "title": "SCHOOL BUS MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-5695d07c5f1e0f46",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "7b80f46c-8842-4560-be28-e78551b6e96c",
+          "title": "SCHOOL BUS MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-49ab87ab2e6595eb",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart egg incubator with based temperature and humidity control",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "957528aa-a5fb-4149-ae2f-91325827a23e",
+          "title": "Smart Egg Incubator with Iot- Based Temperature and Humidity Control",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-d6cfc45a6a7920",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "c90824ea-892f-428e-bc43-bfff78d53d99",
+          "title": "Smart Egg Incubator with IoT-Based Temperature and Humidity Control",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-29",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "dit area navigation system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "5f3090d5-6b0e-41e1-8a55-6cf1382a1ef1",
+          "title": "DIT AREA NAVIGATION SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-acd50a3cb29d5a4a",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "4480ab18-1c1c-4b9a-a731-b01ad8c21dd5",
+          "title": "DIT AREA NAVIGATION SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-889af08271ad771a",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic evaporation pan system based on",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "32a74562-377d-4625-bcb0-0ca70caed576",
+          "title": "AUTOMATIC EVAPORATION PAN SYSTEM BASED ON GSM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-e4ebc8d05d941e82",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "114a459a-a816-4161-b82b-b12a17f6e6e4",
+          "title": "AUTOMATIC EVAPORATION PAN SYSTEM BASED ON GSM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-8dc1b1dc69131b1d",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic coin change provider",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "7d461bb1-6a49-4992-b8ff-687c56839d58",
+          "title": "AUTOMATIC COIN CHANGE PROVIDER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-d34a307d9d14ec85",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "cb8229c7-2ac7-4d75-a3bf-fa9f63ce41c5",
+          "title": "AUTOMATIC COIN CHANGE PROVIDER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-05ccd71fde2547d7",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "advanced public transport system apts for regional buses",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "bbcce2a1-4fc3-4605-a2b1-5347a5a68b4a",
+          "title": "ADVANCED PUBLIC TRANSPORT SYSTEM (APTS) FOR REGIONAL BUSES",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-ca164fefb29b6e43",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "0c6ee87b-c72b-4b85-8f3c-923f9d5ded2d",
+          "title": "ADVANCED PUBLIC TRANSPORT SYSTEM (APTS) FOR REGIONAL BUSES",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-c3da232e56390cae",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic water in fuel detector and control in vehicles",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "443cf47d-7367-4c82-9f29-dc7dbfc1ef58",
+          "title": "AUTOMATIC WATER IN FUEL DETECTOR AND CONTROL IN VEHICLES",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-73354684a3c4911f",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "7da183f5-0722-4dbf-b1bf-94c8943c01e2",
+          "title": "AUTOMATIC WATER IN FUEL DETECTOR AND CONTROL IN VEHICLES",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-bddeaffd52ac8f1e",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "pendrive to pendrive data transfer device without computer",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "4ccdabb2-d04d-41ed-ad0e-530b7dfdf2ae",
+          "title": "PENDRIVE TO PENDRIVE DATA TRANSFER DEVICE WITHOUT COMPUTER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-944976f37184f8b5",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "70d71523-d15e-4cc4-a4cd-11b802176dd3",
+          "title": "PENDRIVE TO PENDRIVE DATA TRANSFER DEVICE WITHOUT COMPUTER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-86a4c8aa2f0d5f01",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "ai based car accident detection and rescuer alert to nearby hospital",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "fa8a7351-ac04-4f89-a334-ff13f419eecc",
+          "title": "AI BASED CAR ACCIDENT DETECTION AND RESCUER ALERT TO NEARBY HOSPITAL",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-66999d980addde63",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "42dfc399-2153-47a2-8685-238ca59fd88e",
+          "title": "AI BASED CAR ACCIDENT DETECTION AND RESCUER ALERT TO NEARBY HOSPITAL",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-50e497c4c8d781a0",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automated shower and lighting solution at faraja hospital",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "09aa0e28-9240-44dc-b333-ff1f298935c8",
+          "title": "Automated Shower and Lighting Solution At Faraja Hospital",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-30b0a6e89e1003",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "8dc3f57c-16c8-426b-812b-5fe4f922abe4",
+          "title": "Automated Shower and Lighting Solution at Faraja Hospital",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-64",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "home gas cylinder level detection system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "c3c60dd7-64db-42cd-90fb-f4b66f96596c",
+          "title": "Home Gas Cylinder Level Detection System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-4",
+          "bucket": "other"
+        },
+        {
+          "id": "60f33c05-0f58-48bc-b515-fa5a6b0e47fe",
+          "title": "Home Gas Cylinder Level Detection System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-5de2339ffb8f7b",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "design and implementation of token recharge system for prepayment energy m eter",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "809bf526-0321-4479-bf97-ccba9e3ac3f7",
+          "title": "DESIGN AND IMPLEMENTATION OF IOT TOKEN RECHARGE SYSTEM FOR PREPAYMENT ENERGY M ETER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-cadc8838403c3d0e",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "864eecbb-5d74-46ee-bf06-43732c082597",
+          "title": "DESIGN AND IMPLEMENTATION OF IOT TOKEN RECHARGE SYSTEM FOR PREPAYMENT ENERGY M ETER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-8b0d3c777397158d",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "gps based advanced vehicle tracking and driver behaviour analysis",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "d6777c7b-88e3-40a7-b5be-9db7b709335a",
+          "title": "GPS Based Advanced Vehicle Tracking and Driver Behaviour Analysis",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-13",
+          "bucket": "other"
+        },
+        {
+          "id": "de17cee5-2376-481b-96ef-cfce4f6acd76",
+          "title": "Gps Based Advanced Vehicle Tracking and Driver Behaviour Analysis.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-2b02b756ec3aad",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "light switch with double clap features",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "bb7ab072-da4e-4df6-b623-f4caeeaa96f1",
+          "title": "Light Switch with Double Clap Features",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-17",
+          "bucket": "other"
+        },
+        {
+          "id": "0dd54dbc-d38e-4bce-89c9-5a803611b7f0",
+          "title": "Light Switch with Double Clap Features",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-8c7562d3c6c7c6",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "fish counter to predict exact quantity of food for fish in small ponds",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "41a8addc-9ab5-4955-8fb0-c952c0693727",
+          "title": "FISH COUNTER TO PREDICT EXACT QUANTITY OF FOOD FOR FISH IN SMALL PONDS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-4196dbdb4cb9b863",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "57ff79ca-0b1e-4ed5-9b9d-2fc0730013fe",
+          "title": "FISH COUNTER TO PREDICT EXACT QUANTITY OF FOOD FOR FISH IN SMALL PONDS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-9ae8ee9b036db891",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "final year project management system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "caba918a-8b0b-41a1-9c19-aa27e30f30bc",
+          "title": "FINAL YEAR PROJECT MANAGEMENT SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-968f563b5778de39",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "06e47663-27d6-460c-9603-e37f0a6057ac",
+          "title": "FINAL YEAR PROJECT MANAGEMENT SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-7cdeafb31a0b7a1c",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "distributed network of solar charging stations for batteries packs",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "54b6e30c-1466-48a1-994f-a3bc5b508a25",
+          "title": "DISTRIBUTED NETWORK OF SOLAR CHARGING STATIONS FOR BATTERIES PACKS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-9526c77aabc23bad",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "dfc93b3f-a562-4379-865e-9d06ed1ed394",
+          "title": "DISTRIBUTED NETWORK OF SOLAR CHARGING STATIONS FOR BATTERIES PACKS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-cca17935487eb61c",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "water pipeline leakage monitoring system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "96cee8fb-d9d4-4a43-9bc9-9159dd798073",
+          "title": "WATER PIPELINE LEAKAGE MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-1e2ca701ec7b477c",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "66a7fcb8-c784-4ceb-a0fb-34b2fa28c230",
+          "title": "WATER PIPELINE LEAKAGE MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-c9229e6869d46cbb",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart speaking glove for speech impaired",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "8f53c82a-92b5-4dc2-aaaa-2da29f4f6252",
+          "title": "SMART SPEAKING GLOVE FOR SPEECH IMPAIRED",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-9c3cfc6ffee7baf1",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "c4f965b4-1c49-4303-9007-922895faa0ea",
+          "title": "SMART SPEAKING GLOVE FOR SPEECH IMPAIRED",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-93d26f704d218517",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "reflow hot plate for surface mount device smd soldering",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "4ca15d90-d9fa-494f-be6f-ea62b79abe80",
+          "title": "REFLOW HOT PLATE FOR SURFACE MOUNT DEVICE(SMD) SOLDERING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-5c280912404dfcc7",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "a1889bee-f5b9-480e-a1c3-10c1206f93c0",
+          "title": "REFLOW HOT PLATE FOR SURFACE MOUNT DEVICE(SMD) SOLDERING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-12da08b024734444",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "card based patient information system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "2bc3ca93-fab4-4b5b-98ef-ccb9bb6e4bc1",
+          "title": "RFID Card Based Patient Information System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-20",
+          "bucket": "other"
+        },
+        {
+          "id": "3f921019-0978-42b6-ba05-b1f7e2b4cd5a",
+          "title": "Rfid Card Based Patient Information System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-276bfc5081ee70",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "pre paid toilet service management system in markets",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "b7836130-cb63-45f3-9ad0-2b505f7ced11",
+          "title": "PRE-PAID TOILET SERVICE MANAGEMENT SYSTEM IN MARKETS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-0455bc5ed3a7b197",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "f20e7d18-74f4-4f6b-bb34-bca5eec53295",
+          "title": "PRE-PAID TOILET SERVICE MANAGEMENT SYSTEM IN MARKETS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-9306490eb489861a",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "electronic corn rubber cutting machine",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "02c0c6a1-466c-4328-9f41-373e3de6154d",
+          "title": "ELECTRONIC CORN RUBBER CUTTING MACHINE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-c4fcaad56de2a83b",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "bdf996ef-a5c3-4146-970e-ad0be5699429",
+          "title": "ELECTRONIC CORN RUBBER CUTTING MACHINE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-7efe13cbb1c059c7",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "tomato plant diseases detection system using artificial intelligence",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "6619f2b1-22a3-4dfa-ac6c-bb68d22222fb",
+          "title": "TOMATO PLANT DISEASES DETECTION SYSTEM USING ARTIFICIAL INTELLIGENCE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-f905b67d9dbd0cb0",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "0e71e456-4c67-43fa-b2dd-345ff6501932",
+          "title": "TOMATO PLANT DISEASES DETECTION SYSTEM USING ARTIFICIAL INTELLIGENCE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-bcddc770a958dfe8",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "street smart waste management",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "0fe99560-8bc0-4e99-9a71-1ab151ace6d6",
+          "title": "Street Smart Waste Management",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-21",
+          "bucket": "other"
+        },
+        {
+          "id": "81bc2e3d-a046-4cd8-a625-7b28c2fb2b77",
+          "title": "Street Smart Waste Management",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-ba1c0d6ed8cdfe",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automated car parking system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "470130b5-e617-41fc-aee4-c4baa8374715",
+          "title": "Automated Car Parking System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-26",
+          "bucket": "other"
+        },
+        {
+          "id": "3b461343-e64c-481d-b041-720d8dbafa00",
+          "title": "Automated Car Parking System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-d1e7597611678d",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic electronic document stamping system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "beaa8754-54e8-4a18-842f-04cc52195e42",
+          "title": "AUTOMATIC ELECTRONIC DOCUMENT STAMPING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-e2fe17e4c18a7ebd",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "31ecb787-3d08-404a-8af9-08910a373f88",
+          "title": "AUTOMATIC ELECTRONIC DOCUMENT STAMPING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-86f7e882134bf474",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "noise and vibration detection system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "66f5ea94-7355-4990-82ac-2d8baa995bf1",
+          "title": "Noise and Vibration Detection System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-23",
+          "bucket": "other"
+        },
+        {
+          "id": "2114ae21-e5ff-46c5-8edf-fa312a9c43b5",
+          "title": "Noise and Vibration Detection System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-ae06a817810278",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "coffee pricing and weighing scale management system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "5c6d64c5-f8a5-4839-802f-9cf8f69f0d46",
+          "title": "Coffee Pricing and Weighing Scale Management System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-27",
+          "bucket": "other"
+        },
+        {
+          "id": "e37910e2-1d09-438c-b74a-5dfe082ce1a5",
+          "title": "Coffee Pricing and Weighing Scale Management System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-bcbd65939a1ccc",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic sanitary towels vending machine using",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "133b4a4a-3b14-477e-983c-d26cf6d407d2",
+          "title": "AUTOMATIC SANITARY TOWELS VENDING MACHINE USING RFID",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-8c8bb495e5c3e195",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "225ae147-c92d-4fca-b4fd-27db31bcc59a",
+          "title": "AUTOMATIC SANITARY TOWELS VENDING MACHINE USING RFID",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-68df6fb02c6a5eb0",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "home automation system for controlling high power consumption appliances",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "2760a9c1-815f-4a70-8848-8dcaff1734d7",
+          "title": "HOME AUTOMATION SYSTEM FOR CONTROLLING HIGH POWER CONSUMPTION APPLIANCES",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-88605f7bf282f0f1",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "3d0aedaa-60c8-4464-b9a5-1f7782986cf8",
+          "title": "HOME AUTOMATION SYSTEM FOR CONTROLLING HIGH POWER CONSUMPTION APPLIANCES",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-38057a2b7814e28a",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "fingerprint and one time password system for safety locker",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "7aa65515-7ea9-4231-98cc-35a2c43c65ca",
+          "title": "FINGERPRINT AND ONE-TIME PASSWORD SYSTEM FOR SAFETY LOCKER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-d1839349c17a8261",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "1c3940ee-7112-40af-b5b1-27cb79bf9e96",
+          "title": "FINGERPRINT AND ONE-TIME PASSWORD SYSTEM FOR SAFETY LOCKER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-8b820ee3fbcc8dcf",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "temperature based fan speed control with bi directional people counter",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "1205f5d7-45a9-4824-bd4d-46b5719fe198",
+          "title": "Temperature Based Fan Speed Control with Bi-Directional People Counter",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-275cdf2d4f8017",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "5ea4101d-a95f-4874-b758-36867188899c",
+          "title": "Temperature Based Fan Speed Control with Bi-Directional People Counter",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-25",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic toll system based on plate number recognition at nyerere bridge",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "536355d8-b564-45a1-8333-d433e8f8bd7e",
+          "title": "AUTOMATIC TOLL SYSTEM BASED ON PLATE NUMBER RECOGNITION AT NYERERE BRIDGE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-55ccc9e1d11d85f3",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "48e9a952-e8f3-4c88-8487-cb601b2286a3",
+          "title": "AUTOMATIC TOLL SYSTEM BASED ON PLATE NUMBER RECOGNITION AT NYERERE BRIDGE",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-824df3d85c9db475",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "healthcare assistance alerting system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "6dc34aed-6141-48c4-98ef-98e4e3394981",
+          "title": "HEALTHCARE ASSISTANCE ALERTING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-a22fcdd8ff4c5d35",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "a16a7c00-147f-4bb5-9886-7b5c0a60387e",
+          "title": "HEALTHCARE ASSISTANCE ALERTING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-5d49159602fa9af1",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic fish feeding system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "8beab93e-61fd-4ccd-813a-d5c5cde922c1",
+          "title": "AUTOMATIC FISH FEEDING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-655357ee49fb0858",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "59884547-0a69-4ac0-b2ef-46fa3049ef87",
+          "title": "AUTOMATIC FISH FEEDING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-45d6d96f8537df20",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic system for brt buses arrival and departure announcement case study is dar es salaam",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "505a4cb9-ad3c-4666-9fc0-a3fa37226dcb",
+          "title": "AUTOMATIC SYSTEM FOR BRT BUSES ARRIVAL AND DEPARTURE ANNOUNCEMENT, CASE STUDY IS DAR ES SALAAM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-e301bde689dd27a9",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "dd6370e9-6227-4e5b-bcfe-1c6946326bc0",
+          "title": "AUTOMATIC SYSTEM FOR BRT BUSES ARRIVAL AND DEPARTURE ANNOUNCEMENT, CASE STUDY IS DAR ES SALAAM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-55661cfda5aaa0cc",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "design and implementation of i o t based monitoring system for comatose patients in hospital s",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "67ff16cc-5767-461c-881a-eb36904567fe",
+          "title": "DESIGN AND IMPLEMENTATION OF I o T BASED MONITORING SYSTEM FOR COMATOSE PATIENTS IN HOSPITAL S",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-64eaf9939fd93764",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "5c3fe9bf-727f-403c-8c61-1fcafcc991d3",
+          "title": "DESIGN AND IMPLEMENTATION OF I o T BASED MONITORING SYSTEM FOR COMATOSE PATIENTS IN HOSPITAL S",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-aa3cc2935ede2cf8",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "design of water quality monitoring and purification system at meru district wells",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "b06d57e5-dc7b-4ba6-b6fe-9cb32c542808",
+          "title": "DESIGN OF WATER QUALITY MONITORING AND PURIFICATION SYSTEM AT MERU DISTRICT WELLS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022",
+          "seed_key": "beng19-ete-6d77da02d3f718cf",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "a180b8aa-e4cf-465c-b2ed-6c9a2fdf474f",
+          "title": "DESIGN OF WATER QUALITY MONITORING AND PURIFICATION SYSTEM AT MERU DISTRICT WELLS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-87158c315ee90c96",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart gate opening and automatic receipt ticket payment system at magufuli mbezi louise bus terminal",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "30ea4abd-87eb-487b-9f8e-825b00be6f59",
+          "title": "SMART GATE OPENING AND AUTOMATIC RECEIPT/TICKET PAYMENT SYSTEM AT MAGUFULI MBEZI LOUISE BUS TERMINAL",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2021/2022",
+          "seed_key": "beng19-ete-290bc696e5dfaafb",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "5780fc88-8492-430b-8294-33c511020a8c",
+          "title": "SMART GATE OPENING AND AUTOMATIC RECEIPT/TICKET PAYMENT SYSTEM AT MAGUFULI MBEZI LOUISE BUS TERMINAL",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-331fbba34c222016",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic packaging system for liquid soap",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "8fdc87aa-08ac-47c5-ab08-f11a019e15c2",
+          "title": "AUTOMATIC PACKAGING SYSTEM FOR LIQUID SOAP",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-6aae426b93aec349",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "4c4f134b-5452-479d-ae8f-e11b8a95ddf6",
+          "title": "AUTOMATIC PACKAGING SYSTEM FOR LIQUID SOAP",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-408940e9b1ae9f73",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "insect speed and movement periodicity detection system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "f728457f-f6c5-4b11-ad91-3c7d43b1a04a",
+          "title": "INSECT SPEED AND MOVEMENT PERIODICITY DETECTION SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022",
+          "seed_key": "beng19-ete-e59c6364856922d2",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "3d0c3c08-03ee-4f2b-8c28-6f528147443d",
+          "title": "INSECT SPEED AND MOVEMENT PERIODICITY DETECTION SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-316b3f4b111e6d98",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart door lock with two factor authentication",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "a02e3fe6-e999-4507-9487-2f27f4042638",
+          "title": "SMART DOOR LOCK WITH TWO FACTOR AUTHENTICATION",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-ec806d4464aa11eb",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "d9c5bc56-9bd8-4e72-8723-bb09ddff41a0",
+          "title": "SMART DOOR LOCK WITH TWO FACTOR AUTHENTICATION",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-66b08b30b3234739",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "plate number recognition and id card recognition for gate entrance in dit using ai",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "ea040a67-4228-48bb-b9e2-375cfdefc1c1",
+          "title": "PLATE NUMBER RECOGNITION AND ID CARD RECOGNITION FOR GATE ENTRANCE IN DIT USING AI",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-44204d6df87c442e",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "bde0cd11-e093-4322-b4f6-d9a2347cd99c",
+          "title": "PLATE NUMBER RECOGNITION AND ID CARD RECOGNITION FOR GATE ENTRANCE IN DIT USING AI",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-0bfec5dc55a21022",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "artificial intelligent based hospital data recording system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "5923e457-978c-41c7-9b06-d26278d109ca",
+          "title": "ARTIFICIAL INTELLIGENT BASED HOSPITAL DATA RECORDING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-f07772c80059b552",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "5bcf8a58-642e-4b0b-9d74-35e7e7e2c152",
+          "title": "ARTIFICIAL INTELLIGENT BASED HOSPITAL DATA RECORDING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-530c66de9ef0eaaa",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic system for recognising the use of mobile phone while driving",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "3c1c8b29-57c6-4fb3-b640-cb5ccd106ef8",
+          "title": "AUTOMATIC SYSTEM FOR RECOGNISING THE USE OF MOBILE PHONE WHILE DRIVING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-ba4b2595a749683f",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "42a5e462-f0ec-4606-bf40-20f4e3cdb275",
+          "title": "AUTOMATIC SYSTEM FOR RECOGNISING THE USE OF MOBILE PHONE WHILE DRIVING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-dfb15e9890bc5314",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "learning material sharing system for secondary school",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "ca4de8cc-8d5f-4d2b-bc96-969b4932772b",
+          "title": "LEARNING MATERIAL SHARING SYSTEM FOR SECONDARY SCHOOL",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-8fcae63aa015ac59",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "df68784d-0b60-49e0-b179-fc5a4ef7e6db",
+          "title": "LEARNING MATERIAL SHARING SYSTEM FOR SECONDARY SCHOOL",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-ab4f616f94e038cf",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "drone based data collection system for wire sensor networks in remote areas",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "e770d98b-9e12-46ab-a525-94d6a6c9df34",
+          "title": "DRONE-BASED DATA COLLECTION SYSTEM FOR WIRE SENSOR NETWORKS IN REMOTE AREAS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-f3e4fb3d24a2295c",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "962bcb2e-d8a8-44f1-9c30-4d67c9f20efe",
+          "title": "DRONE-BASED DATA COLLECTION SYSTEM FOR WIRE SENSOR NETWORKS IN REMOTE AREAS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-0b38ec347447ea07",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "elephant scare away system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "94e78368-67ee-4634-986f-9cbe2679c397",
+          "title": "ELEPHANT SCARE AWAY SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-2e684b31c719b6c1",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "7c6c6008-813e-4545-b62d-218a6da598e7",
+          "title": "ELEPHANT SCARE AWAY SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-ea1cb4cadefd8013",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "traffic light by using image processing",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "9229162a-ae3b-4cdb-a93e-6b2229a0189d",
+          "title": "TRAFFIC LIGHT BY USING IMAGE PROCESSING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-3ab1a61353404ccf",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "a6d4d5f6-f116-4d9d-a836-672aba33c2a9",
+          "title": "TRAFFIC LIGHT BY USING IMAGE PROCESSING",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-02a89971b4ee1ec8",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "fault alerting system for tubelight at dit",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "c7aed389-9479-4090-ad3f-b7d73c3a4a6c",
+          "title": "FAULT ALERTING SYSTEM FOR TUBELIGHT AT DIT",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-05c4b4f174ae10f7",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "8eb77e4d-72de-4bd6-992a-751b5cec2356",
+          "title": "FAULT ALERTING SYSTEM FOR TUBELIGHT AT DIT",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-8c1753e9efb52983",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart acquisition rain gauge system",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "04a5ebf8-3f4c-44ca-b59e-b875101b1a04",
+          "title": "Smart Acquisition Rain Gauge System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-3c3b705157797c",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "47c0c20c-9ff1-4140-8a26-21ac4da31d81",
+          "title": "Smart Acquisition Rain Gauge System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-33",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic ballot counter box",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "156d4944-6393-47ba-95ba-1fb0f537b1f0",
+          "title": "Automatic Ballot Counter Box",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-31",
+          "bucket": "other"
+        },
+        {
+          "id": "dc920b92-4513-4209-9421-9abc5ec63a17",
+          "title": "Automatic Ballot Counter Box",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-5711acd701909a",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "mobile app controlled security system for dit teaching tower",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "37a1bfc2-381d-4738-a631-dcaa7c4ddb1b",
+          "title": "MOBILE APP CONTROLLED SECURITY SYSTEM FOR DIT-TEACHING TOWER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-0149d40e48d85245",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "66aab6bc-37f7-4634-84c4-348ccf1bd47a",
+          "title": "MOBILE APP CONTROLLED SECURITY SYSTEM FOR DIT-TEACHING TOWER",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-366670d44f45c50e",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart freshwater management system",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "8c5c00c9-f4be-480b-a06a-e98712a58454",
+          "title": "Smart Freshwater Management System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-1f1dcb6f208180",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "20856dca-f4fe-4ac7-ad2f-571ba82bec32",
+          "title": "Smart Freshwater Management System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-41",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "design and implementation groundnuts packaging system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "9a446369-c1c7-4fd6-9365-25d162e4f7d7",
+          "title": "DESIGN AND IMPLEMENTATION GROUNDNUTS PACKAGING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-74560e13dc3ad224",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "598a55fb-d2fb-4eed-9470-9c8b68067f98",
+          "title": "DESIGN AND IMPLEMENTATION GROUNDNUTS PACKAGING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-a76d4c1fef0323b2",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic patient presence display system for doctor s room",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "19c07f19-5e09-4b22-891e-3a867675f15d",
+          "title": "Automatic Patient Presence Display System for Doctor’S Room",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-8916ffacfdf820",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "92e5f3e8-a44e-4fc1-b0fa-68a8882b0f3a",
+          "title": "Automatic Patient Presence Display System for Doctor's Room",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-56",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic antenna system",
+      "count": 2,
+      "sources": [
+        "dit-tz",
+        "other"
+      ],
+      "items": [
+        {
+          "id": "ae0192af-f462-4f36-bc2e-5b284b184179",
+          "title": "Automatic Antenna System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-3ad7a4daa4c7e1",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "edadd442-30dd-4f69-acfc-c4acbb763b86",
+          "title": "Automatic Antenna System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-62",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "auto solar panel wiper system by using water",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "ff6bc26e-d734-4e93-a84c-d3ef0802d5f0",
+          "title": "Auto-Solar Panel Wiper System by Using Water",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-28",
+          "bucket": "other"
+        },
+        {
+          "id": "257cdf89-181a-4d53-9a0b-e07637f5e076",
+          "title": "Auto-Solar Panel Wiper System By Using Water.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-9053cac12a15bf",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "fire outbreak detection and alerting system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "c54e435c-730e-4dd0-961d-9d17b3010f1f",
+          "title": "Fire Outbreak Detection and Alerting System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-36",
+          "bucket": "other"
+        },
+        {
+          "id": "2b731657-1b9c-423d-8f3a-c66e53f0bce6",
+          "title": "Fire Outbreak Detection and Alerting System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-0a455dc0b89033",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "children with down syndrome tracking and monitoring system",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "7034356c-75f9-4f49-be66-4f68f659d99f",
+          "title": "CHILDREN WITH DOWN SYNDROME TRACKING AND MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-fb424c01eb40039d",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "fb140897-64cc-4aae-bfa0-eb8f4242bf30",
+          "title": "CHILDREN WITH DOWN SYNDROME TRACKING AND MONITORING SYSTEM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-260d4b85bc169f17",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "design and implementation of fuel tank security system in transit cars",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "f65b11be-49c2-4ce0-b2f2-d39f908058b2",
+          "title": "DESIGN AND IMPLEMENTATION OF FUEL TANK SECURITY SYSTEM IN TRANSIT CARS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-c904739b41344666",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "1cef1c6f-bc01-4084-8402-aaff776b9dfb",
+          "title": "DESIGN AND IMPLEMENTATION OF FUEL TANK SECURITY SYSTEM IN TRANSIT CARS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-a1eae8c6bcaefe4c",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "an automatic water tap for efficient water conservation at canteen dit",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "f902e08c-1ac3-45c3-bb25-f754d2cd48e8",
+          "title": "An Automatic Water Tap for Efficient Water Conservation at Canteen DIT",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-34",
+          "bucket": "other"
+        },
+        {
+          "id": "33e6527c-df04-4adc-8478-a2f43511bb5d",
+          "title": "An Automatic Water Tap for Efficient Water Conservation At Canteen Dit",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-523f8142ec324b",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "real time oscilloscope display using a microcontroller and colour screen",
+      "count": 2,
+      "sources": [
+        "iet-lucknow"
+      ],
+      "items": [
+        {
+          "id": "c350274c-0ab0-4a26-93c4-6493833a2c35",
+          "title": "Real-time oscilloscope display using a microcontroller and colour screen",
+          "institution": "Institute of Engineering and Technology (IET) Lucknow",
+          "batch": "IET Lucknow ECE · 2018/2019",
+          "seed_key": "iet-lucknow-ece-b3422e7e9baadb",
+          "bucket": "iet-lucknow"
+        },
+        {
+          "id": "269796cf-135c-490a-8250-d2872ee13137",
+          "title": "Real-time oscilloscope display using a microcontroller and colour screen",
+          "institution": "Institute of Engineering and Technology (IET) Lucknow",
+          "batch": "IET Lucknow ECE · 2018/2019",
+          "seed_key": "iet-lucknow-ece-282fbf143797bd",
+          "bucket": "iet-lucknow"
+        }
+      ]
+    },
+    {
+      "normalized": "design of home water harvesting and conservation system case study dar es salaam",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "f9f6196d-75ff-41ed-a999-1abba466aed2",
+          "title": "DESIGN OF HOME WATER HARVESTING AND CONSERVATION SYSTEM CASE STUDY DAR ES SALAAM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-43b4f098381f971c",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "b50c31f3-1c30-45e1-8867-ef78fab3bbe5",
+          "title": "DESIGN OF HOME WATER HARVESTING AND CONSERVATION SYSTEM CASE STUDY DAR ES SALAAM",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-3a8636760beb4bf5",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "development of electronic border marker system for wild life reserves",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "98ad5b92-6363-46ca-9935-5b7e342009af",
+          "title": "Development of Electronic Border Marker System for Wild Life Reserves",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-37",
+          "bucket": "other"
+        },
+        {
+          "id": "d0e739df-1ae5-4e35-941b-bd82a13a08ba",
+          "title": "Development of Electronic Border Marker System for Wild Life Reserves",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-b07904cbcd3926",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "cng consumption monitoring system for ngv",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "fad29047-e134-4710-b310-423910700417",
+          "title": "CNG CONSUMPTION MONITORING SYSTEM FOR NGV",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-2faeec20f4aa2173",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "ce54b52d-6632-49a0-af3d-d3b24eb571b4",
+          "title": "CNG CONSUMPTION MONITORING SYSTEM FOR NGV",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-10b5a1e491e0966d",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "card payment system for garbage collection with report generator for non garbage collectors",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "09162c07-7abf-4fed-a3d9-cf7d2bc006a3",
+          "title": "CARD PAYMENT SYSTEM FOR GARBAGE COLLECTION WITH REPORT GENERATOR FOR NON-GARBAGE COLLECTORS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-7bd96a99edeb3d53",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "45af1639-5e33-48f8-a5c9-b1b5d9187f1e",
+          "title": "CARD PAYMENT SYSTEM FOR GARBAGE COLLECTION WITH REPORT GENERATOR FOR NON-GARBAGE COLLECTORS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-68c265b83e2c0280",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "women safety device with gps tracking alerts",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "3350d0b7-cc5d-4642-a750-fff6508e4480",
+          "title": "WOMEN SAFETY DEVICE WITH GPS TRACKING ALERTS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2022/2023",
+          "seed_key": "beng19-ete-a7e819c0db19731d",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "8cdb895c-929f-4605-882e-41c5e3093cd5",
+          "title": "WOMEN SAFETY DEVICE WITH GPS TRACKING ALERTS",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-fb9b24ea2f70fe76",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart car weight measurement for bridge overload protection",
+      "count": 2,
+      "sources": [
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "8ca11f46-111b-4146-80a3-142505375362",
+          "title": "SMART CAR WEIGHT MEASUREMENT FOR BRIDGE OVERLOAD PROTECTION",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE 2023",
+          "seed_key": "beng19-ete-ff07a9301ce566fc",
+          "bucket": "dit-tz"
+        },
+        {
+          "id": "6d844590-3248-47df-8714-ac53157b03c2",
+          "title": "SMART CAR WEIGHT MEASUREMENT FOR BRIDGE OVERLOAD PROTECTION",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "BENG 19 ETE",
+          "seed_key": "beng19-ete-6c0d8060ffa61c21",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "auto mobile charging service with multi coin acceptor",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "647716e3-481f-4671-a5ae-f31753a2d168",
+          "title": "Auto-Mobile Charging Service with Multi-Coin Acceptor",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-38",
+          "bucket": "other"
+        },
+        {
+          "id": "27ef6345-b342-477b-bb0b-3035f34fb2be",
+          "title": "Auto-Mobile Charging Service with Multi-Coin Acceptor",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-7065de6ce4f720",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart perimeter surveillance radar system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "962d826d-1bb2-4a0d-a450-062629bc4059",
+          "title": "Smart Perimeter Surveillance Radar System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-44",
+          "bucket": "other"
+        },
+        {
+          "id": "a38f606c-cdd6-4d0d-8d63-ec0ee40e8119",
+          "title": "Smart Perimeter Surveillance Radar System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-e54cdce775073d",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "home wireless anti theft system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "f295bcf7-60de-4aa1-b8f9-6e7c253b7e91",
+          "title": "Home Wireless Anti-Theft System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-52",
+          "bucket": "other"
+        },
+        {
+          "id": "3691de1e-7132-482a-9463-8a8bfcadbdf2",
+          "title": "Home Wireless Anti-Theft System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-728775e02b49f4",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "monitoring of drip level and alerting system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "d78eebfe-2beb-4aa9-9d5b-0f9dcb825780",
+          "title": "Monitoring of Drip Level and Alerting System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-42",
+          "bucket": "other"
+        },
+        {
+          "id": "fe0ae416-619d-4063-8a87-2dbd4a693e47",
+          "title": "Monitoring of Drip Level and Alerting System .",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-ffa2015f75754a",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "touch free water faucet hand and temperature detection approach",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "3aa6c42a-45f5-4925-a4e1-20e2c3b59ca2",
+          "title": "Touch-Free Water Faucet: Hand and Temperature Detection Approach",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-1",
+          "bucket": "other"
+        },
+        {
+          "id": "f72060cf-74dd-45a9-9fe0-7289a1c8a9e2",
+          "title": "Touch-Free Water Faucet: Hand and Temperature Detection Approach.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-ced739615931b9",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "an electronic system for health monitoring and alert",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "a20c9696-4bcc-49fc-90ca-54b093cf4c4e",
+          "title": "An Electronic System for Health Monitoring and Alert",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-46",
+          "bucket": "other"
+        },
+        {
+          "id": "24ce0497-59d3-48c9-870c-f710a848da1a",
+          "title": "An Electronic System for Health Monitoring and Alert",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-44efa2ed49afae",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart stabilizer system for home appliances with real time notification",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "851ef651-a940-420e-90da-525643cf11bb",
+          "title": "Smart Stabilizer System for Home Appliances with Real Time Notification",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-43",
+          "bucket": "other"
+        },
+        {
+          "id": "88632651-353c-49e4-9a56-9ed2b49cb582",
+          "title": "Smart Stabilizer System for Home Appliances with Real Time Notification",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-795349559d55af",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "fingerprint and nfc based student identity verification for exam authentication",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "40be43c5-5076-4b00-9ce7-2feb774ed9b2",
+          "title": "Fingerprint and NFC-Based Student Identity Verification for Exam Authentication",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-5",
+          "bucket": "other"
+        },
+        {
+          "id": "0ae5efc7-5e28-4241-a5fb-ba4e8c08765c",
+          "title": "Fingerprint and Nfc-Based Student Identity Verification for Exam Authentication",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-6d0c72948fb833",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "solar powered soil nutrients monitoring system with smart fertilization recommendations",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "a837cc64-7521-4690-8dcb-f0babfec54b0",
+          "title": "Solar Powered Soil Nutrients Monitoring System with Smart Fertilization Recommendations",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-47",
+          "bucket": "other"
+        },
+        {
+          "id": "ec5974b7-7211-4446-9c82-d26c15faa04d",
+          "title": "Solar Powered Soil Nutrients Monitoring System with Smart Fertilization Recommendations",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-7f336dd8ed0bcd",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart irrigation system with email notification",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "45889a5b-8a95-4842-891f-c7bb55ba7642",
+          "title": "Smart Irrigation System with Email Notification",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-51",
+          "bucket": "other"
+        },
+        {
+          "id": "cabbadb2-ca0b-4541-bd97-466f38281ff5",
+          "title": "Smart Irrigation System with Email Notification",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-251cc8e9f69433",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "digital fuel level detector system on motorcycle",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "f0a7c444-fa7c-4a22-8fd8-8995f7c6ca7c",
+          "title": "Digital Fuel Level Detector System on Motorcycle",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-55",
+          "bucket": "other"
+        },
+        {
+          "id": "c1450408-9b75-4842-96a2-af80dc8d2ee7",
+          "title": "Digital Fuel Level Detector System on Motorcycle",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-8ad65ac759649a",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart water flow and volume measurement system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "dd4a6f70-62a4-4b67-a5e8-91aa7e61d7b0",
+          "title": "Smart Water Flow and Volume Measurement System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-45",
+          "bucket": "other"
+        },
+        {
+          "id": "f79ddd6e-cc39-4632-a299-2d916592530b",
+          "title": "Smart Water Flow and Volume Measurement System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-b30f3aa52d625a",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "clap activated light switch for uhuru changanyikeni tc",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "b25eaa1f-1127-4d67-92ff-c1d307a59270",
+          "title": "Clap Activated Light Switch for Uhuru Changanyikeni TC",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-49",
+          "bucket": "other"
+        },
+        {
+          "id": "a0b9a6e5-6975-4111-a99a-39086b338fdc",
+          "title": "Clap Activated Light Switch for Uhuru Changanyikeni Tc",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-da996e48232b85",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart seat occupancy monitoring system",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "7f5083d4-711d-4ba9-a436-e5dca096adc8",
+          "title": "Smart Seat Occupancy Monitoring System",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-53",
+          "bucket": "other"
+        },
+        {
+          "id": "e3d67310-bb27-4a89-bd30-561440ecc028",
+          "title": "Smart Seat Occupancy Monitoring System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-243bc1ddefc78b",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart traffic control system with pedestrian press button",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "d4a14903-b55f-4d98-bcc1-f4a0f6eb5574",
+          "title": "Smart Traffic Control System with Pedestrian Press Button",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-59",
+          "bucket": "other"
+        },
+        {
+          "id": "97fd46d8-48a7-4956-bb73-75a78b7f072a",
+          "title": "Smart Traffic Control System with Pedestrian Press Button",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-93c46518174219",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "overheat warning system in industrial server rooms",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "3a5d6ec0-2a47-4e28-a2ba-8942c23754f3",
+          "title": "Overheat warning system in industrial server rooms",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-63",
+          "bucket": "other"
+        },
+        {
+          "id": "91459f41-6dd7-4eac-b4d8-14f00a4280af",
+          "title": "Overheat warning system in industrial server rooms",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-060f72b0ddc9f4",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "underground cable fault distance locator using based project",
+      "count": 2,
+      "sources": [
+        "creativity-think"
+      ],
+      "items": [
+        {
+          "id": "80500afa-995d-4bdc-90ab-bdecc360d2f8",
+          "title": "UNDERGROUND CABLE FAULT DISTANCE LOCATOR USING cellular SMS cellular SMS BASED PROJECT",
+          "institution": "Reference catalogue (Creativity Think Gadag EE)",
+          "batch": "EEE final year projects · Creativity Think 2024/2025",
+          "seed_key": "creativity-think-ct-094-959a6862",
+          "bucket": "creativity-think"
+        },
+        {
+          "id": "b18a8a4b-1490-4f12-9a26-fbe5ea89fddb",
+          "title": "UNDERGROUND CABLE FAULT DISTANCE LOCATOR USING internet-linked internet-linked BASED PROJECT",
+          "institution": "Reference catalogue (Creativity Think Gadag EE)",
+          "batch": "EEE final year projects · Creativity Think 2024/2025",
+          "seed_key": "creativity-think-ct-145-58515ba7",
+          "bucket": "creativity-think"
+        }
+      ]
+    },
+    {
+      "normalized": "active vibration controlled infant transport incubator",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "d14310dc-61ad-40a4-90d8-819c9be17984",
+          "title": "Active Vibration Controlled Infant Transport Incubator",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-7",
+          "bucket": "other"
+        },
+        {
+          "id": "6b40e7e9-5033-4242-8094-e9d8bb669927",
+          "title": "Active Vibration Controlled Infant Transport Incubator",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-468c56fe1d1b08",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "design automatic medicine reminder system for patients",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "6e0a13e4-7af9-4108-adae-fbbd348db28f",
+          "title": "Design Automatic Medicine Reminder System for Patients",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-8",
+          "bucket": "other"
+        },
+        {
+          "id": "be07763e-ade7-44fd-bbbe-73df1f57d9fd",
+          "title": "Design Automatic Medicine Reminder System for Patients.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-918f712bcb05e6",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart backup system for automatic doors",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "461ce4ea-3b18-4fba-90bf-cb34e85492c3",
+          "title": "Smart Backup System for Automatic Doors",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-9",
+          "bucket": "other"
+        },
+        {
+          "id": "4fb097a7-752b-4c95-bd90-7d6f35e1a066",
+          "title": "Smart Backup System for Automatic Doors",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-fc74c62759cb76",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "development of a solar powered water purification system with a solar panel sun tracker",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "c9940879-3bc3-4010-99cd-a609423b62ff",
+          "title": "Development of a Solar-Powered Water Purification System with a Solar Panel Sun Tracker",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-14",
+          "bucket": "other"
+        },
+        {
+          "id": "035d94e5-5ee5-4e71-86f4-b1f8e00e2640",
+          "title": "Development of a Solar-Powered Water Purification System with a Solar Panel Sun Tracker.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-5d96d180f27f13",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "real time temperature regulation and notification system for poultry brooder",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "9c73cb7f-9082-4a74-aede-d5056b218073",
+          "title": "Real-Time Temperature Regulation and Notification System for Poultry Brooder",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-16",
+          "bucket": "other"
+        },
+        {
+          "id": "712a1e00-8941-4b07-8b24-e4c20b9985c9",
+          "title": "Real-Time Temperature Regulation and Notification System for Poultry Brooder",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-4a2f1ce7d1e83a",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic smart toilet",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "1a71b3fa-c2c3-4b7a-903c-d29abc18b72c",
+          "title": "Automatic Smart Toilet",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-19",
+          "bucket": "other"
+        },
+        {
+          "id": "e3977dc1-a43f-40e4-a097-f06d4d21df52",
+          "title": "Automatic Smart Toilet.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-fd2901e5cfb078",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "designing of an automatic control system that detects wildlife animals specifically vervet monkeys for sustainable production",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "d9e5cd9f-6c10-4db1-837b-f10981e2d97d",
+          "title": "Designing of an Automatic Control System that Detects Wildlife Animals Specifically Vervet Monkeys for Sustainable Production",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-50",
+          "bucket": "other"
+        },
+        {
+          "id": "c50eecf1-d437-4548-8dec-1c4e894e6002",
+          "title": "Designing of an Automatic Control System That Detects Wildlife Animals Specifically Vervet Monkeys for Sustainable Production",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-6deb4ba7555811",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "heart attack detection for patients at pugu kajiungeni hospital",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "f74af298-df70-4a37-a67a-80c77dffb68e",
+          "title": "Heart Attack Detection for Patients at Pugu Kajiungeni Hospital",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-60",
+          "bucket": "other"
+        },
+        {
+          "id": "5bc085db-5754-441a-8aff-0cff5d0b1d23",
+          "title": "Heart Attack Detection for Patients At Pugu Kajiungeni Hospital",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-8b13b3addff1c5",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "electronic circuit breaker",
+      "count": 2,
+      "sources": [
+        "other",
+        "dit-tz"
+      ],
+      "items": [
+        {
+          "id": "02dcd3c2-0e82-4eb3-a139-f5736dcff981",
+          "title": "Electronic Circuit Breaker",
+          "institution": null,
+          "batch": "2024/2025",
+          "seed_key": "od-nta6-mi1-65",
+          "bucket": "other"
+        },
+        {
+          "id": "ff143118-a8e5-4d8a-9dee-2776a5f6bb35",
+          "title": "Electronic Circuit Breaker",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "seed_key": "dit-dit-od-mini-2024-25-236c6e631435f9",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "face mask check at school and hospital gates",
+      "count": 2,
+      "sources": [
+        "other"
+      ],
+      "items": [
+        {
+          "id": "f48bde8c-1c63-40fc-9b08-fe8c7c17088e",
+          "title": "Face mask check at school and hospital gates",
+          "institution": "Mahatma Gandhi Institute of Technology (MGIT)",
+          "batch": "MGIT CSE 2021-22",
+          "seed_key": "pub-mgit-04d7ae7e87c226",
+          "bucket": "other"
+        },
+        {
+          "id": "c921796c-6129-4d26-a49b-7a4ffacf6db9",
+          "title": "Face mask check at school and hospital gates",
+          "institution": null,
+          "batch": "Kaggle FYP",
+          "seed_key": "kaggle-fyp-5253f1a7e0e3a21f",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "water flow measurement system using",
+      "count": 2,
+      "sources": [
+        "creativity-think"
+      ],
+      "items": [
+        {
+          "id": "c1f11881-7322-4b82-937e-fa9d4ef8af00",
+          "title": "WATER FLOW MEASUREMENT SYSTEM USING",
+          "institution": "Reference catalogue (Creativity Think Gadag EE)",
+          "batch": "EEE final year projects · Creativity Think 2024/2025",
+          "seed_key": "creativity-think-ct-006-3ef83e4e",
+          "bucket": "creativity-think"
+        },
+        {
+          "id": "8be498d5-11fe-41a5-8a9a-afb9eced2a29",
+          "title": "WATER FLOW MEASUREMENT SYSTEM USING ARDUINO",
+          "institution": "Reference catalogue (Creativity Think Gadag EE)",
+          "batch": "EEE final year projects · Creativity Think 2024/2025",
+          "seed_key": "creativity-think-ct-006-025767de",
+          "bucket": "creativity-think"
+        }
+      ]
+    }
+  ],
+  "cross_source_exact": [
+    {
+      "normalized": "based fire gas leakage detection system",
+      "count": 2,
+      "items": [
+        {
+          "title": "GSM-Based Fire Gas Leakage Detection system",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "DIT ETE/CST Approved titles",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "GSM-Based Fire Gas Leakage Detection system",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "automated bran drying machine",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automated Bran Drying Machine",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Automated Bran Drying Machine",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "wireless health patient monitoring and alert system for temperature and heart rate",
+      "count": 2,
+      "items": [
+        {
+          "title": "Wireless Health Patient Monitoring and Alert System for Temperature and Heart Rate",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Wireless Health Patient Monitoring and Alert System for Temperature and Heart Rate",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "an automatic antisleep alarm for vehicle drivers",
+      "count": 2,
+      "items": [
+        {
+          "title": "An Automatic Antisleep Alarm for Vehicle Drivers",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "An Automatic Antisleep Alarm for Vehicle Drivers",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "based venue reservation and payment verification system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Gsm Based Venue Reservation and Payment Verification System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "GSM Based Venue Reservation and Payment Verification System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "designing and implementation of backup power supply for lights in supermarkets",
+      "count": 2,
+      "items": [
+        {
+          "title": "Designing and Implementation of Backup Power Supply for Lights in Supermarkets",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Designing and Implementation of Backup Power Supply for Lights in Supermarkets",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart shopping trolley that follows the customer",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Shopping Trolley that Follows the Customer",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Shopping Trolley That Follows the Customer",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart gate pass system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Gate Pass System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Gate Pass System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "home gas leak mitigation",
+      "count": 2,
+      "items": [
+        {
+          "title": "Home Gas Leak Mitigation",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Home Gas Leak Mitigation .",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic elevator abnormality detection system with alerting and calling",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automatic Elevator Abnormality Detection System with Alerting and Calling",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Automatic Elevator Abnormality Detection System with Alerting and Calling",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic air condition detection when the door is open",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automatic Air Condition Detection When the Door Is Open",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Automatic Air Condition Detection when the Door is Open",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "home parking car anti theft backup system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Home parking-Car anti theft Backup system",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Home parking – car anti theft backup system",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic system for removing clothes during raining",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automatic System for Removing Clothes During Raining",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Automatic System for Removing Clothes During Raining",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "water levelling and detection system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Water Levelling and Detection System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Water Levelling and Detection System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "smart mining helmet for gas detection and gps tracking",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Mining Helmet for Gas Detection and GPS Tracking",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Mining Helmet for Gas Detection and Gps Tracking",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart egg incubator with based temperature and humidity control",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Egg Incubator with Iot- Based Temperature and Humidity Control",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Smart Egg Incubator with IoT-Based Temperature and Humidity Control",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "automated shower and lighting solution at faraja hospital",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automated Shower and Lighting Solution At Faraja Hospital",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Automated Shower and Lighting Solution at Faraja Hospital",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "home gas cylinder level detection system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Home Gas Cylinder Level Detection System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Home Gas Cylinder Level Detection System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "gps based advanced vehicle tracking and driver behaviour analysis",
+      "count": 2,
+      "items": [
+        {
+          "title": "GPS Based Advanced Vehicle Tracking and Driver Behaviour Analysis",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Gps Based Advanced Vehicle Tracking and Driver Behaviour Analysis.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "light switch with double clap features",
+      "count": 2,
+      "items": [
+        {
+          "title": "Light Switch with Double Clap Features",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Light Switch with Double Clap Features",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "card based patient information system",
+      "count": 2,
+      "items": [
+        {
+          "title": "RFID Card Based Patient Information System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Rfid Card Based Patient Information System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "street smart waste management",
+      "count": 2,
+      "items": [
+        {
+          "title": "Street Smart Waste Management",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Street Smart Waste Management",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automated car parking system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automated Car Parking System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Automated Car Parking System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "noise and vibration detection system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Noise and Vibration Detection System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Noise and Vibration Detection System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "coffee pricing and weighing scale management system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Coffee Pricing and Weighing Scale Management System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Coffee Pricing and Weighing Scale Management System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "temperature based fan speed control with bi directional people counter",
+      "count": 2,
+      "items": [
+        {
+          "title": "Temperature Based Fan Speed Control with Bi-Directional People Counter",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Temperature Based Fan Speed Control with Bi-Directional People Counter",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "smart acquisition rain gauge system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Acquisition Rain Gauge System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Smart Acquisition Rain Gauge System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic ballot counter box",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automatic Ballot Counter Box",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Automatic Ballot Counter Box",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart freshwater management system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Freshwater Management System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Smart Freshwater Management System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic patient presence display system for doctor s room",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automatic Patient Presence Display System for Doctor’S Room",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Automatic Patient Presence Display System for Doctor's Room",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic antenna system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automatic Antenna System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        },
+        {
+          "title": "Automatic Antenna System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        }
+      ]
+    },
+    {
+      "normalized": "auto solar panel wiper system by using water",
+      "count": 2,
+      "items": [
+        {
+          "title": "Auto-Solar Panel Wiper System by Using Water",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Auto-Solar Panel Wiper System By Using Water.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "fire outbreak detection and alerting system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Fire Outbreak Detection and Alerting System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Fire Outbreak Detection and Alerting System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "an automatic water tap for efficient water conservation at canteen dit",
+      "count": 2,
+      "items": [
+        {
+          "title": "An Automatic Water Tap for Efficient Water Conservation at Canteen DIT",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "An Automatic Water Tap for Efficient Water Conservation At Canteen Dit",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "development of electronic border marker system for wild life reserves",
+      "count": 2,
+      "items": [
+        {
+          "title": "Development of Electronic Border Marker System for Wild Life Reserves",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Development of Electronic Border Marker System for Wild Life Reserves",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "auto mobile charging service with multi coin acceptor",
+      "count": 2,
+      "items": [
+        {
+          "title": "Auto-Mobile Charging Service with Multi-Coin Acceptor",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Auto-Mobile Charging Service with Multi-Coin Acceptor",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart perimeter surveillance radar system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Perimeter Surveillance Radar System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Perimeter Surveillance Radar System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "home wireless anti theft system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Home Wireless Anti-Theft System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Home Wireless Anti-Theft System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "monitoring of drip level and alerting system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Monitoring of Drip Level and Alerting System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Monitoring of Drip Level and Alerting System .",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "touch free water faucet hand and temperature detection approach",
+      "count": 2,
+      "items": [
+        {
+          "title": "Touch-Free Water Faucet: Hand and Temperature Detection Approach",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Touch-Free Water Faucet: Hand and Temperature Detection Approach.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "an electronic system for health monitoring and alert",
+      "count": 2,
+      "items": [
+        {
+          "title": "An Electronic System for Health Monitoring and Alert",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "An Electronic System for Health Monitoring and Alert",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart stabilizer system for home appliances with real time notification",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Stabilizer System for Home Appliances with Real Time Notification",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Stabilizer System for Home Appliances with Real Time Notification",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "fingerprint and nfc based student identity verification for exam authentication",
+      "count": 2,
+      "items": [
+        {
+          "title": "Fingerprint and NFC-Based Student Identity Verification for Exam Authentication",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Fingerprint and Nfc-Based Student Identity Verification for Exam Authentication",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "solar powered soil nutrients monitoring system with smart fertilization recommendations",
+      "count": 2,
+      "items": [
+        {
+          "title": "Solar Powered Soil Nutrients Monitoring System with Smart Fertilization Recommendations",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Solar Powered Soil Nutrients Monitoring System with Smart Fertilization Recommendations",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart irrigation system with email notification",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Irrigation System with Email Notification",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Irrigation System with Email Notification",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "digital fuel level detector system on motorcycle",
+      "count": 2,
+      "items": [
+        {
+          "title": "Digital Fuel Level Detector System on Motorcycle",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Digital Fuel Level Detector System on Motorcycle",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart water flow and volume measurement system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Water Flow and Volume Measurement System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Water Flow and Volume Measurement System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "clap activated light switch for uhuru changanyikeni tc",
+      "count": 2,
+      "items": [
+        {
+          "title": "Clap Activated Light Switch for Uhuru Changanyikeni TC",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Clap Activated Light Switch for Uhuru Changanyikeni Tc",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart seat occupancy monitoring system",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Seat Occupancy Monitoring System",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Seat Occupancy Monitoring System",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart traffic control system with pedestrian press button",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Traffic Control System with Pedestrian Press Button",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Traffic Control System with Pedestrian Press Button",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "overheat warning system in industrial server rooms",
+      "count": 2,
+      "items": [
+        {
+          "title": "Overheat warning system in industrial server rooms",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Overheat warning system in industrial server rooms",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "active vibration controlled infant transport incubator",
+      "count": 2,
+      "items": [
+        {
+          "title": "Active Vibration Controlled Infant Transport Incubator",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Active Vibration Controlled Infant Transport Incubator",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "design automatic medicine reminder system for patients",
+      "count": 2,
+      "items": [
+        {
+          "title": "Design Automatic Medicine Reminder System for Patients",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Design Automatic Medicine Reminder System for Patients.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "smart backup system for automatic doors",
+      "count": 2,
+      "items": [
+        {
+          "title": "Smart Backup System for Automatic Doors",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Smart Backup System for Automatic Doors",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "development of a solar powered water purification system with a solar panel sun tracker",
+      "count": 2,
+      "items": [
+        {
+          "title": "Development of a Solar-Powered Water Purification System with a Solar Panel Sun Tracker",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Development of a Solar-Powered Water Purification System with a Solar Panel Sun Tracker.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "real time temperature regulation and notification system for poultry brooder",
+      "count": 2,
+      "items": [
+        {
+          "title": "Real-Time Temperature Regulation and Notification System for Poultry Brooder",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Real-Time Temperature Regulation and Notification System for Poultry Brooder",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "automatic smart toilet",
+      "count": 2,
+      "items": [
+        {
+          "title": "Automatic Smart Toilet",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Automatic Smart Toilet.",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "designing of an automatic control system that detects wildlife animals specifically vervet monkeys for sustainable production",
+      "count": 2,
+      "items": [
+        {
+          "title": "Designing of an Automatic Control System that Detects Wildlife Animals Specifically Vervet Monkeys for Sustainable Production",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Designing of an Automatic Control System That Detects Wildlife Animals Specifically Vervet Monkeys for Sustainable Production",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "heart attack detection for patients at pugu kajiungeni hospital",
+      "count": 2,
+      "items": [
+        {
+          "title": "Heart Attack Detection for Patients at Pugu Kajiungeni Hospital",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Heart Attack Detection for Patients At Pugu Kajiungeni Hospital",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    },
+    {
+      "normalized": "electronic circuit breaker",
+      "count": 2,
+      "items": [
+        {
+          "title": "Electronic Circuit Breaker",
+          "institution": null,
+          "batch": "2024/2025",
+          "bucket": "other"
+        },
+        {
+          "title": "Electronic Circuit Breaker",
+          "institution": "Dar es Salaam Institute of Technology (DIT)",
+          "batch": "OD NTA Level 6 · 2024/2025",
+          "bucket": "dit-tz"
+        }
+      ]
+    }
+  ],
+  "near_duplicates_top": [
+    {
+      "similarity": 1,
+      "title_a": "Automated flow for asynchronous state machine Hemanaathan D",
+      "inst_a": "NIT Trichy",
+      "batch_a": "NIT Trichy ECE 2026",
+      "title_b": "3. Automated flow for asynchronous state machine Hemanaathan D",
+      "inst_b": "National Institute of Technology, Tiruchirappalli",
+      "batch_b": "NIT Trichy ECE 2026"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Campus Navigation AR App",
+      "inst_a": null,
+      "batch_a": "Kaggle FYP 2024",
+      "title_b": "Smart Campus Navigation App",
+      "inst_b": null,
+      "batch_b": "Kaggle FYP 2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "DVB-S Satellite alignment System",
+      "inst_a": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_a": "DIT ETE/CST Approved titles",
+      "title_b": "Smart DVB-S Satellite alignment System",
+      "inst_b": null,
+      "batch_b": "2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Smart Shopping Trolley that Follows the Customer",
+      "inst_a": null,
+      "batch_a": "2024/2025",
+      "title_b": "SMART SHOPPING TROLLEY THAT FOLLOWS CUSTOMER",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Smart Shopping Trolley That Follows the Customer",
+      "inst_a": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_a": "OD NTA Level 6 · 2024/2025",
+      "title_b": "SMART SHOPPING TROLLEY THAT FOLLOWS CUSTOMER",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Real Time Smart Garden Irrigation System",
+      "inst_a": null,
+      "batch_a": "2024/2025",
+      "title_b": "Smart Garden Irrigation System",
+      "inst_b": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_b": "DIT ETE/CST Approved titles"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Real Time Automatic Monitoring and Control system for spillway gates at Mtera DAM",
+      "inst_a": null,
+      "batch_a": "2024/2025",
+      "title_b": "Automatic Monitoring and Control system for spillway gates at Mtera DAM",
+      "inst_b": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_b": "DIT ETE/CST Approved titles"
+    },
+    {
+      "similarity": 1,
+      "title_a": "DESIGN OF SMART WATER METER",
+      "inst_a": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_a": "BENG 19 ETE 2022/2023",
+      "title_b": "Smart water meter system",
+      "inst_b": null,
+      "batch_b": "2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Smart Real Time Water pipeline leak detection and identification system",
+      "inst_a": null,
+      "batch_a": "2024/2025",
+      "title_b": "Time Water pipeline leak detection and identification system",
+      "inst_b": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_b": "DIT ETE/CST Approved titles"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Bi-Directional visitors counter and occupance based lighting system",
+      "inst_a": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_a": "DIT ETE/CST Approved titles",
+      "title_b": "Smart Bi-Directional visitors counter and occupance based lighting system",
+      "inst_b": null,
+      "batch_b": "2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "UNDERGROUND CABLE FAULT DISTANCE LOCATOR USING cellular SMS cellular SMS BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "UNDERGROUND CABLE FAULT DISTANCE LOCATOR",
+      "inst_b": "Reference catalogue (100 EE project ideas)",
+      "batch_b": "Electrical engineering project ideas · reference list"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Solar Powered Post Harvest Storage with GSM Based Monitoring and Controlling for Tanzanian Farmers",
+      "inst_a": null,
+      "batch_a": "2024/2025",
+      "title_b": "Solar Powered Post Harvest Storage with Gsm Based in Monitoring and Controlling for Tanzanian Farmers",
+      "inst_b": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_b": "OD NTA Level 6 · 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Development of an Iot-Enabled Remote Monitoring and Smart Triage System for Chronic Cardiac Patients",
+      "inst_a": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_a": "DIT BENG22COE Project Realization 2025/2026",
+      "title_b": "Design and development of an IOT-enabled remote monitoring and smart triage system for chronic cardiac patients",
+      "inst_b": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_b": "DIT BENG22COE Project Realization 2025/2026"
+    },
+    {
+      "similarity": 1,
+      "title_a": "DTMF (phone-tone) BASED LOAD CONTROL SYSTEM",
+      "inst_a": "Reference catalogue (100 EE project ideas)",
+      "batch_a": "Electrical engineering project ideas · reference list",
+      "title_b": "LOAD CONTROL SYSTEM USING DTMF (phone-tone) DTMF (phone-tone) BASED PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "UNDERGROUND CABLE FAULT DISTANCE LOCATOR",
+      "inst_a": "Reference catalogue (100 EE project ideas)",
+      "batch_a": "Electrical engineering project ideas · reference list",
+      "title_b": "UNDERGROUND CABLE FAULT DISTANCE LOCATOR USING internet-linked internet-linked BASED PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "REAL- TIME SENSOR BASED ENERGY OPTIMIZATION SYSTEM SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "REAL- TIME SENSOR BASED ENERGY OPTIMIZATION SYSTEM",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "ACCIDENT PREVENTION BRAKING SYSTEM USING ARDUINO AND 5 DIFFERENT SENSOR SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "ACCIDENT PREVENTION BRAKING SYSTEM USING ARDUINO AND 5 DIFFERENT SENSOR",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "SOLAR SCARECROW WITH SOUND SENSOR SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "SOLAR SCARECROW WITH SOUND SENSOR",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "UNDERGROUND CABLE FAULT DETECTION AND DISTANCE LOCATOR PIC MICROCONTROLLER",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "UNDERGROUND CABLE FAULT DETECTION AND DISTANCE LOCATOR (20 PIC MICROCONTROLLER BASED PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "Internet-linked BASED SOLDIER HEALTH AND POSITION TRACKING SYSTEM USING cellular SMS & GPS cellular SMS PROJECT, GPS PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "SOLDIER HEALTH & POSITION TRACKING SYSTEM GPS BASED PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 1,
+      "title_a": "SOLAR TRACKING SYSTEM DUAL AXIS ( BIG ) SOLAR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "DUAL AXIS SOLAR TRACKING SYSTEM BIG SOLAR BASED PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.933,
+      "title_a": "Development of an Integrated Solid Waste and Sewage Collection Management System Using Machine Learning and Iot for Urban Areas: a Case of Dar Es Salaam",
+      "inst_a": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_a": "DIT BENG22COE Project Realization 2025/2026",
+      "title_b": "Development of an Integrated Solid Waste and Sewage Collection Management System Using Machine Learning and Iot for Urban Areas: a Case Study of Dar Es Salaam",
+      "inst_b": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_b": "DIT BENG22COE Project Realization 2025/2026"
+    },
+    {
+      "similarity": 0.909,
+      "title_a": "ENERGY METER BILLING WITH LOAD CONTROL OVER cellular SMS WITH USER PROGRAMMABLE NUMBER FEATURES",
+      "inst_a": "Reference catalogue (100 EE project ideas)",
+      "batch_a": "Electrical engineering project ideas · reference list",
+      "title_b": "ENERGY METER BILLING WITH LOAD CONTROL OVER cellular SMS WITH USER PROGRAMMABLE NUMBER FEATURES BY PIC microcontroller",
+      "inst_b": "Reference catalogue (100 EE project ideas)",
+      "batch_b": "Electrical engineering project ideas · reference list"
+    },
+    {
+      "similarity": 0.909,
+      "title_a": "INTRLLIGENT HARMONIC-FREE POWER CONTROL THROUGH INTEGRAL CYCLE SWITCHING IN INDUSTRY",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "INTRLLIGENT HARMONIC-FREE POWER CONTROL THROUGH INTEGRAL CYCLE SWITCHING IN INDUSTRY POWER ELECTRONICS",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.889,
+      "title_a": "POWER GENERATION USING PIEZO ELEMENT AND LOAD USING AUTHORIZED PERSON ONLY SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "POWER GENERATION USING PIEZO ELEMENT AND LOAD USING AUTHORIZED PERSON ONLY",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.889,
+      "title_a": "Internet-linked -POWERED ANTI-DEFORESTATION TECHNOLOGY WITH ARDUINO, DHT11, SOUND SENSOR, TILT SENSOR SENSOR BASED PROJECT, ELECTRONICS PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "Internet-linked -POWERED ANTI-DEFORESTATION TECHNOLOGY WITH ARDUINO, DHT11, SOUND SENSOR, TILT SENSOR",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.875,
+      "title_a": "Matta Application Detection and Deep Packet Inspection, Web QoE",
+      "inst_a": "NIT Trichy",
+      "batch_a": "NIT Trichy MCA 2017",
+      "title_b": "Application Detection and Deep Packet Inspection, Web QoE",
+      "inst_b": "National Institute of Technology, Tiruchirappalli",
+      "batch_b": "NIT Trichy MCA 2017"
+    },
+    {
+      "similarity": 0.875,
+      "title_a": "Cryptanalysis of bloom filters used for privacy preserving record linkage",
+      "inst_a": "Mahatma Gandhi Institute of Technology (MGIT)",
+      "batch_a": "MGIT CSE 2021-22",
+      "title_b": "bloom filters used for privacy preserving record linkage",
+      "inst_b": "Mahatma Gandhi Institute of Technology (MGIT)",
+      "batch_b": "MGIT CSE 2021-22"
+    },
+    {
+      "similarity": 0.875,
+      "title_a": "FOOTSTEP POWER GENERATION SYSTEM AND POWER USE AUTHORIZED PERSON ONLY SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "FOOTSTEP POWER GENERATION SYSTEM AND POWER USE AUTHORIZED PERSON ONLY",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.875,
+      "title_a": "ANTI-THEFT VEHICLE PROTECTION VIA cellular SMS, GPS, AND FINGERPRINT VERIFICATION SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "ANTI-THEFT VEHICLE PROTECTION VIA cellular SMS, GPS, AND FINGERPRINT VERIFICATION",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.857,
+      "title_a": "Bohra Communication & Parsing in GCS (Generic Connector Service)",
+      "inst_a": "NIT Trichy",
+      "batch_a": "NIT Trichy MCA 2017",
+      "title_b": "Communication & Parsing in GCS (Generic Connector Service)",
+      "inst_b": "National Institute of Technology, Tiruchirappalli",
+      "batch_b": "NIT Trichy MCA 2017"
+    },
+    {
+      "similarity": 0.857,
+      "title_a": "Seth Performance Test Automation for Cloud Based M2M Node",
+      "inst_a": "NIT Trichy",
+      "batch_a": "NIT Trichy MCA 2017",
+      "title_b": "Performance Test Automation for Cloud Based M2M Node",
+      "inst_b": "National Institute of Technology, Tiruchirappalli",
+      "batch_b": "NIT Trichy MCA 2017"
+    },
+    {
+      "similarity": 0.857,
+      "title_a": "Gate control System with high speed train detection",
+      "inst_a": "Dar es Salaam Institute of Technology (DIT)",
+      "batch_a": "DIT ETE/CST Approved titles",
+      "title_b": "Automatic Railway Gate control System with high speed train detection",
+      "inst_b": null,
+      "batch_b": "2024/2025"
+    },
+    {
+      "similarity": 0.857,
+      "title_a": "AUTOMATED GREENHOUSE MONITORING AND CONTROLLING WITHOUT MICROCONTROLLER SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "AUTOMATED GREENHOUSE MONITORING AND CONTROLLING WITHOUT MICROCONTROLLER",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.857,
+      "title_a": "SMART HYDROPONIC PLANT GROW CHAMBER FOR INDOOR FARMING SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "SMART HYDROPONIC PLANT GROW CHAMBER FOR INDOOR FARMING",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.857,
+      "title_a": "INTEGRATED internet-linked NETWORK FOR PRECISE SOIL NUTRIENT MONITORING SYSTEM SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "INTEGRATED internet-linked NETWORK FOR PRECISE SOIL NUTRIENT MONITORING SYSTEM",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.857,
+      "title_a": "UNDERGROUND CABLE FAULT DETECTION AND DISTANCE LOCATOR ARDUINO PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "UNDERGROUND CABLE FAULT DETECTION AND DISTANCE LOCATOR PIC MICROCONTROLLER",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.857,
+      "title_a": "UNDERGROUND CABLE FAULT DETECTION AND DISTANCE LOCATOR ARDUINO PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "UNDERGROUND CABLE FAULT DETECTION AND DISTANCE LOCATOR (20 PIC MICROCONTROLLER BASED PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "Kumar Visualisation improvement in ebeam inspector software",
+      "inst_a": "NIT Trichy",
+      "batch_a": "NIT Trichy MCA 2017",
+      "title_b": "Visualisation improvement in ebeam inspector software",
+      "inst_b": "National Institute of Technology, Tiruchirappalli",
+      "batch_b": "NIT Trichy MCA 2017"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "Shankar Kumar USB Debuging and Automation Testing",
+      "inst_a": "NIT Trichy",
+      "batch_a": "NIT Trichy MCA 2017",
+      "title_b": "Kumar USB Debuging and Automation Testing",
+      "inst_b": "National Institute of Technology, Tiruchirappalli",
+      "batch_b": "NIT Trichy MCA 2017"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "Raghuwanshi Automation tool for testing packet forwarding",
+      "inst_a": "NIT Trichy",
+      "batch_a": "NIT Trichy MCA 2017",
+      "title_b": "Automation tool for testing packet forwarding",
+      "inst_b": "National Institute of Technology, Tiruchirappalli",
+      "batch_b": "NIT Trichy MCA 2017"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "Bhatti Image Computer Health Check Framework",
+      "inst_a": "NIT Trichy",
+      "batch_a": "NIT Trichy MCA 2017",
+      "title_b": "Image Computer Health Check Framework",
+      "inst_b": "National Institute of Technology, Tiruchirappalli",
+      "batch_b": "NIT Trichy MCA 2017"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "Kumari Online Student Attendance System with Biometric RecognitionDr.",
+      "inst_a": "NIT Trichy",
+      "batch_a": "NIT Trichy MCA 2017",
+      "title_b": "Online Student Attendance System with Biometric RecognitionDr.",
+      "inst_b": "National Institute of Technology, Tiruchirappalli",
+      "batch_b": "NIT Trichy MCA 2017"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "Genetic-Algorithms-for-Swarm-Parameter-Tuning",
+      "inst_a": null,
+      "batch_a": "Kaggle FYP",
+      "title_b": "Genetic-Algorithms-for-Swarm-Parameter-Tuning-Unity",
+      "inst_b": null,
+      "batch_b": "Kaggle FYP"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "VEHICAL MOVEMENT BASED STREET LIGHT GLOWING SYSTEM",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "VEHICAL MOVEMENT BASED STREET LIGHT GLOWING SYSTEM AUTOMATION PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "UNDERGROUND CABLE FAULT DISTANCE LOCATOR USING cellular SMS cellular SMS BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "UNDERGROUND CABLE FAULT DETECTION AND DISTANCE LOCATOR ARDUINO PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "CAR SPEED CHECKER WITH LCD DISPLAY",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "CAR SPEED CHECKER WITH LCD DISPLAY AUTOMATION PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "SPEED CONTROL UNIT DESIGNED FOR A DC MOTOR USING PIC microcontroller",
+      "inst_a": "Reference catalogue (100 EE project ideas)",
+      "batch_a": "Electrical engineering project ideas · reference list",
+      "title_b": "SPEED CONTROL UNIT DESIGNED FOR A DC MOTOR",
+      "inst_b": "Reference catalogue (100 EE project ideas)",
+      "batch_b": "Electrical engineering project ideas · reference list"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "UNDERGROUND CABLE FAULT DISTANCE LOCATOR",
+      "inst_a": "Reference catalogue (100 EE project ideas)",
+      "batch_a": "Electrical engineering project ideas · reference list",
+      "title_b": "UNDERGROUND CABLE FAULT DETECTION AND DISTANCE LOCATOR ARDUINO PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "REAL-TIME brushless DC MOTOR RPM CONTROLING AND TRACKING SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "REAL-TIME brushless DC MOTOR RPM CONTROLING AND TRACKING",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "POWER GRID FAILURE DETECTION OVER ON internet-linked SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "POWER GRID FAILURE DETECTION OVER ON internet-linked",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "SOLAR GRASS CUTTER USING ANDROID APP BASED EMBEDDED PROJECT ARDUINO PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "SOLAR GRASS CUTTER USING ANDROID APP BASED",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "FLOOR CLEANING ROBOT WITH OBSTACLE AVOIDING USING ARDUINO SENSOR BASED PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "FLOOR CLEANING ROBOT WITH OBSTACLE AVOIDING USING ARDUINO",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    },
+    {
+      "similarity": 0.833,
+      "title_a": "UNDERGROUND CABLE FAULT DETECTION AND DISTANCE LOCATOR ARDUINO PROJECT",
+      "inst_a": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_a": "EEE final year projects · Creativity Think 2024/2025",
+      "title_b": "UNDERGROUND CABLE FAULT DISTANCE LOCATOR USING internet-linked internet-linked BASED PROJECT",
+      "inst_b": "Reference catalogue (Creativity Think Gadag EE)",
+      "batch_b": "EEE final year projects · Creativity Think 2024/2025"
+    }
+  ]
+}
