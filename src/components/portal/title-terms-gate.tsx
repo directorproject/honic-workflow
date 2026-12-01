@@ -247,7 +247,7 @@ function TermsCard({
             <span className="bg-dash-accent mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden />
             <div className="min-w-0">
               <p className="text-dash-foreground text-sm font-semibold">{point.headline}</p>
-              <p className="text-dash-muted-foreground mt-0.5 text-sm leading-relaxed">{point.line}</p>
+              <p className="text-dash-muted-foreground mt-0.5 text-sm leading-relaxed whitespace-pre-line">{point.line}</p>
             </div>
           </li>
         ))}

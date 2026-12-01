@@ -193,7 +193,7 @@ export function ProfileForm({
                 defaultValue={profile?.fullName ?? suggestedName ?? ""}
               />
             </Field>
-            <Field label="Phone (mobile money) *">
+            <Field label="Phone number *">
               <input
                 name="phone"
                 required

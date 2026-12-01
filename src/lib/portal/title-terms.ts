@@ -9,7 +9,7 @@ export type FullClause = { title: string; body: string };
 export const POLICY_POINTS: ShortPoint[] = [
   {
     headline: "Not a shop",
-    line: "Titles are not for sale. This portal helps you study earlier work and choose a starting point. Honic does not sell finished projects here.",
+    line: "Titles are not for sale. This portal helps you study earlier work and choose a starting point. Honic does not sell finished projects here.\nSelecting a title is free and only shortlists it for you and your partner. Classmates still see it until you hide it.",
   },
   {
     headline: "See what came before",
