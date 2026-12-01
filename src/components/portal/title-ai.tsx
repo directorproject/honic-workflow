@@ -184,9 +184,9 @@ function ErrorLine({ data, next }: { data: AiResponse; next: string }) {
 
 const EXAMPLES = [
   "Solar and IoT, cheap parts",
+  "Naomba title ya energy ya bei rahisi",
   "Health app for clinics",
-  "Security with sensors",
-  "Water monitoring",
+  "How do I choose a good title?",
 ];
 
 /** Titles list: describe what you like, AI picks titles from the catalogue. */
@@ -243,8 +243,8 @@ export function TitleAiSearch({
           value={wish}
           onChange={(e) => setWish(e.target.value)}
           maxLength={300}
-          placeholder="Describe what you like, e.g. solar and IoT with cheap parts"
-          aria-label="Describe the project you want"
+          placeholder="Ask in English or Swahili, e.g. naomba title ya energy ya bei rahisi"
+          aria-label="Ask AI about titles"
           className="border-dash-border bg-dash-canvas text-dash-foreground placeholder:text-dash-muted-foreground focus:border-dash-accent min-w-0 flex-1 rounded-xl border px-3.5 py-2.5 text-sm outline-none"
         />
         <button
@@ -278,14 +278,13 @@ export function TitleAiSearch({
           className="text-dash-muted-foreground mt-4 flex items-center gap-2 text-sm"
           role="status"
         >
-          <Dots /> Reading the catalogue for “{asked}”. This can take up to 30
-          seconds.
+          <Dots /> Reading the catalogue for “{asked}”…
         </p>
       ) : data && !data.ok ? (
         <ErrorLine data={data} next="/portal/titles" />
       ) : data?.ok ? (
         <div className="mt-4">
-          <p className="text-dash-foreground text-sm">{data.intro}</p>
+          <AiText text={data.intro ?? ""} />
           {data.picks?.length ? (
             <ol className="mt-3 grid gap-2">
               {data.picks.map((pick, i) => {

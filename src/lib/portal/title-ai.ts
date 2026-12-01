@@ -89,7 +89,10 @@ function clip(value: string | null | undefined, max: number): string {
   return t.length > max ? `${t.slice(0, max)}…` : t;
 }
 
-/** Find catalogue titles that fit what the student describes. */
+/**
+ * Chat-style title finder. The student may write in English, Swahili or a mix, casually or with typos.
+ * The catalogue goes first in the prompt so Gemini can reuse it (implicit cache) between questions.
+ */
 export async function matchTitles(
   items: ReviewItem[],
   wish: string,
@@ -98,24 +101,31 @@ export async function matchTitles(
   if (!list.length) return { ok: false, error: "There are no titles to search yet." };
   // Compact lines keep the prompt small (speed + cost): number|title|department code.
   const lines = list.map((item, i) => `${i + 1}|${clip(item.title, 120)}|${item.courseCode ?? ""}`).join("\n");
-  const prompt = `${BASE_RULES}
+  const prompt = `CATALOGUE of final year project titles (number|title|department code):
+${lines}
 
-Task: the student describes the kind of final year project they want. Pick the titles from the CATALOGUE below that fit best.
+${BASE_RULES}
+- The student may write in English, Swahili, Sheng or a mix, casually, with typos or short words. Understand what they mean.
+  Examples: "naomba title ya energy ya bei rahisi" = asks for low-cost energy project titles; "nisaidie project ya IoT" = asks for IoT titles.
+- Reply in the same language the student used (Swahili → simple Swahili, English → simple English).
+
+Task: read the student's message and decide what they need.
+1. They want project titles or ideas (any field, budget, level, interest) → pick the best titles from the CATALOGUE above.
+2. They ask a general question about choosing or doing a final year project → answer it in "reply" (max 80 words, "- " lines allowed) and add titles only if they help.
+3. They only greet or the message is unclear → a short friendly "reply" asking what field or interest they have; no titles.
+Rules for titles:
 - Only pick titles from the catalogue, by their number. Never make up a title.
-- Pick up to 6, best first. Fewer is fine. If nothing fits, return an empty list and say so in "intro".
-- "why": one short line (max 18 words) saying why it fits what the student asked.
-- "intro": one short sentence.
-Return JSON only: {"intro": string, "picks": [{"n": number, "why": string}]}
+- Up to 6, best first. Fewer is fine. If nothing fits, say so in "reply" and suggest other words to try.
+- "why": one short line (max 18 words) in the student's language saying why it fits.
+- "reply": 1 to 3 short sentences (more only for case 2).
+Return JSON only: {"reply": string, "picks": [{"n": number, "why": string}]}
 
-Student wants:
-"""${clip(wish, 400)}"""
+Student message:
+"""${clip(wish, 400)}"""`;
 
-CATALOGUE (number|title|department code):
-${lines}`;
-
-  const res = await geminiGenerate(prompt, { json: true, temperature: 0.2, maxOutputTokens: 2048, deadlineMs: 50_000 });
+  const res = await geminiGenerate(prompt, { json: true, temperature: 0.2, maxOutputTokens: 2048, deadlineMs: 45_000, liteFirst: true });
   if (!res.ok) return res;
-  let parsed: { intro?: unknown; picks?: unknown };
+  let parsed: { reply?: unknown; intro?: unknown; picks?: unknown };
   try {
     parsed = JSON.parse(res.text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
   } catch {
@@ -139,7 +149,9 @@ ${lines}`;
     });
     if (picks.length >= 6) break;
   }
-  const intro = clip(typeof parsed.intro === "string" ? parsed.intro : "", 240);
+  const said = typeof parsed.reply === "string" ? parsed.reply : typeof parsed.intro === "string" ? parsed.intro : "";
+  // Keep line breaks: the reply may hold "- " list lines.
+  const intro = said.replace(/[ \t]+/g, " ").trim().slice(0, 900);
   return { ok: true, intro: intro || (picks.length ? "These titles fit what you asked." : "No title fits that well. Try other words."), picks };
 }
 

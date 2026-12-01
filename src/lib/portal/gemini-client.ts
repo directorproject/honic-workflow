@@ -5,7 +5,8 @@
 
 const DEFAULT_MODEL = "gemini-3.6-flash";
 // Lite answers fast even when the main flash model is overloaded.
-const FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
+const LITE_MODEL = "gemini-flash-lite-latest";
+const FALLBACK_MODELS = [LITE_MODEL, "gemini-flash-latest"];
 
 export function geminiReady(): boolean {
   return Boolean(process.env.GEMINI_API_KEY?.trim());
@@ -19,12 +20,20 @@ export type GeminiAnswer = { ok: true; text: string; model: string } | { ok: fal
  */
 export async function geminiGenerate(
   prompt: string,
-  options: { json?: boolean; temperature?: number; maxOutputTokens?: number; deadlineMs?: number } = {},
+  options: {
+    json?: boolean;
+    temperature?: number;
+    maxOutputTokens?: number;
+    deadlineMs?: number;
+    /** Try the fast lite model first (big prompts, quick answers). */
+    liteFirst?: boolean;
+  } = {},
 ): Promise<GeminiAnswer> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return { ok: false, error: "AI is not set up." };
   const preferred = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
-  const models = [preferred, ...FALLBACK_MODELS.filter((m) => m !== preferred)];
+  const ordered = options.liteFirst ? [LITE_MODEL, preferred, ...FALLBACK_MODELS] : [preferred, ...FALLBACK_MODELS];
+  const models = [...new Set(ordered)];
   const deadline = Date.now() + (options.deadlineMs ?? 45_000);
   let lastError = "AI did not answer.";
 
