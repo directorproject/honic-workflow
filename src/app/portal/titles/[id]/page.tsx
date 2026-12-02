@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { NexisBrandBar } from "@/components/brand/nexis-brand-bar";
-import { TitlesFrame } from "@/components/portal/cohort-title-board";
+import { BriefLockNote, TitlesFrame } from "@/components/portal/cohort-title-board";
 import { DocumentsUnlockPanel } from "@/components/portal/documents-unlock-panel";
 import { LinkifiedText } from "@/components/portal/linkified-text";
 import { ProfileForm } from "@/components/portal/profile-form";
@@ -19,6 +19,7 @@ import { TitleTermsGate } from "@/components/portal/title-terms-gate";
 import { isTemporaryBrief } from "@/lib/portal/temporary-title-brief";
 import { EXTRA_TITLE_HIDE_FEE_TSH, studyLevelLabel } from "@/lib/portal/config";
 import { loadPortalState } from "@/lib/portal/data";
+import { canReadFullBrief, gateTitleItem } from "@/lib/portal/brief-access";
 import { hasProjectDocumentsAccess } from "@/lib/portal/document-access";
 import { claimsForTarget, publishedDocuments, type TitleTargetKind } from "@/lib/portal/title-claims";
 import { recordPageVisit } from "@/lib/portal/page-visits";
@@ -28,7 +29,9 @@ import { projectMark } from "@/lib/portal/project-mark";
 import { loadGuestLiteratureCatalogue, loadStudentLiteratureCatalogue } from "@/lib/portal/literature-guest-cache";
 import { loadReviewItemWithCatalogue, type ReviewItem } from "@/lib/portal/title-choices";
 import {
+  freePreviewIds,
   GUEST_TITLE_PREVIEW_LIMIT,
+  hasActiveDeskPlan,
   planModeLabel,
   titleHideEntitlement,
   type TitleHideEntitlement,
@@ -129,6 +132,12 @@ export default async function PortalTitlePage(props: {
       : prefetched,
   );
 
+  // Without a plan or the starter pass, students open only their free preview titles.
+  if (!guest && !state.isStaff && profile && !hasActiveDeskPlan(profile.deskExpiresAt)) {
+    const allowed = freePreviewIds(prefetched.items, review.mine.map((t) => t.id));
+    if (!allowed.has(routeId)) redirect("/portal/packs?wall=titles");
+  }
+
   let showBriefReplace = false;
   if (state.isStaff && item) {
     const missingCore =
@@ -151,7 +160,7 @@ export default async function PortalTitlePage(props: {
   const notice = noticeKey ? NOTICES[noticeKey] : null;
   const target = item ? titleTarget(item) : null;
   // Claims and plan/document access don't depend on each other: load them together.
-  const [claims, planDocumentAccess] = await Promise.all([
+  const [claims, planDocumentAccess, shortlistedBy] = await Promise.all([
     target ? claimsForTarget(db, target.kind, target.id) : Promise.resolve([]),
     !guest && user
       ? hasProjectDocumentsAccess(db, {
@@ -160,6 +169,16 @@ export default async function PortalTitlePage(props: {
           isStaff: state.isStaff,
         })
       : Promise.resolve(false),
+    // How many other students have this on their shortlist right now (not hidden yet).
+    target?.kind === "proposal"
+      ? db
+          .from("title_selections")
+          .select("id", { count: "exact", head: true })
+          .eq("proposal_id", target.id)
+          .is("released_at", null)
+          .neq("user_id", user?.id ?? "00000000-0000-0000-0000-000000000000")
+          .then(({ count }) => count ?? 0, () => 0)
+      : Promise.resolve(0),
   ]);
   const confirmed = claims.filter((claim) => claim.status === "confirmed");
   const mineClaim =
@@ -197,6 +216,13 @@ export default async function PortalTitlePage(props: {
   }
 
   const isMine = Boolean(item && review.mine.some((entry) => entry.id === item.id));
+  // Full write-up: staff, any plan or the trial, or a student who made this title theirs.
+  const fullBrief =
+    canReadFullBrief({ isStaff: state.isStaff, deskExpiresAt: profile?.deskExpiresAt ?? null }) ||
+    Boolean(mineClaim) ||
+    Boolean(item?.isHiddenFromPeers && isMine);
+  const shownItem = item ? gateTitleItem(item, { fullBrief, documents: canViewDocuments }) : null;
+  const gateForList = (entry: ReviewItem) => gateTitleItem(entry, { fullBrief, documents: false });
   const viewer = guest
     ? { name: "Guest", detail: "Preview · create account for full catalogue", homeHref: "/portal/home" as string | null }
     : state.isStaff
@@ -210,8 +236,8 @@ export default async function PortalTitlePage(props: {
             : null,
           homeHref: "/portal",
         };
-  const catalogueItems = guest ? prefetched.items.slice(0, GUEST_TITLE_PREVIEW_LIMIT) : review.items;
-  const others = item ? [...review.mine, ...catalogueItems].filter((entry) => entry.id !== item.id) : [];
+  const catalogueItems = (guest ? prefetched.items.slice(0, GUEST_TITLE_PREVIEW_LIMIT) : review.items).map(gateForList);
+  const others = item ? [...review.mine.map(gateForList), ...catalogueItems].filter((entry) => entry.id !== item.id) : [];
   const related = item
     ? {
         department: item.courseCode ? others.filter((entry) => entry.courseCode === item.courseCode).slice(0, 6) : [],
@@ -231,7 +257,7 @@ export default async function PortalTitlePage(props: {
     <TitlesFrame
       items={guest ? catalogueItems : []}
       siteSummary={siteSummary}
-      mine={guest ? [] : review.mine}
+      mine={guest ? [] : review.mine.map(gateForList)}
       courses={state.courses}
       studentYear={guest || state.isStaff ? null : profile?.academicYear ?? null}
       acceptedOn={acceptedAt ? formatDate(acceptedAt) : null}
@@ -255,13 +281,14 @@ export default async function PortalTitlePage(props: {
           </p>
         ) : null}
         {notice ? <p className="border-dash-border mb-6 rounded-lg border bg-emerald-500/10 px-3 py-2 text-sm">{notice}</p> : null}
-        {item && target && related ? (
+        {shownItem && target && related ? (
           <TitleDetail
             listHref={listHref}
             listFilters={listFilters}
-            item={item}
+            item={shownItem}
+            shortlistedBy={shortlistedBy}
             routeId={routeId}
-            department={item.courseCode ? (courseName.get(item.courseCode) ?? item.courseCode) : null}
+            department={shownItem.courseCode ? (courseName.get(shownItem.courseCode) ?? shownItem.courseCode) : null}
             files={files}
             related={related}
             isMine={isMine}
@@ -281,7 +308,7 @@ export default async function PortalTitlePage(props: {
                   })
                 : null
             }
-            isHiddenFromPeers={Boolean(item.isHiddenFromPeers)}
+            isHiddenFromPeers={Boolean(shownItem.isHiddenFromPeers)}
             planMode={
               profile
                 ? {
@@ -342,7 +369,9 @@ function TitleDetail({
   isHiddenFromPeers,
   planMode,
   showTemporaryBriefReplace = false,
+  shortlistedBy = 0,
 }: {
+  shortlistedBy?: number;
   listHref: string;
   listFilters: ReturnType<typeof parseTitleListFiltersFromRecord>;
   item: ReviewItem;
@@ -437,6 +466,14 @@ function TitleDetail({
     );
   };
 
+  const lock = item.briefLocked ?? null;
+  const lockNote = (only: "objectives" | "recommendations" | "references") =>
+    lock ? (
+      <div className="mt-3">
+        <BriefLockNote lock={lock} guest={guestView} next={`/portal/titles/${encodeURIComponent(routeId)}`} only={only} />
+      </div>
+    ) : null;
+
   return (
     <div className="w-full min-w-0 pb-8">
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-12">
@@ -470,6 +507,12 @@ function TitleDetail({
               </h1>
               <p className="text-dash-muted-foreground mt-2 text-xs leading-relaxed break-words">{mark.citation}</p>
               <p className="border-dash-accent/60 text-dash-muted-foreground mt-3 border-l-2 pl-3 text-[13px] leading-relaxed">{mark.note}</p>
+              {shortlistedBy > 0 && !isHiddenFromPeers ? (
+                <p className="bg-dash-accent/10 text-dash-foreground mt-3 rounded-lg px-3 py-2 text-[13px] leading-snug font-medium">
+                  {shortlistedBy === 1 ? "1 other student has" : `${shortlistedBy} other students have`} this on their shortlist.
+                  <span className="text-dash-muted-foreground font-normal"> The first to make it theirs hides it from the rest of their group.</span>
+                </p>
+              ) : null}
               {!readOnly && plan ? (
                 <div className="border-dash-border mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-xs">
                   <span
@@ -551,13 +594,22 @@ function TitleDetail({
             </div>
             <p className="text-dash-muted-foreground mt-4 mb-2 text-[11px] font-bold tracking-wide uppercase">Specific objectives</p>
             {listBlock(item.specificObjectives ?? "No specific objectives were found in the source document yet.")}
+            {lock?.moreObjectives ? lockNote("objectives") : null}
           </section>
 
           <section id="recommendations" className={card}>
             <h2 className={h2}>
               {bar}Recommendations
             </h2>
-            <div className="mt-2.5">{listBlock(item.limitations ?? "No recommendations section was found in the source document yet.")}</div>
+            {lock ? (
+              lock.recommendations ? (
+                lockNote("recommendations")
+              ) : (
+                <p className="text-dash-muted-foreground mt-2.5 text-sm">No recommendations section was found in the source document yet.</p>
+              )
+            ) : (
+              <div className="mt-2.5">{listBlock(item.limitations ?? "No recommendations section was found in the source document yet.")}</div>
+            )}
           </section>
 
           <section id="references" className={card}>
@@ -565,7 +617,15 @@ function TitleDetail({
               {bar}References
             </h2>
             <p className="text-dash-muted-foreground mt-1 text-xs">Up to 5 from the source report. Open the full document for the complete list.</p>
-            <div className="mt-2.5">{listBlock(item.references ?? "No references were found in the source document yet.")}</div>
+            {lock ? (
+              lock.references ? (
+                lockNote("references")
+              ) : (
+                <p className="text-dash-muted-foreground mt-2.5 text-sm">No references were found in the source document yet.</p>
+              )
+            ) : (
+              <div className="mt-2.5">{listBlock(item.references ?? "No references were found in the source document yet.")}</div>
+            )}
           </section>
 
           {item.hardware ? (
@@ -626,7 +686,7 @@ function TitleDetail({
                 <>
                   <p className="text-dash-muted-foreground mt-2 flex items-start gap-2 text-sm leading-relaxed">
                     <span aria-hidden>🔒</span>
-                    <span>A source file is attached but locked. Any active Nexis Desk plan opens it, or pay once for document access.</span>
+                    <span>A source file is attached but locked. Any paid Nexis Desk plan opens it (not the starter pass), or pay once for document access.</span>
                   </p>
                   {!readOnly ? <DocumentsUnlockPanel phone={phone} /> : null}
                 </>

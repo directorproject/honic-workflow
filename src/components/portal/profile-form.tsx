@@ -362,7 +362,14 @@ function AcademicDetailsForm({
         </>
       ) : null}
 
-      <FormSection title="Institution" hint="Search your university or college. Choose Other if it is not listed.">
+      <FormSection
+        title="Institution"
+        hint={
+          profile
+            ? "Check carefully: institution, course and level can be changed only once, and not while titles are on your shortlist. After that, ask the Help desk."
+            : "Search your university or college. Choose Other if it is not listed. Check carefully: you can change it only once later."
+        }
+      >
         <Field label="Where you study">
           <SearchSelect
             value={institutionChoice}

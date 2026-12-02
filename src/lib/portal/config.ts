@@ -12,6 +12,14 @@ export const SUBSCRIPTION_YEAR_TSH = 24_000;
 export const SUBSCRIPTION_SEMESTER_TSH = 12_000;
 /** Pay-as-you-go Nexis Desk — billed per calendar month at checkout. */
 export const SUBSCRIPTION_MONTH_TSH = 3_000;
+/**
+ * Starter pass: the paid way in. Full write-ups and Desk tools for a few days at a small price,
+ * once per account. Stored as desk_plan "trial" so it keeps the trial limits
+ * (hides still paid, source documents locked). Replaces the old free 14-day trial.
+ */
+export const STARTER_PASS_TSH = 990;
+export const STARTER_PASS_DAYS = 3;
+
 /** Max consecutive months purchasable in one monthly checkout. */
 export const MAX_MEMBERSHIP_MONTHS = 12;
 
@@ -46,7 +54,7 @@ export const PENDING_PAYMENT_TTL_MS = 15 * 60 * 1000;
 /**
  * Unlock published documents on literature / earlier projects (study files, not a finished FYP for sale).
  */
-export const PROJECT_DOCUMENTS_ACCESS_TSH = 25_000;
+export const PROJECT_DOCUMENTS_ACCESS_TSH = 8_000;
 
 /**
  * Workspace file storage by plan (Project files page).

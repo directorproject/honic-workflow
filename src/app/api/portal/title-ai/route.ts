@@ -20,6 +20,7 @@ import {
   TITLE_AI_MODES,
   type TitleAiMode,
 } from "@/lib/portal/title-ai";
+import { canReadFullBrief, lockBrief } from "@/lib/portal/brief-access";
 import { loadTitleBriefFields } from "@/lib/portal/title-choices";
 import { hasActiveDeskPlan } from "@/lib/portal/title-limits";
 import { getSupabaseAdminClient } from "@/lib/supabase-server";
@@ -142,7 +143,11 @@ export async function POST(request: NextRequest) {
         if (newGuestId) response.cookies.set(GUEST_COOKIE, newGuestId, guestCookieOptions());
         return response;
       }
-      const res = await helpWithTitle(item, brief, mode, text, courseName(item.courseCode));
+      // Free text answers could recite the write-up, so without a plan the AI sees only the free part.
+      const fullBrief = canReadFullBrief({ isStaff: state.isStaff, deskExpiresAt: profile?.deskExpiresAt ?? null });
+      const res = fullBrief
+        ? await helpWithTitle(item, brief, mode, text, courseName(item.courseCode))
+        : await helpWithTitle(lockBrief(item), brief ? lockBrief(brief) : null, mode, text, courseName(item.courseCode));
       if (!res.ok) {
         await refund();
         return fail(res.error, 502);

@@ -9,10 +9,11 @@ import { SiteFooter } from "@/components/portal/site-footer";
 import { TitleTermsGate } from "@/components/portal/title-terms-gate";
 import { FINAL_YEAR_TITLES_LABEL, studyLevelLabel } from "@/lib/portal/config";
 import { loadPortalState } from "@/lib/portal/data";
+import { canReadFullBrief, gateTitleItem } from "@/lib/portal/brief-access";
 import { loadGuestLiteratureCatalogue, loadStudentLiteratureCatalogue } from "@/lib/portal/literature-guest-cache";
 import { recordPageVisit } from "@/lib/portal/page-visits";
 import { visitSessionKeyFromCookie } from "@/lib/portal/visit-session-cookie";
-import { GUEST_TITLE_PREVIEW_LIMIT } from "@/lib/portal/title-limits";
+import { freePreviewIds, GUEST_TITLE_PREVIEW_LIMIT } from "@/lib/portal/title-limits";
 import { getSupabaseAdminClient } from "@/lib/supabase-server";
 import { findMembership } from "@/lib/workspace/access";
 import { formatDate } from "@/lib/workspace/dates";
@@ -43,7 +44,9 @@ export default async function PortalTitlesPage() {
   if (!user && db) {
     const review = await loadGuestLiteratureCatalogue();
     const guestSiteTotal = review.items.length;
-    const preview = review.items.slice(0, GUEST_TITLE_PREVIEW_LIMIT);
+    const preview = review.items
+      .slice(0, GUEST_TITLE_PREVIEW_LIMIT)
+      .map((item) => gateTitleItem(item, { fullBrief: false, documents: false }));
     catalogue = true;
     content = (
       <CohortTitleBoard
@@ -100,9 +103,17 @@ export default async function PortalTitlesPage() {
         findMembership(db, user.id),
       ]);
       catalogue = true;
+      // The list never needs real source links; the brief is trimmed without a plan or trial.
+      const fullBrief = canReadFullBrief({ deskExpiresAt: profile.deskExpiresAt });
+      // Without a plan or the starter pass: a preview of the first titles (and their own shortlist).
+      const preview = fullBrief ? null : freePreviewIds(review.items, review.mine.map((t) => t.id));
+      const items = (preview ? review.items.filter((item) => preview.has(item.id)) : review.items).map((item) =>
+        gateTitleItem(item, { fullBrief, documents: false }),
+      );
       content = (
         <CohortTitleBoard
-          items={review.items}
+          items={items}
+          freePreviewTotal={preview ? review.items.length : undefined}
           mine={review.mine}
           courses={state.courses}
           studentYear={profile.academicYear}

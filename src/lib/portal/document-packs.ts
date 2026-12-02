@@ -5,6 +5,8 @@ import {
   MONTHLY_PLAN_FILE_STORAGE_BYTES,
   PROJECT_DOCUMENTS_ACCESS_TSH,
   SEMESTER_PLAN_FILE_STORAGE_BYTES,
+  STARTER_PASS_DAYS,
+  STARTER_PASS_TSH,
   SUBSCRIPTION_MONTH_TSH,
   SUBSCRIPTION_SEMESTER_TSH,
   SUBSCRIPTION_YEAR_TSH,
@@ -75,7 +77,7 @@ export function honicShareTsh(priceTsh: number): number {
 export const PRICING_BOARD = {
   trial: {
     days: 14,
-    note: "Every registered account gets a free 2-week Nexis Desk trial. Hiding titles is paid during the trial. Access ends after 14 days unless you pay a plan.",
+    note: `New here? The starter pass opens everything for ${STARTER_PASS_DAYS} days for ${STARTER_PASS_TSH.toLocaleString("en-US")} TSh, once per account (hiding titles and source documents not included).`,
   },
   membership: [
     {

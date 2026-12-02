@@ -24,6 +24,29 @@ export const UNLIMITED_HIDES = 999;
 /** Soft upper bound on simultaneous shortlisted titles. */
 export const MAX_TITLE_CHOICES = 20;
 
+/** Titles a student without a paid plan (free or trial) may keep shortlisted but not hidden. */
+export const FREE_SHORTLIST_LIMIT = 3;
+
+/** A shortlisted title that is not hidden is released after this many days. */
+export const SHORTLIST_HOLD_DAYS = 7;
+
+/** The hold rule started on this day; older shortlists count their 7 days from here. */
+export const SHORTLIST_HOLD_FROM = "2026-12-03T00:00:00+03:00";
+
+/** How many not-yet-hidden titles this student may keep on the shortlist at once. */
+export function openShortlistLimit(deskExpiresAt: string | null | undefined, deskPlan: string | null | undefined): number {
+  const paid = hasActiveDeskPlan(deskExpiresAt) && String(deskPlan ?? "").toLowerCase() !== "trial";
+  return paid ? MAX_TITLE_CHOICES : FREE_SHORTLIST_LIMIT;
+}
+
+/** Signed-in students without a plan or pass see this many titles (briefs trimmed). */
+export const FREE_TITLE_PREVIEW_LIMIT = 20;
+
+/** Ids a signed-in student without a plan or pass may open: the first titles plus their own shortlist. */
+export function freePreviewIds(items: { id: string }[], mineIds: string[]): Set<string> {
+  return new Set([...items.slice(0, FREE_TITLE_PREVIEW_LIMIT).map((item) => item.id), ...mineIds]);
+}
+
 /** Guests may browse this many titles before Create account is required. */
 export const GUEST_TITLE_PREVIEW_LIMIT = 10;
 
@@ -66,10 +89,10 @@ export function planModeLabel(input: {
   if (String(input.deskPlan ?? "").toLowerCase() === "trial") {
     return {
       mode: "trial",
-      title: "2-week free trial",
+      title: "Starter pass",
       detail: until
-        ? `Desk tools until ${until}. Hiding titles is paid during the trial. Pay a plan to keep access after.`
-        : `Desk tools for 2 weeks. Hiding titles is paid during the trial. Pay a plan to keep access after.`,
+        ? `Full access until ${until}. Hiding titles is paid and source documents need a plan. Pay a plan to keep access after.`
+        : `Full access for a few days. Hiding titles is paid and source documents need a plan. Pay a plan to keep access after.`,
     };
   }
   const plan =

@@ -190,9 +190,13 @@ export const loadPortalState = cache(async (): Promise<PortalState> => {
   ]);
   if (!p) return base;
 
-  // One-time 2-week free Desk trial (monthly limits) for any registered profile.
+  // Old free sign-up trial: now switched off (FREE_SIGNUP_TRIAL); kept for accounts already on it.
   let deskExpiresAt = p.desk_expires_at ? String(p.desk_expires_at) : null;
   let deskPlan = p.desk_plan ? String(p.desk_plan) : null;
+  // Shortlisted titles never made yours drop off after SHORTLIST_HOLD_DAYS (runs alongside the trial check).
+  const expiry = import("@/lib/portal/title-choices")
+    .then(({ releaseExpiredShortlist }) => releaseExpiredShortlist(db, user.id))
+    .catch(() => 0);
   try {
     const { ensureDeskTrial } = await import("@/lib/portal/desk-trial");
     const trial = await ensureDeskTrial(db, user.id);
@@ -206,6 +210,8 @@ export const loadPortalState = cache(async (): Promise<PortalState> => {
   } catch {
     /* migration missing or transient — portal still loads */
   }
+
+  await expiry;
 
   const profile: StudentProfile = {
     fullName: String(p.full_name),

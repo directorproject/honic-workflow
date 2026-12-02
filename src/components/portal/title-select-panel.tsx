@@ -115,14 +115,7 @@ function TitleSelectActionInner({
   function payToOwn(fd: FormData) {
     setPayStatus(null);
     startTransition(async () => {
-      // Ensure it is on the shortlist before charging hide-for-this-title.
-      if (!isMine) {
-        const selected = await portalChooseTitleAction(proposalId);
-        if (!selected.ok) {
-          setPayStatus(selected);
-          return;
-        }
-      }
+      // The server puts the title on the shortlist when the payment starts.
       const res = await portalPayForHideAction(
         String(fd.get("network") ?? ""),
         String(fd.get("phone") ?? ""),

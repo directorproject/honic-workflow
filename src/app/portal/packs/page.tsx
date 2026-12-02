@@ -13,7 +13,16 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const metadata = { title: "Plans & access · Honic Nexis" };
 
-export default async function DocumentPacksPage() {
+const WALL_MESSAGES: Record<string, string> = {
+  desk: "Your access has ended. Get the starter pass or a plan to open your workspace and tools again.",
+  titles: "That title is outside your free preview. Get the starter pass or a plan to open every title.",
+};
+
+export default async function DocumentPacksPage(props: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = props.searchParams ? await props.searchParams : {};
+  const wall = typeof sp.wall === "string" ? (WALL_MESSAGES[sp.wall] ?? null) : null;
   const state = await loadPortalState();
   const { user, profile } = state;
   const db = getSupabaseAdminClient();
@@ -30,7 +39,21 @@ export default async function DocumentPacksPage() {
     );
   }
 
-  const membership = db && user && !state.isStaff ? await findMembership(db, user.id) : null;
+  const [membership, starterUsed] = await Promise.all([
+    db && user && !state.isStaff ? findMembership(db, user.id) : Promise.resolve(null),
+    // The starter pass is once per account.
+    db && user && !state.isStaff
+      ? db
+          .from("title_change_payments")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("status", "paid")
+          .ilike("reference", "MEMT%")
+          .limit(1)
+          .maybeSingle()
+          .then(({ data }) => Boolean(data), () => false)
+      : Promise.resolve(false),
+  ]);
   const viewerDetail = guest
     ? "Preview · sign in to buy a plan"
     : state.isStaff
@@ -42,17 +65,17 @@ export default async function DocumentPacksPage() {
   const planActive = !guest && hasActiveDeskPlan(profile?.deskExpiresAt);
   const planName =
     profile?.deskPlan === "trial"
-      ? "2-week free trial"
+      ? "Starter pass"
       : profile?.deskPlan === "semester"
         ? "Semester"
         : profile?.deskPlan === "monthly"
           ? "Monthly"
           : "Full year";
   const planLabel = guest
-    ? "Preview · create an account for a free 2-week trial"
+    ? "Preview · create a free account to see more titles"
     : planActive
       ? `Active · ${planName} · until ${formatShort(profile?.deskExpiresAt)}`
-      : "Free plan · pay to keep Desk after trial";
+      : "Free account · starter pass or plan opens everything";
 
   return (
     <Suspense fallback={<main className="bg-dash-canvas min-h-screen" />}>
@@ -72,6 +95,8 @@ export default async function DocumentPacksPage() {
           phone={profile?.phone ?? ""}
           deskExpiresAt={profile?.deskExpiresAt ?? null}
           deskPlan={profile?.deskPlan ?? null}
+          starterAvailable={!starterUsed && !(planActive && profile?.deskPlan !== "trial")}
+          wallMessage={wall}
         />
       </PortalShell>
     </Suspense>

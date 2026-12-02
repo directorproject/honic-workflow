@@ -4,12 +4,19 @@ import {
   HIDE_PACK_COUNT,
   HIDE_PACK_TSH,
   MAX_MEMBERSHIP_MONTHS,
+  STARTER_PASS_DAYS,
+  STARTER_PASS_TSH,
   SUBSCRIPTION_MONTH_TSH,
   SUBSCRIPTION_SEMESTER_TSH,
   SUBSCRIPTION_YEAR_TSH,
 } from "@/lib/portal/config";
 
-export type DeskPlanId = "year" | "semester" | "monthly";
+export type DeskPlanId = "year" | "semester" | "monthly" | "starter";
+
+/** What is saved in student_profiles.desk_plan: the starter pass keeps the trial limits. */
+export function storedDeskPlan(plan: DeskPlanId): string {
+  return plan === "starter" ? "trial" : plan;
+}
 
 export function normalizeMembershipMonths(plan: DeskPlanId, months?: number | string | null): number {
   if (plan !== "monthly") return 0;
@@ -20,12 +27,14 @@ export function normalizeMembershipMonths(plan: DeskPlanId, months?: number | st
 
 /** @deprecated Prefer calendar extension via `computeDeskExpiresAt`. */
 export function deskPlanDays(plan: DeskPlanId, months = 1): number {
+  if (plan === "starter") return STARTER_PASS_DAYS;
   if (plan === "year") return 365;
   if (plan === "semester") return 183;
   return 30 * months;
 }
 
 export function deskPlanAmount(plan: DeskPlanId, months = 1): number {
+  if (plan === "starter") return STARTER_PASS_TSH;
   if (plan === "year") return SUBSCRIPTION_YEAR_TSH;
   if (plan === "semester") return SUBSCRIPTION_SEMESTER_TSH;
   const m = normalizeMembershipMonths("monthly", months);
@@ -35,7 +44,9 @@ export function deskPlanAmount(plan: DeskPlanId, months = 1): number {
 
 export function computeDeskExpiresAt(baseMs: number, plan: DeskPlanId, months = 1): string {
   const base = new Date(baseMs);
-  if (plan === "year") {
+  if (plan === "starter") {
+    base.setDate(base.getDate() + STARTER_PASS_DAYS);
+  } else if (plan === "year") {
     base.setDate(base.getDate() + 365);
   } else if (plan === "semester") {
     base.setDate(base.getDate() + 183);
@@ -118,7 +129,7 @@ export async function fulfillMembershipPayment(
   const { error: deskErr } = await db
     .from("student_profiles")
     .update({
-      desk_plan: plan,
+      desk_plan: storedDeskPlan(plan),
       desk_expires_at: expires,
       updated_at: new Date().toISOString(),
     })

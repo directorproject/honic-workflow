@@ -21,6 +21,8 @@ import {
   PAYMENT_NETWORKS,
   PROJECT_DOCUMENTS_ACCESS_TSH,
   SEMESTER_PLAN_FILE_STORAGE_BYTES,
+  STARTER_PASS_DAYS,
+  STARTER_PASS_TSH,
   SUBSCRIPTION_MONTH_TSH,
   SUBSCRIPTION_SEMESTER_TSH,
   SUBSCRIPTION_YEAR_TSH,
@@ -44,6 +46,8 @@ export function DocumentPacksBoard({
   planLabel = "Free plan",
   phone = "",
   deskPlan = null,
+  starterAvailable = true,
+  wallMessage = null,
 }: {
   signedIn: boolean;
   planActive?: boolean;
@@ -51,6 +55,10 @@ export function DocumentPacksBoard({
   phone?: string;
   deskExpiresAt?: string | null;
   deskPlan?: string | null;
+  /** False once the account used its starter pass, or while a paid plan is active. */
+  starterAvailable?: boolean;
+  /** Why the student was sent here (access ended, title outside the free preview). */
+  wallMessage?: string | null;
 }) {
   const yearPerMonth = Math.round(SUBSCRIPTION_YEAR_TSH / 12);
   const semesterPerMonth = Math.round(SUBSCRIPTION_SEMESTER_TSH / 6);
@@ -132,6 +140,19 @@ export function DocumentPacksBoard({
           </p>
         </div>
       </div>
+
+      {wallMessage || (starterAvailable && !planActive) ? (
+        <section className="pt-5 sm:pt-8">
+          <div className={`${SECTION} space-y-3`}>
+            {wallMessage ? (
+              <p className="border-dash-accent/40 bg-dash-accent/10 text-dash-foreground rounded-2xl border px-4 py-3 text-sm leading-relaxed font-medium">
+                {wallMessage}
+              </p>
+            ) : null}
+            {starterAvailable && !planActive ? <StarterPassCard signedIn={signedIn} phone={phone} /> : null}
+          </div>
+        </section>
+      ) : null}
 
       {/* Plans — snap carousel on phone, grid on desktop */}
       <section id="plans" className="scroll-mt-16 pt-6 sm:scroll-mt-24 sm:pt-14">
@@ -400,7 +421,7 @@ function FreePlanCard({ active }: { active: boolean }) {
       eyebrow="Start here"
       name="Free"
       price="TSh 0"
-      priceNote="2-week Desk trial on register"
+      priceNote="Free account, limited"
       active={active}
       footer={
         <Link href="/portal/titles" className={`${SECONDARY} w-full`}>
@@ -410,13 +431,82 @@ function FreePlanCard({ active }: { active: boolean }) {
     >
       <FeatureList
         items={[
-          "2-week free Desk trial (monthly limits)",
-          "Final year titles browse",
-          "Select titles for free",
-          "After trial: browse peer help; pay per hide",
+          "See 20 titles with short write-ups",
+          "Shortlist up to 3 titles for 7 days",
+          "Peer help and Help desk",
+          "Pay per hide when you want a title",
+          `Starter pass: ${formatTsh(STARTER_PASS_TSH)} for ${STARTER_PASS_DAYS} days`,
         ]}
       />
     </PlanShell>
+  );
+}
+
+/** The paid way in: full access for a few days, once per account. */
+function StarterPassCard({ signedIn, phone }: { signedIn: boolean; phone: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const [status, setStatus] = useState<PortalResult | null>(null);
+  const [waitPaymentId, setWaitPaymentId] = useState<string | null>(null);
+
+  function pay(fd: FormData) {
+    setStatus(null);
+    setWaitPaymentId(null);
+    startTransition(async () => {
+      const res = await portalPayForMembershipAction("starter", String(fd.get("network") ?? ""), String(fd.get("phone") ?? ""));
+      setStatus(res);
+      if (res.ok && res.awaitingPayment && res.paymentId) {
+        setWaitPaymentId(res.paymentId);
+        return;
+      }
+      if (res.ok) router.refresh();
+    });
+  }
+
+  return (
+    <div className="border-dash-accent bg-dash-card relative overflow-hidden rounded-2xl border-2 p-4 sm:p-6">
+      <div aria-hidden className="from-dash-accent/15 pointer-events-none absolute inset-0 bg-gradient-to-br via-transparent to-transparent" />
+      <div className="relative grid gap-4 sm:grid-cols-[1fr_minmax(0,20rem)] sm:items-center sm:gap-8">
+        <div>
+          <p className="text-dash-accent text-[11px] font-bold tracking-wide uppercase">Start here · once per account</p>
+          <h3 className="text-dash-foreground mt-1 text-xl font-bold tracking-tight sm:text-2xl">
+            Starter pass · {formatTsh(STARTER_PASS_TSH)}
+          </h3>
+          <p className="text-dash-muted-foreground mt-1 text-sm">Everything open for {STARTER_PASS_DAYS} days. Less than a soda.</p>
+          <ul className="text-dash-foreground mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
+            {[
+              "Every title, full write-ups",
+              "Workspace and Desk tools",
+              "More AI answers each day",
+              "Shortlist and compare titles",
+            ].map((point) => (
+              <li key={point} className="flex gap-2">
+                <span aria-hidden className="text-dash-accent font-bold">
+                  ✓
+                </span>
+                {point}
+              </li>
+            ))}
+          </ul>
+          <p className="text-dash-muted-foreground mt-2 text-xs">Hiding a title and source documents are not included. After {STARTER_PASS_DAYS} days, pick a plan to continue.</p>
+        </div>
+        <CheckoutBlock
+          open={open}
+          setOpen={setOpen}
+          signedIn={signedIn}
+          pending={pending}
+          status={status}
+          phone={phone}
+          active={false}
+          priceLabel={formatTsh(STARTER_PASS_TSH)}
+          onPay={pay}
+          ctaIdle={`Get the pass · ${formatTsh(STARTER_PASS_TSH)}`}
+          waitPaymentId={waitPaymentId}
+          onClearWait={() => setWaitPaymentId(null)}
+        />
+      </div>
+    </div>
   );
 }
 

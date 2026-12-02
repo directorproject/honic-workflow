@@ -26,6 +26,7 @@ import type { Course } from "@/lib/portal/data";
 import { isTanzanianCatalogueTitle, projectMark } from "@/lib/portal/project-mark";
 import { titleCohortFromText, titleCohortKey } from "@/lib/portal/title-cohort";
 import type { ReviewItem } from "@/lib/portal/title-choices";
+import { STARTER_PASS_DAYS, STARTER_PASS_TSH, SUBSCRIPTION_MONTH_TSH } from "@/lib/portal/config";
 import { hasActiveDeskPlan, MAX_TITLE_CHOICES, TITLE_LIST_PAGE_SIZE } from "@/lib/portal/title-limits";
 
 /** TZ / earlier literature → FYP; outsourced foreign lists → New project title. */
@@ -87,6 +88,8 @@ export function CohortTitleBoard(props: {
   guest?: boolean;
   /** Full catalogue size when `items` is a guest preview slice. */
   guestTotalCount?: number;
+  /** Signed-in without a plan or pass: `items` is a preview slice of this many titles. */
+  freePreviewTotal?: number;
   viewer?: { name: string; detail: string | null; homeHref: string | null } | null;
   hasWorkspace?: boolean;
   hasProgress?: boolean;
@@ -117,6 +120,7 @@ function TitlesFrameBody({
   readOnly,
   guest = false,
   guestTotalCount,
+  freePreviewTotal,
   viewer,
   hasWorkspace = false,
   hasProgress = false,
@@ -134,6 +138,7 @@ function TitlesFrameBody({
   readOnly: boolean;
   guest?: boolean;
   guestTotalCount?: number;
+  freePreviewTotal?: number;
   viewer?: { name: string; detail: string | null; homeHref: string | null } | null;
   hasWorkspace?: boolean;
   hasProgress?: boolean;
@@ -585,9 +590,17 @@ function TitlesFrameBody({
               <GuestTitlesBanner shown={items.length} total={guestTotalCount ?? items.length} />
             </div>
           ) : null}
+          {!guest && catalogueTools && freePreviewTotal != null && freePreviewTotal > items.length ? (
+            <div className="px-3 pt-4 sm:px-6 lg:px-8">
+              <GuestTitlesBanner shown={items.length} total={freePreviewTotal} free />
+            </div>
+          ) : null}
           {children}
           {guest && catalogueTools && guestTotalCount != null && guestTotalCount > items.length ? (
             <GuestUnlockCard shown={items.length} total={guestTotalCount} />
+          ) : null}
+          {!guest && catalogueTools && freePreviewTotal != null && freePreviewTotal > items.length ? (
+            <GuestUnlockCard shown={items.length} total={freePreviewTotal} free />
           ) : null}
         </div>
         <SiteFooter className="lg:pl-0" />
@@ -1028,14 +1041,15 @@ function LogoutIcon() {
 
 const GUEST_PERKS = [
   "Open every title for your course",
-  "Read full briefs and sources",
+  "Read full write-ups with the starter pass",
   "Shortlist and keep a title yours",
   "Hide it so classmates can't pick it",
 ];
 
 /** Guest: top of the list. Shows what is locked and why an account is worth it. */
-function GuestTitlesBanner({ shown, total }: { shown: number; total: number }) {
+function GuestTitlesBanner({ shown, total, free = false }: { shown: number; total: number; free?: boolean }) {
   const more = Math.max(0, total - shown);
+  const pass = `TSh ${STARTER_PASS_TSH.toLocaleString("en-US")}`;
   return (
     <div className="border-dash-border bg-dash-card relative mb-4 overflow-hidden rounded-2xl border">
       <div
@@ -1044,13 +1058,17 @@ function GuestTitlesBanner({ shown, total }: { shown: number; total: number }) {
       />
       <div className="relative flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-5">
         <div className="min-w-0 flex-1 basis-[18rem]">
-          <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-[0.16em] uppercase">Free preview</p>
+          <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-[0.16em] uppercase">
+            {free ? "Free account preview" : "Free preview"}
+          </p>
           <p className="text-dash-foreground mt-1 text-base font-semibold tracking-tight sm:text-lg">
             You&apos;re seeing {shown} of {total.toLocaleString("en-TZ")} final year titles
           </p>
           {more > 0 ? (
             <p className="text-dash-muted-foreground mt-0.5 text-sm">
-              Create a free account to open the other {more.toLocaleString("en-TZ")}. It takes under a minute.
+              {free
+                ? `Open the other ${more.toLocaleString("en-TZ")} with the starter pass: ${pass} for ${STARTER_PASS_DAYS} days.`
+                : `Create a free account to see more. The starter pass (${pass}) opens all of them.`}
             </p>
           ) : null}
           <div className="bg-dash-muted mt-3 h-1.5 w-full max-w-sm overflow-hidden rounded-full" aria-hidden>
@@ -1058,15 +1076,23 @@ function GuestTitlesBanner({ shown, total }: { shown: number; total: number }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
+          {free ? (
+            <Link
+              href="/portal/packs"
+              className="bg-dash-accent inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 dark:text-slate-950"
+            >
+              Get the pass · {pass}
+            </Link>
+          ) : null}
           <Link
             href="/portal?auth=signup&next=/portal/titles"
-            className="bg-dash-accent inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
+            className={`bg-dash-accent items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 ${free ? "hidden" : "inline-flex"}`}
           >
             Create free account
           </Link>
           <Link
             href="/portal?auth=signin&next=/portal/titles"
-            className="border-dash-border text-dash-foreground hover:bg-dash-muted inline-flex items-center justify-center rounded-lg border px-4 py-2.5 text-sm font-semibold"
+            className={`border-dash-border text-dash-foreground hover:bg-dash-muted items-center justify-center rounded-lg border px-4 py-2.5 text-sm font-semibold ${free ? "hidden" : "inline-flex"}`}
           >
             Sign in
           </Link>
@@ -1077,8 +1103,9 @@ function GuestTitlesBanner({ shown, total }: { shown: number; total: number }) {
 }
 
 /** Guest: end of the preview list. Faded "locked" rows + one clear ask. */
-function GuestUnlockCard({ shown, total }: { shown: number; total: number }) {
+function GuestUnlockCard({ shown, total, free = false }: { shown: number; total: number; free?: boolean }) {
   const more = Math.max(0, total - shown);
+  const pass = `TSh ${STARTER_PASS_TSH.toLocaleString("en-US")}`;
   return (
     <div className="mx-3 mb-10 sm:mx-8">
       {/* Hint that the list keeps going behind the lock. */}
@@ -1101,7 +1128,10 @@ function GuestUnlockCard({ shown, total }: { shown: number; total: number }) {
         </p>
         <p className="text-dash-foreground mt-1 text-base font-semibold">more final year titles are waiting</p>
         <p className="text-dash-muted-foreground mx-auto mt-1 max-w-md text-sm leading-relaxed">
-          Showing {shown} of {total.toLocaleString("en-TZ")}. Open a free account to see them all and claim yours before a classmate does.
+          Showing {shown} of {total.toLocaleString("en-TZ")}.{" "}
+          {free
+            ? `The starter pass opens all of them for ${STARTER_PASS_DAYS} days for ${pass}. Claim yours before a classmate does.`
+            : "Open a free account, then the starter pass opens them all. Claim yours before a classmate does."}
         </p>
         <ul className="text-dash-foreground mx-auto mt-5 grid max-w-lg gap-2 text-left text-sm sm:grid-cols-2">
           {GUEST_PERKS.map((perk) => (
@@ -1111,7 +1141,17 @@ function GuestUnlockCard({ shown, total }: { shown: number; total: number }) {
             </li>
           ))}
         </ul>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+        {free ? (
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              href="/portal/packs"
+              className="bg-dash-accent inline-flex items-center justify-center rounded-lg px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 dark:text-slate-950"
+            >
+              Get the starter pass · {pass}
+            </Link>
+          </div>
+        ) : null}
+        <div className={`mt-6 flex-wrap items-center justify-center gap-2 ${free ? "hidden" : "flex"}`}>
           <Link
             href="/portal?auth=signup&next=/portal/titles"
             className="bg-dash-accent inline-flex items-center justify-center rounded-lg px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
@@ -1125,7 +1165,9 @@ function GuestUnlockCard({ shown, total }: { shown: number; total: number }) {
             I have an account
           </Link>
         </div>
-        <p className="text-dash-muted-foreground mt-3 text-xs">Free to join. No payment needed to browse.</p>
+        <p className="text-dash-muted-foreground mt-3 text-xs">
+          {free ? "Once per account. After that, plans from TSh 3,000 a month." : "Free to join. A free account shows 20 titles."}
+        </p>
       </div>
     </div>
   );
@@ -1175,12 +1217,52 @@ function yearFromTo(list: ReviewItem[]): string {
   return `from ${Math.min(...starts)} to ${Math.max(...ends)}`;
 }
 
+/** What a free account / guest does not get from the brief, with the way to open it. */
+export function BriefLockNote({
+  lock,
+  guest,
+  next,
+  only,
+}: {
+  lock: NonNullable<ReviewItem["briefLocked"]>;
+  guest: boolean;
+  next: string;
+  /** Name only this part (title page sections); omit for everything (list rows). */
+  only?: "objectives" | "recommendations" | "references";
+}) {
+  const parts = [
+    lock.moreObjectives && (!only || only === "objectives")
+      ? `${lock.moreObjectives} more specific objective${lock.moreObjectives === 1 ? "" : "s"}`
+      : null,
+    lock.recommendations && (!only || only === "recommendations") ? "recommendations" : null,
+    lock.references && (!only || only === "references") ? "references" : null,
+  ].filter(Boolean);
+  const what = parts.length ? parts.join(", ").replace(/, ([^,]*)$/, " and $1") : "the full write-up";
+  return (
+    <div className="border-dash-accent/40 bg-dash-accent/10 rounded-xl border px-3.5 py-3">
+      <p className="text-dash-foreground text-sm font-semibold">{what.charAt(0).toUpperCase() + what.slice(1)} locked</p>
+      <p className="text-dash-muted-foreground mt-1 text-xs leading-relaxed">
+        {guest
+          ? `Create a free account, then the starter pass (TSh ${STARTER_PASS_TSH.toLocaleString("en-US")} for ${STARTER_PASS_DAYS} days) opens the full write-up.`
+          : `Open the full write-up with the starter pass (TSh ${STARTER_PASS_TSH.toLocaleString("en-US")}) or any plan.`}
+      </p>
+      <Link
+        href={guest ? `/portal?auth=signup&next=${encodeURIComponent(next)}` : "/portal/packs"}
+        className="bg-dash-accent mt-2.5 inline-flex h-9 items-center rounded-lg px-3.5 text-xs font-semibold text-white dark:text-slate-950"
+      >
+        {guest ? "Create free account" : `Get the pass · TSh ${STARTER_PASS_TSH.toLocaleString("en-US")}`}
+      </Link>
+    </div>
+  );
+}
+
 type LazyBrief = {
   problemStatement: string | null;
   objectives: string | null;
   specificObjectives: string | null;
   limitations: string | null;
   summary: string | null;
+  briefLocked?: ReviewItem["briefLocked"];
 };
 
 function emptyProblem(item: ReviewItem, brief: LazyBrief | null): string {
@@ -1192,7 +1274,7 @@ function emptyProblem(item: ReviewItem, brief: LazyBrief | null): string {
 }
 
 function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<string, string> }) {
-  const { listFilters } = useTitlesFrame();
+  const { listFilters, guest } = useTitlesFrame();
   const [open, setOpen] = useState(false);
   const [brief, setBrief] = useState<LazyBrief | null>(null);
   const [briefLoading, setBriefLoading] = useState(false);
@@ -1231,6 +1313,7 @@ function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<stri
   const objectives = brief?.objectives ?? item.objectives;
   const specific = brief?.specificObjectives ?? item.specificObjectives;
   const recommendations = brief?.limitations ?? item.limitations;
+  const locked = brief?.briefLocked ?? item.briefLocked ?? null;
 
   return (
     <li className="border-dash-foreground/15 border-b py-4">
@@ -1281,14 +1364,18 @@ function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<stri
                   />
                 </p>
               </div>
-              <div>
-                <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">Recommendations</p>
-                <p className="text-dash-muted-foreground mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap">
-                  <LinkifiedText
-                    text={recommendations ?? "Open the title page — extracted from the source document when available."}
-                  />
-                </p>
-              </div>
+              {locked ? (
+                <BriefLockNote lock={locked} guest={guest} next={titleDetailHref(item.id, listFilters)} />
+              ) : (
+                <div>
+                  <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">Recommendations</p>
+                  <p className="text-dash-muted-foreground mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap">
+                    <LinkifiedText
+                      text={recommendations ?? "Open the title page — extracted from the source document when available."}
+                    />
+                  </p>
+                </div>
+              )}
               {item.sourceUrl ? (
                 <Link
                   href={`${titleDetailHref(item.id, listFilters)}#documents`}

@@ -78,6 +78,36 @@ async function requireStudent() {
   return { user, db };
 }
 
+/** Set in auth metadata after the one self-service change of institution / course / level. */
+const PROFILE_GROUP_CHANGED_KEY = "portal_group_changed_at";
+
+function profileGroupKey(p: Record<string, unknown>): string {
+  const v = (x: unknown) => String(x ?? "").trim().toLowerCase();
+  return [v(p.institution), v(p.course_code), v(p.course_other), v(p.study_level), v(p.study_level_other)].join("|");
+}
+
+function studentProfileFromRow(row: Record<string, unknown>) {
+  const opt = (v: unknown) => (v ? String(v) : null);
+  return {
+    fullName: String(row.full_name),
+    regNo: opt(row.reg_no),
+    phone: String(row.phone ?? ""),
+    institution: String(row.institution),
+    courseCode: String(row.course_code),
+    courseOther: opt(row.course_other),
+    studyLevel: opt(row.study_level),
+    studyLevelOther: opt(row.study_level_other),
+    projectCategory: opt(row.project_category),
+    yearOfStudy: opt(row.year_of_study),
+    academicYear: String(row.academic_year),
+    partner: opt(row.partner),
+    trackedProjectId: opt(row.tracked_project_id),
+    changeCredits: Number(row.change_credits ?? 0),
+    deskExpiresAt: opt(row.desk_expires_at),
+    deskPlan: opt(row.desk_plan),
+  };
+}
+
 export type ProfileInput = {
   fullName: string;
   phone: string;
@@ -150,6 +180,19 @@ export async function portalSaveProfileEssentialsAction(input: ProfileEssentials
     const { user, db } = await requireStudent();
     const essentials = validateProfileEssentials(input);
     if ("ok" in essentials) return essentials;
+
+    const { data: existingRow } = await db.from("student_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
+    if (existingRow) {
+      // Existing profile: only name and phone here, never reset institution / course / level.
+      const { error: nameError } = await db
+        .from("student_profiles")
+        .update({ full_name: essentials.fullName, phone: essentials.phone, updated_at: new Date().toISOString() })
+        .eq("user_id", user.id);
+      if (nameError) return { ok: false, message: nameError.message };
+      revalidatePath("/portal");
+      revalidatePath("/portal/home");
+      return { ok: true };
+    }
 
     const courseCode = await defaultActiveCourseCode(db);
     const row = {
@@ -297,10 +340,36 @@ export async function portalSaveProfileAction(input: ProfileInput): Promise<Port
     const { data: course } = await db.from("courses").select("code").eq("code", row.course_code).eq("is_active", true).maybeSingle();
     if (!course) return { ok: false, message: "Choose your course." };
 
-    const { data: existing } = await db.from("student_profiles").select("course_code").eq("user_id", user.id).maybeSingle();
-    if (existing && existing.course_code !== row.course_code) {
-      const { data: held } = await db.from("title_proposals").select("id").eq("selected_by", user.id).maybeSingle();
-      if (held) return { ok: false, message: "You already hold a title, so your course cannot change. Contact Honic." };
+    // Institution / course / level decide who a hidden title is hidden from. Changing them
+    // would let a student see titles their classmates paid to hide, so they lock after setup.
+    let groupChanged = false;
+    if (!isNewProfile && !academicPending) {
+      const { data: existing } = await db
+        .from("student_profiles")
+        .select("institution, course_code, course_other, study_level, study_level_other")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      groupChanged = Boolean(existing) && profileGroupKey(existing as Record<string, unknown>) !== profileGroupKey(row);
+      if (groupChanged) {
+        const [{ count: activeSelections }, { data: held }] = await Promise.all([
+          db.from("title_selections").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("released_at", null),
+          db.from("title_proposals").select("id").eq("selected_by", user.id).limit(1).maybeSingle(),
+        ]);
+        if ((activeSelections ?? 0) > 0 || held) {
+          return {
+            ok: false,
+            message:
+              "Your institution, course and level are locked while you have titles on your shortlist. Ask the Help desk if they are wrong.",
+          };
+        }
+        const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+        if (meta[PROFILE_GROUP_CHANGED_KEY]) {
+          return {
+            ok: false,
+            message: "You already changed your institution, course or level once. Ask the Help desk to change them again.",
+          };
+        }
+      }
     }
 
     const { error } = await db
@@ -315,6 +384,12 @@ export async function portalSaveProfileAction(input: ProfileInput): Promise<Port
     }
     const finishedOnboarding = academicPending || isNewProfile;
     if (finishedOnboarding) await clearProfileOnboardingMeta(user.id);
+    if (groupChanged) {
+      const { data: fresh } = await db.auth.admin.getUserById(user.id);
+      await db.auth.admin.updateUserById(user.id, {
+        user_metadata: { ...((fresh.user?.user_metadata ?? {}) as Record<string, unknown>), [PROFILE_GROUP_CHANGED_KEY]: new Date().toISOString() },
+      });
+    }
     revalidatePath("/portal");
     revalidatePath("/portal/titles");
     revalidatePath("/portal/home");
@@ -397,7 +472,7 @@ export async function portalChooseTitleAction(proposalId: string): Promise<Porta
     return {
       ok: true,
       message:
-        "Title added to your shortlist. Classmates can still see it until you hide it (paid plan free hides, or pay to hide).",
+        "Title added to your shortlist for 7 days. Classmates can still see and take it until you make it yours (hide it). Titles not made yours in 7 days drop off your shortlist.",
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Could not select this title.";
@@ -437,7 +512,7 @@ export async function portalOwnAndHideTitleAction(proposalId: string): Promise<P
     const review = await loadLiterature(db, user.id, profile, { includeBriefs: false });
     const mine = review.mine.find((t) => t.id === String(proposalId).trim());
     if (!mine) {
-      await chooseTitle(db, user.id, profile, proposalId);
+      await chooseTitle(db, user.id, profile, proposalId, { forHide: true });
     } else if (mine.isHiddenFromPeers) {
       return { ok: true, message: "This title is already yours and hidden from classmates." };
     }
@@ -790,8 +865,20 @@ export async function portalPayForHideAction(
       } else {
         q = q.eq("proposal_id", wanted);
       }
-      const { data: sel } = await q.maybeSingle();
-      if (!sel) return { ok: false, message: "Select this title first, then pay to hide it from classmates." };
+      let { data: sel } = await q.maybeSingle();
+      if (!sel) {
+        // Paying to make it yours: put it on the shortlist now (past the free shortlist limit).
+        const { data: full } = await db.from("student_profiles").select("*").eq("user_id", user.id).maybeSingle();
+        if (!full) return { ok: false, message: PAY_ERRORS.no_profile };
+        try {
+          await chooseTitle(db, user.id, studentProfileFromRow(full as Record<string, unknown>), wanted, { forHide: true });
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "Could not select this title.";
+          return { ok: false, message: SELECT_ERRORS[message] ?? message };
+        }
+        ({ data: sel } = await q.maybeSingle());
+        if (!sel) return { ok: false, message: "Select this title first, then pay to hide it from classmates." };
+      }
       if (sel.hidden_at) return { ok: true, message: "This title is already hidden from classmates." };
       selectionId = String(sel.id);
     }
@@ -913,9 +1000,17 @@ export async function portalPayForMembershipAction(
 ): Promise<PortalResult> {
   try {
     const planId: DeskPlanId | null =
-      plan === "semester" ? "semester" : plan === "year" ? "year" : plan === "monthly" ? "monthly" : null;
+      plan === "semester"
+        ? "semester"
+        : plan === "year"
+          ? "year"
+          : plan === "monthly"
+            ? "monthly"
+            : plan === "starter"
+              ? "starter"
+              : null;
     if (!planId) {
-      return { ok: false, message: "Choose monthly, semester, or full year membership." };
+      return { ok: false, message: "Choose the starter pass, monthly, semester, or full year membership." };
     }
     const monthCount =
       planId === "monthly" ? normalizeMembershipMonths("monthly", months ?? 1) : 0;
@@ -935,14 +1030,33 @@ export async function portalPayForMembershipAction(
 
     const { data: profile } = await db
       .from("student_profiles")
-      .select("full_name")
+      .select("full_name, desk_expires_at, desk_plan")
       .eq("user_id", user.id)
       .maybeSingle();
     if (!profile) return { ok: false, message: PAY_ERRORS.no_profile };
 
+    if (planId === "starter") {
+      // Once per account, and never on top of a paid plan (it would replace the plan with the pass).
+      const onPaidPlan =
+        hasActiveDeskPlan(profile.desk_expires_at ? String(profile.desk_expires_at) : null) &&
+        String(profile.desk_plan ?? "").toLowerCase() !== "trial";
+      if (onPaidPlan) return { ok: false, message: "You already have a plan, so you do not need the starter pass." };
+      const { data: used } = await db
+        .from("title_change_payments")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("status", "paid")
+        .ilike("reference", "MEMT%")
+        .limit(1)
+        .maybeSingle();
+      if (used) {
+        return { ok: false, message: "The starter pass is once per account. Choose Monthly, Semester or Full year to continue." };
+      }
+    }
+
     const amount = deskPlanAmount(planId, planId === "monthly" ? monthCount : 1);
     const reference = makeIdempotencyKey(
-      planId === "year" ? "MEMY" : planId === "semester" ? "MEMS" : "MEMM",
+      planId === "year" ? "MEMY" : planId === "semester" ? "MEMS" : planId === "starter" ? "MEMT" : "MEMM",
     );
     const live = snippeLive();
 
@@ -1137,7 +1251,9 @@ export async function portalCheckMembershipPaymentAction(paymentId: string): Pro
           ? "year"
           : ref.startsWith("MEMS")
             ? "semester"
-            : "monthly";
+            : ref.startsWith("MEMT")
+              ? "starter"
+              : "monthly";
         const months =
           planGuess === "monthly" && Number(pay.amount) >= SUBSCRIPTION_MONTH_TSH
             ? Math.round(Number(pay.amount) / SUBSCRIPTION_MONTH_TSH)

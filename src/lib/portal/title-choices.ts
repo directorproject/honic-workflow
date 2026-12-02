@@ -5,7 +5,8 @@ import { OTHER_COURSE_CODE } from "@/lib/portal/config";
 import { rankTitles, type PortalTitle, type StudentProfile } from "@/lib/portal/data";
 import { polishBriefText, polishReferencesText } from "@/lib/portal/pdf-sections";
 import { cachedConfirmedProposalIds, cachedLastYearProjects } from "@/lib/portal/portal-catalogue-cache";
-import { MAX_TITLE_CHOICES, titleHideEntitlement } from "@/lib/portal/title-limits";
+import type { BriefLock } from "@/lib/portal/brief-access";
+import { MAX_TITLE_CHOICES, openShortlistLimit, SHORTLIST_HOLD_DAYS, SHORTLIST_HOLD_FROM, titleHideEntitlement } from "@/lib/portal/title-limits";
 import { titleTermsStatus } from "@/lib/portal/title-terms";
 import { academicYearStartForTitle } from "@/lib/portal/title-cohort";
 import { academicYearFromText } from "@/lib/title-bank";
@@ -70,6 +71,8 @@ export type ReviewItem = {
   isSelected?: boolean;
   /** Protected from classmates (same institution / course / level). */
   isHiddenFromPeers?: boolean;
+  /** Set when the paid part of the brief was removed for this viewer (see brief-access). */
+  briefLocked?: BriefLock | null;
 };
 
 /** Notes from import / PDF enrich use ## Problem / Main / Specific / Limitations / Literature. */
@@ -633,7 +636,13 @@ function choiceTitleFromRow(row: Record<string, unknown>): PortalTitle {
  * Does NOT hide it from classmates until hideTitleFromPeers (plan free hide or paid).
  * This is not a title shop — it helps you work confidently and avoid defence conflicts.
  */
-export async function chooseTitle(db: SupabaseClient, userId: string, profile: StudentProfile, proposalId: string): Promise<void> {
+export async function chooseTitle(
+  db: SupabaseClient,
+  userId: string,
+  profile: StudentProfile,
+  proposalId: string,
+  opts: { forHide?: boolean } = {},
+): Promise<void> {
   const account = await db.auth.admin.getUserById(userId);
   if (account.error) throw new Error(account.error.message);
   if (!titleTermsStatus(account.data.user?.user_metadata).accepted) {
@@ -645,6 +654,15 @@ export async function chooseTitle(db: SupabaseClient, userId: string, profile: S
   const held = review.mine;
   if (held.length >= MAX_TITLE_CHOICES) throw new Error(`You can shortlist up to ${MAX_TITLE_CHOICES} titles.`);
   if (held.some((title) => title.id === id)) throw new Error("You already chose this title.");
+  // Free and trial accounts keep only a few titles that are not hidden yet; making a title
+  // yours (hide) is always allowed because it goes through a free hide or a payment.
+  const openLimit = openShortlistLimit(profile.deskExpiresAt, profile.deskPlan);
+  const open = held.filter((title) => !title.isHiddenFromPeers).length;
+  if (!opts.forHide && open >= openLimit) {
+    throw new Error(
+      `Your free shortlist is full (${openLimit} titles not yet yours). Make one of them yours, remove one, or choose a plan for a bigger shortlist.`,
+    );
+  }
   const title = [...held, ...review.items].find((item) => item.id === id && item.canChoose);
   if (!title) {
     throw new Error("A student at your institution, in your department and at your level, already hid this title.");
@@ -734,4 +752,25 @@ function selectionKey(proposalId: unknown, title: unknown): string | null {
   const raw = typeof title === "string" ? title : "";
   const earlier = /^earlier:([^|\s]+)/.exec(raw);
   return earlier ? `earlier:${earlier[1]}` : null;
+}
+
+/**
+ * Release shortlisted titles that were never hidden within SHORTLIST_HOLD_DAYS.
+ * Pass a userId for one student (page loads); omit it for everyone (daily cron).
+ */
+export async function releaseExpiredShortlist(db: SupabaseClient, userId?: string): Promise<number> {
+  const cutoffMs = Date.now() - SHORTLIST_HOLD_DAYS * 24 * 60 * 60 * 1000;
+  // Grace: nothing is released until 7 days after the rule started.
+  if (cutoffMs <= new Date(SHORTLIST_HOLD_FROM).getTime()) return 0;
+  const cutoff = new Date(cutoffMs).toISOString();
+  let q = db
+    .from("title_selections")
+    .update({ released_at: new Date().toISOString(), release_reason: "shortlist_expired" })
+    .is("released_at", null)
+    .is("hidden_at", null)
+    .lt("selected_at", cutoff);
+  if (userId) q = q.eq("user_id", userId);
+  const { data, error } = await q.select("id");
+  if (error) return 0;
+  return data?.length ?? 0;
 }

@@ -23,7 +23,7 @@ export function PlanModeChip({
   const short =
     label.mode === "trial" ? "Trial" : label.mode === "paid" ? "Paid" : "Free";
   const full =
-    label.mode === "trial" ? "2-week trial" : label.mode === "paid" ? "Paid plan" : "Free plan";
+    label.mode === "trial" ? "Starter pass" : label.mode === "paid" ? "Paid plan" : "Free plan";
   return (
     <Link
       href="/portal/packs"

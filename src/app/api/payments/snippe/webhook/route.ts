@@ -17,6 +17,7 @@ import {
 import {
   MAX_MEMBERSHIP_MONTHS,
   SUBSCRIPTION_MONTH_TSH,
+  STARTER_PASS_TSH,
   SUBSCRIPTION_SEMESTER_TSH,
   SUBSCRIPTION_YEAR_TSH,
 } from "@/lib/portal/config";
@@ -207,7 +208,13 @@ export async function POST(request: Request) {
       !isEscrow &&
       (purpose === "membership" || String(titlePay.reference).toUpperCase().startsWith("MEM"));
     let plan: DeskPlanId =
-      planRaw === "semester" ? "semester" : planRaw === "monthly" ? "monthly" : "year";
+      planRaw === "semester"
+        ? "semester"
+        : planRaw === "monthly"
+          ? "monthly"
+          : planRaw === "starter" || String(titlePay.reference).toUpperCase().startsWith("MEMT")
+            ? "starter"
+            : "year";
     let membershipMonths: number | null = null;
     if (plan === "monthly") {
       membershipMonths = normalizeMembershipMonths("monthly", monthsRaw);
@@ -218,7 +225,8 @@ export async function POST(request: Request) {
     }
     if (isMembership && !planRaw) {
       const amt = Math.round(Number(titlePay.amount));
-      if (amt === SUBSCRIPTION_SEMESTER_TSH) plan = "semester";
+      if (String(titlePay.reference).toUpperCase().startsWith("MEMT") && amt === STARTER_PASS_TSH) plan = "starter";
+      else if (amt === SUBSCRIPTION_SEMESTER_TSH) plan = "semester";
       else if (amt === SUBSCRIPTION_YEAR_TSH) plan = "year";
       else if (
         amt >= SUBSCRIPTION_MONTH_TSH &&

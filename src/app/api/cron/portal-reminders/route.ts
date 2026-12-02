@@ -25,6 +25,10 @@ export async function GET(request: NextRequest) {
   const db = getSupabaseAdminClient();
   if (!db) return NextResponse.json({ ok: false, error: "Database not configured" }, { status: 503 });
 
+  // Release shortlisted titles that were never made yours within the hold period.
+  const { releaseExpiredShortlist } = await import("@/lib/portal/title-choices");
+  const shortlistReleased = await releaseExpiredShortlist(db);
+
   const today = todayIso();
   const tomorrow = addDays(today, 1);
   const monday = new Date(`${today}T12:00:00Z`).getUTCDay() === 1;
@@ -87,5 +91,5 @@ export async function GET(request: NextRequest) {
     await db.from("portal_workspaces").update({ last_digest_on: today }).eq("id", w.id);
     sent++;
   }
-  return NextResponse.json({ ok: true, sent });
+  return NextResponse.json({ ok: true, sent, shortlistReleased });
 }

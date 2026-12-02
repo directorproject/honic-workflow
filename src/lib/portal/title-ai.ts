@@ -14,14 +14,15 @@ import {
   PAYMENT_NETWORKS,
   PROJECT_DOCUMENTS_ACCESS_TSH,
   SUBSCRIPTION_MONTH_TSH,
+  STARTER_PASS_DAYS,
+  STARTER_PASS_TSH,
   SUBSCRIPTION_SEMESTER_TSH,
   SUBSCRIPTION_YEAR_TSH,
   TITLE_CHANGE_FEE_TSH,
 } from "@/lib/portal/config";
-import { DESK_TRIAL_DAYS } from "@/lib/portal/desk-trial";
 import { geminiGenerate } from "@/lib/portal/gemini-client";
 import { honicStoreProducts, matchStoreProduct, HONIC_STORE_URL } from "@/lib/portal/honic-store";
-import { MAX_TITLE_CHOICES } from "@/lib/portal/title-limits";
+import { FREE_SHORTLIST_LIMIT, FREE_TITLE_PREVIEW_LIMIT, MAX_TITLE_CHOICES, SHORTLIST_HOLD_DAYS } from "@/lib/portal/title-limits";
 import type { ReviewItem, TitleBriefFields } from "@/lib/portal/title-choices";
 
 export const AI_DAILY_LIMIT_GUEST = 1;
@@ -41,8 +42,11 @@ const tsh = (n: number) => `TSh ${n.toLocaleString("en-US")}`;
 /** Truth the AI must use for plans, prices and every step. Built from config so it never drifts from the real prices. */
 const PORTAL_FACTS = `PORTAL FACTS (Honic Nexis student portal):
 - Honic is not a title shop. It does not sell finished projects. Titles are starting points; the student must study, change and do their own work.
-- Free account: browse every title, read briefs, shortlist up to ${MAX_TITLE_CHOICES} titles for free, ${AI_DAILY_LIMIT_FREE} AI answers a day. Guests (no account) see 10 titles and get 1 AI try.
-- New accounts get a ${DESK_TRIAL_DAYS}-day free trial of Nexis Desk. During the trial, hiding a title is still paid.
+- Free account: see ${FREE_TITLE_PREVIEW_LIMIT} titles with the problem statement, main objective and first specific objective, keep up to ${FREE_SHORTLIST_LIMIT} titles on the shortlist that are not yet theirs, Peer help and Help desk, ${AI_DAILY_LIMIT_FREE} AI answers a day. No workspace tools. Guests (no account) see 10 titles and get 1 AI try.
+- Starter pass: ${tsh(STARTER_PASS_TSH)} for ${STARTER_PASS_DAYS} days, once per account. Opens every title with the full write-up and the workspace tools. Hiding a title is still paid and source documents stay locked. After it ends, pick a plan to keep access.
+- The full write-up (all specific objectives, recommendations, references) opens with the starter pass or any plan, or once the student makes that title theirs.
+- A shortlisted title that is not made theirs within ${SHORTLIST_HOLD_DAYS} days drops off the shortlist automatically.
+- Institution, course and level can be changed by the student only once, and not while titles are on the shortlist; after that the Help desk changes them.
 - Steps to make a title yours:
   1. Open the title and tap "Select" (free). It goes on the shortlist only; classmates can still see and take it.
   2. Pay ${tsh(EXTRA_TITLE_HIDE_FEE_TSH)} for that title ("Make yours & hide"), or ${tsh(HIDE_PACK_TSH)} for ${HIDE_PACK_COUNT} titles. After payment the title is yours and hidden from classmates at the same institution, course and level, so nobody else there can take it.
@@ -52,7 +56,8 @@ const PORTAL_FACTS = `PORTAL FACTS (Honic Nexis student portal):
   - Monthly ${tsh(SUBSCRIPTION_MONTH_TSH)}: ${PAID_PLAN_FREE_HIDES} free title hides, 2 GB project files, ${AI_DAILY_LIMIT_PAID} AI answers a day, project tools.
   - Semester ${tsh(SUBSCRIPTION_SEMESTER_TSH)}: ${PAID_PLAN_FREE_HIDES} free title hides, free consultancy, 10 GB project files, ${AI_DAILY_LIMIT_PAID} AI answers a day.
   - Yearly ${tsh(SUBSCRIPTION_YEAR_TSH)}: unlimited title hides, free consultancy, 50 GB project files, ${AI_DAILY_LIMIT_PAID} AI answers a day.
-  - Any active plan (or the trial) also opens the source documents of earlier projects. Without a plan, documents cost ${tsh(PROJECT_DOCUMENTS_ACCESS_TSH)} once.
+  - Any paid plan (not the starter pass) also opens the source documents of earlier projects. Without a paid plan, documents cost ${tsh(PROJECT_DOCUMENTS_ACCESS_TSH)} once.
+  - A paid plan also allows up to ${MAX_TITLE_CHOICES} titles on the shortlist.
 - Payment is by mobile money: ${PAYMENT_NETWORKS.join(", ")}. The student gets a prompt on the phone and approves it within about 15 minutes.
 - Other help: Peer help (students help each other, money held safely until the work is approved) and Help desk (questions to Honic staff).`;
 
