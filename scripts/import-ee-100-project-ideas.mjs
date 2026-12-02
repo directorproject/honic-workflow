@@ -8,6 +8,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { buildDitStyleBrief, ditStyleSummary, toDitStyleTitle } from "./lib/dit-title-style.mjs";
 
 const dry = process.argv.includes("--dry-run");
 const INSTITUTION = "Reference catalogue (100 EE project ideas)";
@@ -83,57 +84,18 @@ function parsePasteOrFile() {
   return unique;
 }
 
-function rewriteTitle(raw) {
-  let t = clean(raw, 280);
-  t = t
-    .replace(/\bGSM\b/g, "cellular SMS")
-    .replace(/\bRF\b/g, "radio link")
-    .replace(/\bZIGBEE\b/gi, "ZigBee")
-    .replace(/\bXBEE\b/gi, "XBee")
-    .replace(/\bBLDC\b/g, "brushless DC")
-    .replace(/\bPIC\s+MICROCONTROLLER\b/gi, "PIC microcontroller")
-    .replace(/\bVB\s+APPLICATION\b/gi, "Visual Basic application")
-    .replace(/\bDTMF\b/g, "DTMF (phone-tone)")
-    .replace(/\bI2C\b/g, "I2C")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (t.length > 10) t = t.charAt(0).toUpperCase() + t.slice(1);
-  return t;
-}
-
 function buildNotes({ titleCode, title, listNo }) {
-  const problem = `Reference idea #${listNo}: ${title.toLowerCase()}. Use this as inspiration; define a local problem statement before you register the title.`;
-  const main = `To design, build, and test ${title.toLowerCase()} as a student prototype with measurable objectives.`;
-  const specific = [
-    "1. Survey similar commercial and academic implementations.",
-    "2. Specify power, sensors/actuators, and safety limits.",
-    "3. Implement and integrate the core circuit or embedded logic.",
-    "4. Measure performance and document limitations.",
-  ].join("\n");
-  const recs =
-    "Adapt wording to your institute; verify mains/grid work only with qualified supervision.";
   const lit = [
     `Title code: ${titleCode}`,
     `Source list item: ${listNo}`,
     `Source: ${ORIGIN}`,
     "Reference catalogue — generic EE ideas, not an official DIT list.",
   ].join("\n");
-  return [
-    "## Problem statement",
-    problem,
-    "",
-    "## Main objective",
-    main,
-    "",
-    "## Specific objectives",
-    specific,
-    "",
-    "## Recommendations",
-    recs,
-    "",
-    "## Literature and source",
-    lit,
-  ].join("\n");
+  return buildDitStyleBrief(title, {
+    existingNotes: `## Literature and source\n${lit}`,
+    batch: BATCH,
+    institution: INSTITUTION,
+  });
 }
 
 function seed(titleCode) {
@@ -145,14 +107,14 @@ console.log("PARSED", parsed.length, "unique of", "100 numbered slots");
 
 const rows = parsed.map((it, i) => {
   const titleCode = `EE-IDEA-${String(i + 1).padStart(3, "0")}`;
-  const title = rewriteTitle(it.topic);
+  const title = toDitStyleTitle(it.topic, { original: it.topic });
   return {
     seed_key: seed(titleCode),
     batch: BATCH,
     origin_ref: `${ORIGIN}#${it.n}`,
     original_title: clean(it.topic, 400),
     title,
-    summary: clean(`Reference EE idea: ${title}.`, 500),
+    summary: ditStyleSummary(title, INSTITUTION),
     hardware: null,
     communication: DOMAIN,
     status: "available",

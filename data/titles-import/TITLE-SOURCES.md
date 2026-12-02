@@ -80,5 +80,6 @@ Root API: [https://libraryrepository.udsm.ac.tz/server/api](https://libraryrepos
 2. Prefer existing `scripts/import-*.mjs`; copy pattern from Gift DMI or IET Lucknow for new locals.
 3. For UDSM: query by `scope` UUID; filter `dc.type` and engineering keywords before upsert.
 4. After bulk import, bump guest catalogue cache in `src/lib/portal/portal-catalogue-cache.ts` (e.g. `portal-literature-guest-vNN`).
+5. To align **all** catalogue wording with DIT-style titles (no component brands in title, full briefs): `node scripts/backfill-dit-style-catalogue.mjs` (see `scripts/lib/dit-title-style.mjs`).
 
-*Last updated: 2026-12-02 (conversation handoff — UDSM Research Output link + communities saved).*
+*Last updated: 2026-12-02 (DIT-style title backfill + cache v17).*

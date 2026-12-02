@@ -9,6 +9,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { buildDitStyleBrief, ditStyleSummary, toDitStyleTitle } from "./lib/dit-title-style.mjs";
 
 const dry = process.argv.includes("--dry-run");
 const INSTITUTION = "Reference catalogue (Creativity Think Gadag EE)";
@@ -108,23 +109,6 @@ function parseBlob(text) {
   return items;
 }
 
-function rewriteTitle(raw) {
-  let t = clean(raw, 280);
-  t = t
-    .replace(/\bGSM\b/g, "cellular SMS")
-    .replace(/\bIOT\b/gi, "internet-linked")
-    .replace(/\bIoT\b/g, "internet-linked")
-    .replace(/\bAPFC\b/g, "automatic power factor correction (APFC)")
-    .replace(/\bBLDC\b/g, "brushless DC")
-    .replace(/\bDTMF\b/g, "DTMF (phone-tone)")
-    .replace(/\b8051\b/g, "8051 microcontroller")
-    .replace(/\bPIC\b/g, "PIC")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (t.length > 10) t = t.charAt(0).toUpperCase() + t.slice(1);
-  return t;
-}
-
 function buildNotes({ titleCode, title, ct }) {
   const lit = [
     `Title code: ${titleCode}`,
@@ -132,22 +116,11 @@ function buildNotes({ titleCode, title, ct }) {
     `Source: ${ORIGIN}`,
     "India (Gadag) vendor catalogue — reference only; rewrite for your institute.",
   ].join("\n");
-  return [
-    "## Problem statement",
-    `Reference topic CT ${ct}: ${title}. Reframe for a local final-year prototype.`,
-    "",
-    "## Main objective",
-    `Design and demonstrate ${title.toLowerCase()} with clear tests and documentation.`,
-    "",
-    "## Specific objectives",
-    "1. Literature review and safety constraints.\n2. Hardware/software specification.\n3. Prototype build and integration.\n4. Results, limits, and recommendations.",
-    "",
-    "## Recommendations",
-    "Not an official DIT/DMI list; adapt scope to campus resources.",
-    "",
-    "## Literature and source",
-    lit,
-  ].join("\n");
+  return buildDitStyleBrief(title, {
+    existingNotes: `## Literature and source\n${lit}`,
+    batch: BATCH,
+    institution: INSTITUTION,
+  });
 }
 
 function seedKey(ct, title) {
@@ -181,14 +154,14 @@ console.log("CT_entries", parsed.length, "unique_topics", unique.length);
 
 const rows = unique.map((it, i) => {
   const titleCode = `CT-REF-${String(i + 1).padStart(3, "0")}`;
-  const title = rewriteTitle(it.topic);
+  const title = toDitStyleTitle(it.topic, { original: it.topic });
   return {
     seed_key: seedKey(it.ct, it.topic),
     batch: BATCH,
     origin_ref: `${ORIGIN}#CT-${it.ct}`,
     original_title: clean(it.topic, 400),
     title,
-    summary: clean(`Reference EEE project (CT ${it.ct}): ${title}.`, 500),
+    summary: ditStyleSummary(title, INSTITUTION),
     hardware: null,
     communication: DOMAIN,
     status: "available",

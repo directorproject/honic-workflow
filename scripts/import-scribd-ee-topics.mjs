@@ -9,6 +9,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { buildDitStyleBrief, ditStyleSummary, toDitStyleTitle } from "./lib/dit-title-style.mjs";
 
 const dry = process.argv.includes("--dry-run");
 const INSTITUTION = "Reference catalogue (Scribd EE project list)";
@@ -109,69 +110,18 @@ function parseRawFile() {
   return unique;
 }
 
-function rewriteTitle(raw) {
-  let t = clean(raw, 280);
-  t = t
-    .replace(/\bIOT\s+BASED\b/gi, "Internet-linked")
-    .replace(/\bIoT\s+BASED\b/gi, "Internet-linked")
-    .replace(/\bIOT\s+BASE\b/gi, "Internet-linked")
-    .replace(/\bIOT\b/gi, "internet-linked sensing")
-    .replace(/\bIoT\b/g, "internet-linked sensing")
-    .replace(/\bGSM\b/g, "cellular SMS")
-    .replace(/\bGPS\b/g, "satellite position")
-    .replace(/\bRFID\b/g, "contactless ID")
-    .replace(/\bArduino\b/gi, "microcontroller board")
-    .replace(/\bANDROID PHONE\b/gi, "Android phone")
-    .replace(/\bSMS\b/g, "text message")
-    .replace(/\bUAV\b/g, "small drone")
-    .replace(/\bDEAF AND DUMB\b/gi, "users with hearing and speech difficulties")
-    .replace(/\bFUELESS\b/gi, "fuel-less")
-    .replace(/\bCOSNTRUCTION\b/gi, "construction")
-    .replace(/\bIMPLEMENTATIN\b/gi, "implementation")
-    .replace(/\bSYTEM\b/gi, "system")
-    .replace(/\bTRANSMETTER\b/gi, "transmitter")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  // Keep readable catalogue line; only shorten redundant openers slightly
-  t = t.replace(/^THE\s+DESIGN AND IMPLEMENTATION OF\s+/i, "");
-  if (t.length > 10) t = t.charAt(0).toUpperCase() + t.slice(1);
-  return t.slice(0, 280);
-}
-
 function buildNotes({ titleCode, title, raw }) {
-  const problem = `Many sites still handle ${title.toLowerCase()} with manual checks or disconnected tools. This reference topic from the Scribd EE project list can be reframed for a Tanzanian institute prototype.`;
-  const main = `To design, implement, and evaluate ${title} as a working student prototype with clear objectives and test results.`;
-  const specific = [
-    "1. Review related systems and safety standards for this theme.",
-    "2. Specify sensors, power, communication, and user interfaces.",
-    "3. Build and integrate a prototype for the main use case.",
-    "4. Test performance, document limits, and recommend improvements.",
-  ].join("\n");
-  const recs =
-    "Use locally available parts, keep a test log, and adapt the original Scribd wording to your campus problem statement before title registration.";
   const lit = [
     `Title code: ${titleCode}`,
     `Source: ${ORIGIN}`,
     `Original list line (names removed): ${raw}`,
     "Reference catalogue — not a DIT Tanzania official list; rewrite for your cohort.",
   ].join("\n");
-  return [
-    "## Problem statement",
-    problem,
-    "",
-    "## Main objective",
-    main,
-    "",
-    "## Specific objectives",
-    specific,
-    "",
-    "## Recommendations",
-    recs,
-    "",
-    "## Literature and source",
-    lit,
-  ].join("\n");
+  return buildDitStyleBrief(title, {
+    existingNotes: `## Literature and source\n${lit}`,
+    batch: BATCH,
+    institution: INSTITUTION,
+  });
 }
 
 function seed(titleCode) {
@@ -181,11 +131,8 @@ function seed(titleCode) {
 const raws = parseRawFile();
 const rows = raws.map((raw, i) => {
   const titleCode = `SCRIBD-EE-${String(i + 1).padStart(3, "0")}`;
-  const title = rewriteTitle(raw);
-  const summary = clean(
-    `Reference EE project: ${title}. Adapt the problem and hardware to your institution before you register the title.`,
-    500,
-  );
+  const title = toDitStyleTitle(raw, { original: raw });
+  const summary = ditStyleSummary(title, INSTITUTION);
   return {
     seed_key: seed(titleCode),
     batch: BATCH,
