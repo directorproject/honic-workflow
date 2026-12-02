@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { portalSignOutAction } from "@/app/portal/auth-actions";
@@ -123,6 +123,7 @@ function TitlesFrameBody({
   deskExpiresAt = null,
   deskPlan = null,
   catalogueTools = false,
+  siteSummary,
   children,
 }: {
   items: ReviewItem[];
@@ -140,6 +141,8 @@ function TitlesFrameBody({
   deskPlan?: string | null;
   /** Year / department / institution filters at the top of the titles side nav. */
   catalogueTools?: boolean;
+  /** Header count + year range when `items` is left empty to keep the page light (title page). */
+  siteSummary?: { count: number; years: string };
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -271,7 +274,7 @@ function TitlesFrameBody({
           : group,
       ])
     : [];
-  const siteYears = yearFromTo(items);
+  const siteYears = siteSummary?.years ?? yearFromTo(items);
   const completedCount = matched.filter((item) => isFinalYearCatalogueItem(item)).length;
   const proposalCount = matched.filter((item) => !isFinalYearCatalogueItem(item)).length;
 
@@ -408,7 +411,7 @@ function TitlesFrameBody({
   ) : null;
 
   /** Guests see a preview slice in the list; headline always shows full catalogue size. */
-  const siteTitleCount = guest && guestTotalCount != null ? guestTotalCount : items.length;
+  const siteTitleCount = siteSummary?.count ?? (guest && guestTotalCount != null ? guestTotalCount : items.length);
 
   const titleBand = (
     <div className="flex min-h-[3.6rem] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:h-[4.25rem] sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-0">
@@ -1247,6 +1250,7 @@ function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<stri
           <p className="text-dash-foreground mt-2 text-base leading-snug font-semibold break-words sm:text-lg">
             <Link href={titleDetailHref(item.id, listFilters)} className="hover:underline">
               {item.title}
+              <PendingDot />
             </Link>
           </p>
           <p className="text-dash-muted-foreground mt-1 text-xs break-words">
@@ -1301,7 +1305,7 @@ function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<stri
             href={titleDetailHref(item.id, listFilters)}
             className="bg-dash-accent text-white dark:text-slate-950 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition hover:opacity-90"
           >
-            Select
+            <PendingLabel label="Select" busy="Opening…" />
           </Link>
           <button
             type="button"
@@ -1314,6 +1318,32 @@ function TitleRow({ item, courseName }: { item: ReviewItem; courseName: Map<stri
         </div>
       </div>
     </li>
+  );
+}
+
+/** Inside a Link: swaps the label for a spinner while that link is opening. */
+function PendingLabel({ label, busy }: { label: string; busy: string }) {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span className="inline-flex items-center gap-2" role="status">
+      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />
+      {busy}
+    </span>
+  ) : (
+    <>{label}</>
+  );
+}
+
+/** Small spinner after a title link while it opens (fixed size, no layout shift). */
+function PendingDot() {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      aria-hidden
+      className={`border-dash-accent ml-2 inline-block h-3.5 w-3.5 rounded-full border-2 border-t-transparent align-middle transition-opacity ${
+        pending ? "animate-spin opacity-100" : "opacity-0"
+      }`}
+    />
   );
 }
 

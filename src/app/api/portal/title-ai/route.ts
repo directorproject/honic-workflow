@@ -12,6 +12,7 @@ import {
   hashIp,
   helpWithTitle,
   matchTitles,
+  partsPlan,
   refundAiAllowance,
   takeAiAllowance,
   takeGuestAllowance,
@@ -27,6 +28,16 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const GUEST_COOKIE = "nx_ai_g";
+
+function guestCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 365,
+    path: "/",
+  };
+}
 
 function fail(message: string, status: number, extra: Record<string, unknown> = {}) {
   return NextResponse.json({ ok: false, message, ...extra }, { status });
@@ -110,6 +121,16 @@ export async function POST(request: NextRequest) {
         return fail("This title is not available.", 404);
       }
       const brief = await loadTitleBriefFields(db, item.id).catch(() => null);
+      if (mode === "parts") {
+        const plan = await partsPlan(item, brief, courseName(item.courseCode));
+        if (!plan.ok) {
+          await refund();
+          return fail(plan.error, 502);
+        }
+        const response = NextResponse.json({ ok: true, parts: plan.plan, left, limit, guest });
+        if (newGuestId) response.cookies.set(GUEST_COOKIE, newGuestId, guestCookieOptions());
+        return response;
+      }
       const res = await helpWithTitle(item, brief, mode, text, courseName(item.courseCode));
       if (!res.ok) {
         await refund();
@@ -119,13 +140,7 @@ export async function POST(request: NextRequest) {
     }
     const response = NextResponse.json({ ok: true, ...payload, left, limit, guest });
     if (newGuestId) {
-      response.cookies.set(GUEST_COOKIE, newGuestId, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        maxAge: 60 * 60 * 24 * 365,
-        path: "/",
-      });
+      response.cookies.set(GUEST_COOKIE, newGuestId, guestCookieOptions());
     }
     return response;
   } catch {

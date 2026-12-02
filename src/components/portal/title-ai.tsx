@@ -16,12 +16,25 @@ type Pick = {
   courseCode: string | null;
   yearLabel: string;
 };
+type PartsPlan = {
+  difficulty: "Easy" | "Medium" | "Hard";
+  difficultyWhy: string;
+  weeks: string;
+  costMin: number | null;
+  costMax: number | null;
+  parts: { name: string; purpose: string; tsh: number | null }[];
+  software: string[];
+  skills: string[];
+  tip: string;
+};
+
 type AiResponse = {
   ok: boolean;
   message?: string;
   intro?: string;
   picks?: Pick[];
   answer?: string;
+  parts?: PartsPlan;
   left?: number;
   limit?: number;
   guest?: boolean;
@@ -345,13 +358,19 @@ export function TitleAiSearch({
   );
 }
 
-const QUICK: { mode: "explain" | "mine" | "parts" | "panel"; label: string }[] =
-  [
-    { mode: "explain", label: "Explain simply" },
-    { mode: "mine", label: "How do I make it mine?" },
-    { mode: "parts", label: "Parts and difficulty" },
-    { mode: "panel", label: "What will the panel ask?" },
-  ];
+/** Frequently asked questions shown on every title. "ask" entries send a preset question. */
+const QUICK: { key: string; mode: "explain" | "mine" | "parts" | "panel" | "ask"; label: string; text?: string }[] = [
+  { key: "explain", mode: "explain", label: "What is this project about?" },
+  { key: "mine", mode: "mine", label: "How do I make it mine?" },
+  { key: "parts", mode: "parts", label: "What do I need, how much, how hard?" },
+  { key: "panel", mode: "panel", label: "What will the panel ask?" },
+  {
+    key: "plan",
+    mode: "ask",
+    label: "Which plan is best for me?",
+    text: "Which Honic plan or payment is best for me for this title? Compare the options honestly and briefly.",
+  },
+];
 
 /** Title page: quick AI help about this one title. */
 export function TitleAiHelp({
@@ -361,6 +380,7 @@ export function TitleAiHelp({
   isMine = false,
   isHidden = false,
   canChoose = true,
+  freeHides = 0,
 }: {
   titleId: string;
   guest: boolean;
@@ -368,6 +388,8 @@ export function TitleAiHelp({
   isMine?: boolean;
   isHidden?: boolean;
   canChoose?: boolean;
+  /** Free hides left on the plan + banked hide credits. */
+  freeHides?: number;
 }) {
   const [showMine, setShowMine] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -403,10 +425,11 @@ export function TitleAiHelp({
           <LeftNote data={data} />
         )}
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <p className="text-dash-muted-foreground mt-3 text-[11px] font-semibold tracking-[0.14em] uppercase">Frequently asked</p>
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {QUICK.map((q) => (
           <button
-            key={q.mode}
+            key={q.key}
             type="button"
             disabled={Boolean(busy)}
             onClick={() => {
@@ -417,16 +440,17 @@ export function TitleAiHelp({
                 setShowMine(true);
                 return;
               }
-              void run(q.mode, q.label);
+              void run(q.mode, q.label, q.text ?? "");
             }}
             aria-pressed={heading === q.label && (Boolean(data?.ok) || (q.mode === "mine" && showMine))}
-            className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors disabled:opacity-60 sm:text-sm ${
+            className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors disabled:opacity-60 ${
               heading === q.label && (data?.ok || (q.mode === "mine" && showMine))
                 ? "border-dash-accent bg-dash-accent/15 text-dash-foreground"
                 : "border-dash-border text-dash-foreground hover:bg-dash-muted"
             }`}
           >
-            {busy === q.mode ? "Thinking…" : q.label}
+            <span>{busy === q.mode && (q.mode !== "ask" || heading === q.label) ? "Thinking…" : q.label}</span>
+            <span aria-hidden className="text-dash-accent shrink-0">→</span>
           </button>
         ))}
       </div>
@@ -463,6 +487,8 @@ export function TitleAiHelp({
           isMine={isMine}
           isHidden={isHidden}
           canChoose={canChoose}
+          freeHides={freeHides}
+          onMakeYours={() => startMakeYours(titleId)}
           onIdeas={() => void run("mine", "Ideas to change it so it is your own work")}
         />
       ) : busy ? (
@@ -474,6 +500,14 @@ export function TitleAiHelp({
         </p>
       ) : data && !data.ok ? (
         <ErrorLine data={data} next={next} />
+      ) : data?.ok && data.parts ? (
+        <div className="border-dash-border mt-4 border-t pt-4" aria-live="polite">
+          <PartsCard plan={data.parts} />
+          <p className="text-dash-muted-foreground mt-3 text-xs">
+            Prices are rough Tanzanian estimates (Kariakoo / online shops). Check before you buy. {DISCLAIMER}
+          </p>
+          {data.guest ? <AccountAsk next={next} /> : null}
+        </div>
       ) : data?.ok && data.answer ? (
         <div
           className="border-dash-border mt-4 border-t pt-4"
@@ -495,11 +529,9 @@ export function TitleAiHelp({
 
 const tsh = (n: number) => `TSh ${n.toLocaleString("en-TZ")}`;
 
-/** Scrolls to the visible Select / pay panel on the title page. */
-function goToMakeYours() {
-  const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-make-yours]"));
-  const visible = panels.find((el) => el.offsetParent !== null) ?? panels[0];
-  visible?.scrollIntoView({ behavior: "smooth", block: "start" });
+/** Opens the pay form (or claims a free hide) in the title page's Select panel. */
+function startMakeYours(titleId: string) {
+  window.dispatchEvent(new CustomEvent("nexis:make-yours", { detail: { titleId } }));
 }
 
 /** "How do I make it mine?" — owning a title on Honic means paying to hide it from classmates. */
@@ -509,6 +541,8 @@ function MakeItYours({
   isMine,
   isHidden,
   canChoose,
+  freeHides,
+  onMakeYours,
   onIdeas,
 }: {
   guest: boolean;
@@ -516,6 +550,8 @@ function MakeItYours({
   isMine: boolean;
   isHidden: boolean;
   canChoose: boolean;
+  freeHides: number;
+  onMakeYours: () => void;
   onIdeas: () => void;
 }) {
   if (isHidden) {
@@ -570,10 +606,10 @@ function MakeItYours({
         ) : canChoose ? (
           <button
             type="button"
-            onClick={goToMakeYours}
+            onClick={onMakeYours}
             className="bg-dash-accent inline-flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 dark:text-slate-950"
           >
-            Make it yours · {tsh(EXTRA_TITLE_HIDE_FEE_TSH)}
+            {freeHides > 0 ? "Make it yours · free on your plan" : `Make it yours · ${tsh(EXTRA_TITLE_HIDE_FEE_TSH)}`}
           </button>
         ) : (
           <p className="text-dash-muted-foreground text-sm">This title cannot be taken for your group.</p>
@@ -586,6 +622,87 @@ function MakeItYours({
           <SparkIcon className="text-dash-accent h-4 w-4" /> Ideas to change it
         </button>
       </div>
+    </div>
+  );
+}
+
+function money(n: number | null): string {
+  return n == null ? "—" : `TSh ${n.toLocaleString("en-TZ")}`;
+}
+
+/** "What do I need, how much, how hard?" — difficulty, time, cost, then the parts list. */
+function PartsCard({ plan }: { plan: PartsPlan }) {
+  const level = plan.difficulty === "Easy" ? 1 : plan.difficulty === "Hard" ? 3 : 2;
+  const cost =
+    plan.costMin && plan.costMax && plan.costMin !== plan.costMax
+      ? `${money(plan.costMin)} – ${(plan.costMax).toLocaleString("en-TZ")}`
+      : money(plan.costMax ?? plan.costMin);
+  return (
+    <div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <div className="border-dash-border rounded-xl border p-3">
+          <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-wide uppercase">Difficulty</p>
+          <p className="text-dash-foreground mt-1 flex items-center gap-2 text-base font-bold">
+            {plan.difficulty}
+            <span className="inline-flex gap-1" aria-hidden>
+              {[1, 2, 3].map((i) => (
+                <span key={i} className={`h-2 w-4 rounded-full ${i <= level ? "bg-dash-accent" : "bg-dash-muted"}`} />
+              ))}
+            </span>
+          </p>
+          {plan.difficultyWhy ? <p className="text-dash-muted-foreground mt-1 text-xs leading-relaxed">{plan.difficultyWhy}</p> : null}
+        </div>
+        <div className="border-dash-border rounded-xl border p-3">
+          <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-wide uppercase">Build time</p>
+          <p className="text-dash-foreground mt-1 text-base font-bold">{plan.weeks ? `${plan.weeks} weeks` : "—"}</p>
+        </div>
+        <div className="border-dash-accent/40 bg-dash-accent/10 rounded-xl border p-3">
+          <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-wide uppercase">Parts cost (estimate)</p>
+          <p className="text-dash-foreground mt-1 text-base font-bold tabular-nums">{cost}</p>
+        </div>
+      </div>
+
+      <p className="text-dash-foreground mt-4 text-sm font-semibold">Main parts</p>
+      <ul className="border-dash-border mt-2 divide-y divide-[var(--dash-border)] rounded-xl border">
+        {plan.parts.map((part) => (
+          <li key={part.name} className="flex items-start justify-between gap-3 px-3 py-2.5">
+            <div className="min-w-0">
+              <p className="text-dash-foreground text-sm font-semibold">{part.name}</p>
+              {part.purpose ? <p className="text-dash-muted-foreground text-xs leading-relaxed">{part.purpose}</p> : null}
+            </div>
+            <span className="text-dash-foreground shrink-0 text-sm font-semibold tabular-nums">{part.tsh ? money(part.tsh) : ""}</span>
+          </li>
+        ))}
+      </ul>
+
+      {plan.software.length || plan.skills.length ? (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {[
+            ["Software", plan.software],
+            ["Skills you need", plan.skills],
+          ].map(([label, list]) =>
+            (list as string[]).length ? (
+              <div key={label as string}>
+                <p className="text-dash-foreground text-sm font-semibold">{label as string}</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {(list as string[]).map((x) => (
+                    <span key={x} className="bg-dash-muted text-dash-foreground rounded-md px-2 py-0.5 text-xs font-medium">
+                      {x}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null,
+          )}
+        </div>
+      ) : null}
+
+      {plan.tip ? (
+        <p className="border-dash-border text-dash-foreground mt-4 rounded-xl border border-dashed px-3 py-2.5 text-sm">
+          <span className="text-dash-accent font-semibold">Tip: </span>
+          {plan.tip}
+        </p>
+      ) : null}
     </div>
   );
 }

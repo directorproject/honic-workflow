@@ -149,23 +149,24 @@ export default async function PortalTitlePage(props: {
     typeof search.notice === "string" ? search.notice : Array.isArray(search.notice) ? search.notice[0] : undefined;
   const notice = noticeKey ? NOTICES[noticeKey] : null;
   const target = item ? titleTarget(item) : null;
-  const claims = target ? await claimsForTarget(db, target.kind, target.id) : [];
-  const confirmed = claims.filter((claim) => claim.status === "confirmed");
-  const mineClaim =
-    !guest && !state.isStaff && user ? confirmed.find((claim) => claim.requesterId === user.id) ?? null : null;
-  const ownerId = confirmed[0]?.requesterId ?? null;
-
-  const [documents, canViewDocuments] = await Promise.all([
-    confirmed.length ? publishedDocuments(db, confirmed.map((claim) => claim.id)) : Promise.resolve([]),
+  // Claims and plan/document access don't depend on each other: load them together.
+  const [claims, planDocumentAccess] = await Promise.all([
+    target ? claimsForTarget(db, target.kind, target.id) : Promise.resolve([]),
     !guest && user
       ? hasProjectDocumentsAccess(db, {
           userId: user.id,
           deskExpiresAt: profile?.deskExpiresAt ?? null,
           isStaff: state.isStaff,
-          isDocumentOwner: Boolean(mineClaim),
         })
       : Promise.resolve(false),
   ]);
+  const confirmed = claims.filter((claim) => claim.status === "confirmed");
+  const mineClaim =
+    !guest && !state.isStaff && user ? confirmed.find((claim) => claim.requesterId === user.id) ?? null : null;
+  const ownerId = confirmed[0]?.requesterId ?? null;
+  // The owner of a confirmed claim can always open its documents.
+  const canViewDocuments = planDocumentAccess || Boolean(mineClaim);
+  const documents = confirmed.length ? await publishedDocuments(db, confirmed.map((claim) => claim.id)) : [];
 
   const files = documents.map((document) => ({
     id: document.id,
@@ -219,10 +220,16 @@ export default async function PortalTitlePage(props: {
     : null;
 
   const locked = guest || state.isStaff;
+  // The frame only needs the count and year range here, not every title (keeps this page light).
+  const siteSummary = {
+    count: prefetched.items.length,
+    years: catalogueYears(prefetched.items),
+  };
 
   return (
     <TitlesFrame
-      items={catalogueItems}
+      items={guest ? catalogueItems : []}
+      siteSummary={siteSummary}
       mine={guest ? [] : review.mine}
       courses={state.courses}
       studentYear={guest || state.isStaff ? null : profile?.academicYear ?? null}
@@ -461,6 +468,7 @@ function TitleDetail({
             isMine={isMine}
             isHidden={isHiddenFromPeers}
             canChoose={item.canChoose && !readOnly}
+            freeHides={(entitlement?.freeRemaining ?? 0) + (entitlement?.hideCredits ?? 0)}
           />
 
           {facts.length ? (
@@ -601,6 +609,19 @@ function TitleDetail({
       </div>
     </div>
   );
+}
+
+function catalogueYears(list: ReviewItem[]): string {
+  let start = Infinity;
+  let end = -Infinity;
+  for (const entry of list) {
+    const match = /^(20\d{2})\/(20\d{2})$/.exec(entry.yearLabel);
+    if (!match) continue;
+    start = Math.min(start, Number(match[1]));
+    end = Math.max(end, Number(match[2]));
+  }
+  if (!Number.isFinite(start)) return list.length ? "Year not recorded" : "";
+  return `from ${start} to ${end}`;
 }
 
 function titleTarget(item: ReviewItem): { kind: TitleTargetKind; id: string } {

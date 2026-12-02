@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type RefObject } from "react";
 
 import {
   portalChooseTitleAction,
@@ -15,7 +15,24 @@ import { PAYMENT_NETWORKS } from "@/lib/portal/config";
 import { EXTRA_TITLE_HIDE_FEE_TSH, HIDE_PACK_COUNT, HIDE_PACK_TSH, MAX_TITLE_CHOICES } from "@/lib/portal/title-limits";
 import { parseTitleListFilters, titleDetailHrefWithNotice } from "@/lib/portal/title-list-filters";
 
-export function TitleSelectAction({
+/** Fired by "Make it yours" buttons elsewhere on the title page (e.g. the AI card). */
+export const MAKE_YOURS_EVENT = "nexis:make-yours";
+
+type TitleSelectActionProps = Parameters<typeof TitleSelectActionInner>[0] extends infer P
+  ? Omit<P, "hostRef">
+  : never;
+
+export function TitleSelectAction(props: TitleSelectActionProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={hostRef}>
+      <TitleSelectActionInner {...props} hostRef={hostRef} />
+    </div>
+  );
+}
+
+function TitleSelectActionInner({
+  hostRef,
   proposalId,
   canChoose,
   isMine,
@@ -42,6 +59,7 @@ export function TitleSelectAction({
   freeRemaining?: number;
   hideCredits?: number;
   phone?: string;
+  hostRef: RefObject<HTMLDivElement | null>;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -60,6 +78,25 @@ export function TitleSelectAction({
     setPayStatus(null);
     setError(null);
   }
+
+  // "Make it yours" from another card: only the visible copy of this panel (phone vs desktop) acts.
+  useEffect(() => {
+    const onMakeYours = (event: Event) => {
+      const host = hostRef.current;
+      if (!host || host.offsetParent === null) return;
+      if ((event as CustomEvent<{ titleId?: string }>).detail?.titleId !== proposalId) return;
+      host.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (readOnly || (isMine && isHiddenFromPeers)) return;
+      if (canOwnFree) {
+        ownAndHideFree();
+        return;
+      }
+      openPay();
+      window.setTimeout(() => host.querySelector<HTMLInputElement>('input[name="phone"]')?.focus({ preventScroll: true }), 350);
+    };
+    window.addEventListener(MAKE_YOURS_EVENT, onMakeYours);
+    return () => window.removeEventListener(MAKE_YOURS_EVENT, onMakeYours);
+  });
 
   function ownAndHideFree() {
     setError(null);
