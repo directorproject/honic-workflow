@@ -40,7 +40,7 @@ export function openShortlistLimit(deskExpiresAt: string | null | undefined, des
 }
 
 /** Signed-in students without a plan or pass see this many titles (briefs trimmed). */
-export const FREE_TITLE_PREVIEW_LIMIT = 20;
+export const FREE_TITLE_PREVIEW_LIMIT = 10;
 
 /** Ids a signed-in student without a plan or pass may open: the first titles plus their own shortlist. */
 export function freePreviewIds(items: { id: string }[], mineIds: string[]): Set<string> {

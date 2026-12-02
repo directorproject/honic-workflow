@@ -1068,7 +1068,7 @@ function GuestTitlesBanner({ shown, total, free = false }: { shown: number; tota
             <p className="text-dash-muted-foreground mt-0.5 text-sm">
               {free
                 ? `Open the other ${more.toLocaleString("en-TZ")} with the starter pass: ${pass} for ${STARTER_PASS_DAYS} days.`
-                : `Create a free account to see more. The starter pass (${pass}) opens all of them.`}
+                : `Create a free account to shortlist. The starter pass (${pass}) opens all of them.`}
             </p>
           ) : null}
           <div className="bg-dash-muted mt-3 h-1.5 w-full max-w-sm overflow-hidden rounded-full" aria-hidden>
@@ -1166,7 +1166,7 @@ function GuestUnlockCard({ shown, total, free = false }: { shown: number; total:
           </Link>
         </div>
         <p className="text-dash-muted-foreground mt-3 text-xs">
-          {free ? "Once per account. After that, plans from TSh 3,000 a month." : "Free to join. A free account shows 20 titles."}
+          {free ? "Once per account. After that, plans from TSh 3,000 a month." : "Free to join. A free account lets you shortlist titles."}
         </p>
       </div>
     </div>

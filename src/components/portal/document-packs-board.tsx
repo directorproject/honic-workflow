@@ -431,7 +431,7 @@ function FreePlanCard({ active }: { active: boolean }) {
     >
       <FeatureList
         items={[
-          "See 20 titles with short write-ups",
+          "See 10 titles with short write-ups",
           "Shortlist up to 3 titles for 7 days",
           "Peer help and Help desk",
           "Pay per hide when you want a title",
