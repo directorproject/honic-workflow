@@ -535,7 +535,7 @@ function TitlesFrameBody({
 
   return (
     <FrameContext.Provider value={frame}>
-    <div className="bg-dash-canvas text-dash-foreground min-h-screen overflow-x-hidden">
+    <div className="bg-dash-canvas text-dash-foreground min-h-screen overflow-x-clip">
       <button
         type="button"
         aria-label="Close menu"

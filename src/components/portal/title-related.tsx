@@ -57,7 +57,10 @@ export function TitleRelated({
     <section id="more" className={`${portalTitleSectionScrollMt} ${className ?? "mt-10"}`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-dash-foreground text-sm font-semibold">Related titles</h2>
+          <h2 className="text-dash-foreground flex items-center gap-2 text-base font-semibold">
+            <span aria-hidden className="bg-dash-accent h-4 w-1 rounded-full" />
+            Related titles
+          </h2>
           <p className="text-dash-muted-foreground mt-1 text-xs">Continue from nearby final year titles.</p>
         </div>
         {current.href ? (
@@ -67,7 +70,7 @@ export function TitleRelated({
         ) : null}
       </div>
 
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+      <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((tab) => {
           const on = tab.id === active;
           return (
@@ -75,8 +78,8 @@ export function TitleRelated({
               key={tab.id}
               type="button"
               onClick={() => setActive(tab.id)}
-              className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                on ? "border-dash-foreground bg-dash-foreground text-dash-card" : "border-dash-border text-dash-muted-foreground"
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                on ? "border-dash-accent bg-dash-accent/15 text-dash-foreground" : "border-dash-border text-dash-muted-foreground"
               }`}
             >
               {tab.label}
@@ -87,19 +90,24 @@ export function TitleRelated({
       </div>
 
       {current.items.length ? (
-        <ul className="border-dash-border mt-4 divide-y border-t">
+        <ul className="mt-3 grid gap-2">
           {current.items.map((entry) => (
-            <li key={entry.id} className="py-3">
+            <li key={entry.id}>
               <Link
                 href={filters ? titleDetailHref(entry.id, filters) : `/portal/titles/${encodeURIComponent(entry.id)}`}
-                className="text-dash-foreground block text-sm leading-snug font-medium hover:underline"
+                className="border-dash-border hover:bg-dash-muted active:bg-dash-muted flex items-center gap-3 rounded-xl border px-3.5 py-3"
               >
-                {entry.title}
+                <span className="min-w-0 flex-1">
+                  <span className="text-dash-foreground line-clamp-2 text-sm leading-snug font-medium">{entry.title}</span>
+                  <span className="text-dash-muted-foreground mt-1 block text-xs">
+                    {entry.yearLabel}
+                    {entry.courseCode ? ` · ${entry.courseCode}` : ""}
+                  </span>
+                </span>
+                <span aria-hidden className="text-dash-accent shrink-0">
+                  →
+                </span>
               </Link>
-              <p className="text-dash-muted-foreground mt-1 text-[11px] uppercase tracking-wide">
-                {entry.yearLabel}
-                {entry.courseCode ? ` · ${entry.courseCode}` : ""}
-              </p>
             </li>
           ))}
         </ul>

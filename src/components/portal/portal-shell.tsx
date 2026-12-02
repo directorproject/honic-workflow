@@ -189,7 +189,7 @@ export function PortalShell({
   const navId = mode === "supervisor" ? "supervisor-side-nav" : "portal-home-side-nav";
 
   return (
-    <div className="bg-dash-canvas text-dash-foreground min-h-screen overflow-x-hidden">
+    <div className="bg-dash-canvas text-dash-foreground min-h-screen overflow-x-clip">
       {drawer ? (
         <button
           type="button"

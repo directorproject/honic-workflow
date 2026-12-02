@@ -367,7 +367,8 @@ function TitleDetail({
   const jumps: [string, string][] = [
     ["#ai", "Ask AI"],
     ["#details", "Details"],
-    ["#brief", "Problem & objectives"],
+    ["#brief", "Problem"],
+    ["#objectives", "Objectives"],
     ["#recommendations", "Recommendations"],
     ["#references", "References"],
     ...(item.hardware ? [["#hardware", "Hardware"] as [string, string]] : []),
@@ -412,6 +413,29 @@ function TitleDetail({
       <LinkifiedText text={text} />
     </ExpandableText>
   );
+  // "1. …" / "- …" lines read better as a numbered list on a phone than as a text block.
+  const listBlock = (text: string) => {
+    const lines = text
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const marker = /^(\d{1,2}[.)]|[-•*])\s+/;
+    if (lines.length < 2 || lines.filter((line) => marker.test(line)).length < lines.length - 1) return textBlock(text);
+    return (
+      <ol className="grid gap-2">
+        {lines.map((line, i) => (
+          <li key={i} className="bg-dash-muted/50 flex gap-3 rounded-xl px-3 py-2.5">
+            <span className="bg-dash-accent/15 text-dash-accent mt-px inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums">
+              {i + 1}
+            </span>
+            <span className="text-dash-foreground min-w-0 text-[15px] leading-6 break-words sm:text-sm">
+              <LinkifiedText text={line.replace(marker, "")} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    );
+  };
 
   return (
     <div className="w-full min-w-0 pb-8">
@@ -467,14 +491,14 @@ function TitleDetail({
             </div>
           </header>
 
+          <TitleJumpNav jumps={jumps} />
+
           {/* Make it yours (phone / tablet). Desktop shows it in the side column. */}
           {guestView ? null : (
             <section data-make-yours aria-label="Make this title yours" className={`${card} scroll-mt-28 xl:hidden`}>
               {selectPanel}
             </section>
           )}
-
-          <TitleJumpNav jumps={jumps} />
 
           <TitleAiHelp
             titleId={item.id}
@@ -491,18 +515,21 @@ function TitleDetail({
               <h2 className={h2}>
                 {bar}Details
               </h2>
-              <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <dl className="border-dash-border mt-2 divide-y sm:grid sm:grid-cols-2 sm:gap-x-6 sm:divide-y-0">
                 {quickFacts.map(([label, value]) => (
-                  <div key={label} className={`bg-dash-muted/60 min-w-0 rounded-xl px-3 py-2.5 ${label === "Institution" || label === "Group" ? "col-span-2 sm:col-span-1" : ""}`}>
-                    <dt className="text-dash-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{label}</dt>
-                    <dd className="text-dash-foreground mt-0.5 text-sm leading-snug font-medium break-words">{value}</dd>
+                  <div
+                    key={label}
+                    className="border-dash-border flex min-w-0 items-baseline justify-between gap-4 py-2.5 sm:border-b"
+                  >
+                    <dt className="text-dash-muted-foreground shrink-0 text-[13px] sm:text-xs">{label}</dt>
+                    <dd className="text-dash-foreground min-w-0 text-right text-sm leading-snug font-medium break-words">{value}</dd>
                   </div>
                 ))}
               </dl>
             </section>
           ) : null}
 
-          <section id="brief" className={`${card} space-y-6`}>
+          <section id="brief" className={`${card} space-y-4`}>
             {showTemporaryBriefReplace ? <TitleBriefReplacePanel routeId={routeId} /> : null}
             <div>
               <h2 className={h2}>
@@ -512,27 +539,25 @@ function TitleDetail({
                 {textBlock(item.problemStatement ?? (item.summary ? item.summary : "No problem statement was found in the source document yet."))}
               </div>
             </div>
-            <div className="border-dash-border border-t pt-5">
-              <h2 className={h2}>
-                {bar}Main objective
-              </h2>
-              <div className="mt-2.5">{textBlock(item.objectives ?? "No main objective was found in the source document yet.")}</div>
+          </section>
+
+          <section id="objectives" className={card}>
+            <h2 className={h2}>
+              {bar}Objectives
+            </h2>
+            <div className="bg-dash-accent/10 border-dash-accent/30 mt-3 rounded-xl border px-3.5 py-3">
+              <p className="text-dash-accent text-[11px] font-bold tracking-wide uppercase">Main objective</p>
+              <div className="mt-1">{textBlock(item.objectives ?? "No main objective was found in the source document yet.")}</div>
             </div>
-            <div className="border-dash-border border-t pt-5">
-              <h2 className={h2}>
-                {bar}Specific objectives
-              </h2>
-              <div className="mt-2.5">
-                {textBlock(item.specificObjectives ?? "No specific objectives were found in the source document yet.")}
-              </div>
-            </div>
+            <p className="text-dash-muted-foreground mt-4 mb-2 text-[11px] font-bold tracking-wide uppercase">Specific objectives</p>
+            {listBlock(item.specificObjectives ?? "No specific objectives were found in the source document yet.")}
           </section>
 
           <section id="recommendations" className={card}>
             <h2 className={h2}>
               {bar}Recommendations
             </h2>
-            <div className="mt-2.5">{textBlock(item.limitations ?? "No recommendations section was found in the source document yet.")}</div>
+            <div className="mt-2.5">{listBlock(item.limitations ?? "No recommendations section was found in the source document yet.")}</div>
           </section>
 
           <section id="references" className={card}>
@@ -540,7 +565,7 @@ function TitleDetail({
               {bar}References
             </h2>
             <p className="text-dash-muted-foreground mt-1 text-xs">Up to 5 from the source report. Open the full document for the complete list.</p>
-            <div className="mt-2.5">{textBlock(item.references ?? "No references were found in the source document yet.")}</div>
+            <div className="mt-2.5">{listBlock(item.references ?? "No references were found in the source document yet.")}</div>
           </section>
 
           {item.hardware ? (
@@ -618,7 +643,7 @@ function TitleDetail({
           <div data-make-yours className="border-dash-border bg-dash-card hidden scroll-mt-28 rounded-2xl border p-5 xl:block">
             {selectPanel}
           </div>
-          <TitleRelated item={item} related={related} listFilters={listFilters} className="mt-0" />
+          <TitleRelated item={item} related={related} listFilters={listFilters} className="border-dash-border bg-dash-card mt-0 rounded-2xl border p-4 sm:p-5" />
         </aside>
       </div>
 

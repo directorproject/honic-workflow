@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { portalFixedHeaderTop } from "@/lib/portal/fixed-header";
 
+/**
+ * Sticky section pills. Stays under the top bar while reading; the pill for the section on
+ * screen is highlighted and kept in view inside the row (the page itself is not scrolled).
+ */
 export function TitleJumpNav({ jumps }: { jumps: [string, string][] }) {
   const ids = jumps.map(([href]) => href.replace(/^#/, ""));
   const idsKey = ids.join("|");
   const [active, setActive] = useState(ids[0] ?? "details");
+  const rowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sectionIds = idsKey.split("|").filter(Boolean);
@@ -18,52 +23,76 @@ export function TitleJumpNav({ jumps }: { jumps: [string, string][] }) {
     fromHash();
     window.addEventListener("hashchange", fromHash);
 
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-    if (!sections.length) return () => window.removeEventListener("hashchange", fromHash);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        const top = visible[0]?.target;
-        if (top?.id) setActive(top.id);
-      },
-      { rootMargin: "-20% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] },
-    );
-    for (const section of sections) observer.observe(section);
+    // Active = the last section whose top has passed just below the sticky bars.
+    // Works for tall sections too (an intersection ratio never gets high on a long one).
+    let frame = 0;
+    const pick = () => {
+      frame = 0;
+      const line = Math.min(window.innerHeight * 0.35, 180);
+      let current: string | null = null;
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el || el.offsetParent === null) continue;
+        if (el.getBoundingClientRect().top <= line) current = id;
+      }
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atEnd) current = sectionIds.filter((id) => document.getElementById(id)?.offsetParent).at(-1) ?? current;
+      if (current) setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(pick);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
 
     return () => {
       window.removeEventListener("hashchange", fromHash);
-      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
     };
   }, [idsKey]);
 
+  // Keep the active pill visible in the horizontal row.
+  useEffect(() => {
+    const row = rowRef.current;
+    const pill = row?.querySelector<HTMLElement>(`[data-jump="${active}"]`);
+    if (!row || !pill) return;
+    const left = pill.offsetLeft - row.clientWidth / 2 + pill.clientWidth / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, [active]);
+
   return (
-    <div
-      className={`bg-dash-canvas/95 supports-[backdrop-filter]:bg-dash-canvas/85 sticky z-20 -mx-3 flex gap-1.5 overflow-x-auto px-3 py-2 backdrop-blur-md [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden ${portalFixedHeaderTop}`}
+    <nav
+      aria-label="Sections on this page"
+      className={`border-dash-border bg-dash-canvas/95 supports-[backdrop-filter]:bg-dash-canvas/80 sticky z-20 -mx-3 border-b backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border ${portalFixedHeaderTop}`}
     >
-      {jumps.map(([href, label]) => {
-        const id = href.replace(/^#/, "");
-        const on = active === id;
-        return (
-          <a
-            key={href}
-            href={href}
-            aria-current={on ? "true" : undefined}
-            onClick={() => setActive(id)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-              on
-                ? "border-dash-accent bg-dash-accent/15 text-dash-foreground"
-                : "border-dash-border bg-dash-card text-dash-muted-foreground hover:text-dash-foreground"
-            }`}
-          >
-            {label}
-          </a>
-        );
-      })}
-    </div>
+      <div
+        ref={rowRef}
+        className="flex gap-1.5 overflow-x-auto scroll-px-3 px-3 py-2 [scrollbar-width:none] sm:px-2 [&::-webkit-scrollbar]:hidden"
+      >
+        {jumps.map(([href, label]) => {
+          const id = href.replace(/^#/, "");
+          const on = active === id;
+          return (
+            <a
+              key={href}
+              href={href}
+              data-jump={id}
+              aria-current={on ? "true" : undefined}
+              onClick={() => setActive(id)}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors sm:text-xs ${
+                on
+                  ? "border-dash-accent bg-dash-accent/15 text-dash-foreground"
+                  : "bg-dash-card text-dash-muted-foreground hover:text-dash-foreground border-transparent"
+              }`}
+            >
+              {label}
+            </a>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
