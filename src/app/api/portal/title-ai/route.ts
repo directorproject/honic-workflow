@@ -12,6 +12,7 @@ import {
   hashIp,
   helpWithTitle,
   matchTitles,
+  panelPrep,
   partsPlan,
   refundAiAllowance,
   takeAiAllowance,
@@ -121,6 +122,16 @@ export async function POST(request: NextRequest) {
         return fail("This title is not available.", 404);
       }
       const brief = await loadTitleBriefFields(db, item.id).catch(() => null);
+      if (mode === "panel") {
+        const prep = await panelPrep(item, brief, courseName(item.courseCode));
+        if (!prep.ok) {
+          await refund();
+          return fail(prep.error, 502);
+        }
+        const response = NextResponse.json({ ok: true, panel: prep.prep, left, limit, guest });
+        if (newGuestId) response.cookies.set(GUEST_COOKIE, newGuestId, guestCookieOptions());
+        return response;
+      }
       if (mode === "parts") {
         const plan = await partsPlan(item, brief, courseName(item.courseCode));
         if (!plan.ok) {

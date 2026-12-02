@@ -43,7 +43,7 @@ export function TitleJumpNav({ jumps }: { jumps: [string, string][] }) {
 
   return (
     <div
-      className={`border-dash-border bg-dash-canvas/95 supports-[backdrop-filter]:bg-dash-canvas/85 sticky z-20 mt-5 flex flex-wrap gap-x-1 gap-y-0 border-b backdrop-blur-md ${portalFixedHeaderTop}`}
+      className={`bg-dash-canvas/95 supports-[backdrop-filter]:bg-dash-canvas/85 sticky z-20 -mx-3 flex gap-1.5 overflow-x-auto px-3 py-2 backdrop-blur-md [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden ${portalFixedHeaderTop}`}
     >
       {jumps.map(([href, label]) => {
         const id = href.replace(/^#/, "");
@@ -54,10 +54,10 @@ export function TitleJumpNav({ jumps }: { jumps: [string, string][] }) {
             href={href}
             aria-current={on ? "true" : undefined}
             onClick={() => setActive(id)}
-            className={`border-b-2 px-2 py-2 text-[11px] font-semibold whitespace-nowrap transition-colors sm:px-2.5 sm:text-xs ${
+            className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
               on
-                ? "border-dash-foreground text-dash-foreground"
-                : "text-dash-muted-foreground border-transparent hover:text-dash-foreground"
+                ? "border-dash-accent bg-dash-accent/15 text-dash-foreground"
+                : "border-dash-border bg-dash-card text-dash-muted-foreground hover:text-dash-foreground"
             }`}
           >
             {label}

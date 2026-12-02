@@ -414,7 +414,7 @@ function TitlesFrameBody({
   const siteTitleCount = siteSummary?.count ?? (guest && guestTotalCount != null ? guestTotalCount : items.length);
 
   const titleBand = (
-    <div className="flex min-h-[3.6rem] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:h-[4.25rem] sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-0">
+    <div className="flex min-h-[3.6rem] flex-nowrap items-center gap-x-2 px-3 py-2 sm:h-[4.25rem] sm:gap-4 sm:px-6 sm:py-0">
       <button
         type="button"
         className="hover:bg-dash-muted focus-visible:ring-dash-accent inline-flex shrink-0 rounded-lg p-2 focus-visible:ring-2 focus-visible:outline-none lg:hidden"
@@ -425,7 +425,7 @@ function TitlesFrameBody({
       >
         {drawer ? <SidebarCloseIcon /> : <SidebarOpenIcon />}
       </button>
-      <div className="min-w-0 flex-1 basis-[10rem]">
+      <div className="min-w-0 flex-1">
         <p className="text-dash-foreground flex flex-wrap items-baseline gap-x-2">
           <span className="text-base font-semibold tracking-tight tabular-nums sm:text-xl">
             {siteTitleCount.toLocaleString("en-TZ")}
@@ -580,13 +580,13 @@ function TitlesFrameBody({
         <div className="h-[3.6rem] shrink-0 sm:h-[4.25rem]" aria-hidden />
 
         <div className="min-w-0 flex-1 overflow-visible">
-          {guest ? (
+          {guest && catalogueTools ? (
             <div className="px-3 pt-4 sm:px-6 lg:px-8">
               <GuestTitlesBanner shown={items.length} total={guestTotalCount ?? items.length} />
             </div>
           ) : null}
           {children}
-          {guest && guestTotalCount != null && guestTotalCount > items.length ? (
+          {guest && catalogueTools && guestTotalCount != null && guestTotalCount > items.length ? (
             <GuestUnlockCard shown={items.length} total={guestTotalCount} />
           ) : null}
         </div>

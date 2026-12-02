@@ -20,6 +20,7 @@ import {
 } from "@/lib/portal/config";
 import { DESK_TRIAL_DAYS } from "@/lib/portal/desk-trial";
 import { geminiGenerate } from "@/lib/portal/gemini-client";
+import { honicStoreProducts, matchStoreProduct, HONIC_STORE_URL } from "@/lib/portal/honic-store";
 import { MAX_TITLE_CHOICES } from "@/lib/portal/title-limits";
 import type { ReviewItem, TitleBriefFields } from "@/lib/portal/title-choices";
 
@@ -264,7 +265,9 @@ export type PartsPlan = {
   weeks: string;
   costMin: number | null;
   costMax: number | null;
-  parts: { name: string; purpose: string; tsh: number | null }[];
+  parts: { name: string; purpose: string; tsh: number | null; store: { name: string; url: string } | null }[];
+  /** Honic Company Store home, for "see all parts". */
+  storeUrl: string;
   software: string[];
   skills: string[];
   tip: string;
@@ -300,7 +303,8 @@ export async function partsPlan(
   const prompt = `${BASE_RULES}
 
 Task: plan what a Tanzanian final year student needs to BUILD a working prototype of this project.
-- List 4 to 8 main hardware parts (or main components / services for a software project), each with a short purpose (max 10 words)
+- List 4 to 8 main hardware parts (or main components / services for a software project), each with a short purpose (max 10 words).
+  Name each part the way a shop lists it, with the model if common (e.g. "ESP32 development board", "DHT22 temperature sensor", "SIM800L GSM module").
   and a rough price in TSh for one unit bought in Tanzania (Kariakoo shops or local online sellers). Use null if you cannot estimate.
   Typical prices: Arduino Uno ~TSh 25,000; ESP32 ~TSh 20,000; GSM SIM800L ~TSh 18,000; small sensor ~TSh 5,000–25,000;
   20W solar panel ~TSh 45,000; 12V 7Ah battery ~TSh 35,000; relay module ~TSh 6,000; LCD 16x2 ~TSh 10,000.
@@ -309,7 +313,7 @@ Task: plan what a Tanzanian final year student needs to BUILD a working prototyp
 - "difficulty": Easy, Medium or Hard for a final year student, with a one-line honest reason.
 - "weeks": realistic build time as a range, e.g. "8–10".
 - "costMin"/"costMax": total prototype cost range in TSh (parts only).
-- "tip": one practical line to save money or reduce risk.
+- "tip": one practical line to save money or reduce risk. Many common parts are sold at Honic Company Store (honiccompanystore.com); you may suggest checking it.
 Return JSON only:
 {"difficulty":"Easy|Medium|Hard","difficultyWhy":string,"weeks":string,"costMin":number,"costMax":number,
  "parts":[{"name":string,"purpose":string,"tsh":number|null}],"software":[string],"skills":[string],"tip":string}
@@ -317,6 +321,8 @@ Return JSON only:
 PROJECT:
 ${projectContext(item, brief, department)}`;
 
+  // Load the Honic store list while the AI thinks.
+  const storePromise = honicStoreProducts();
   const res = await geminiGenerate(prompt, { json: true, temperature: 0.3, maxOutputTokens: 2048, deadlineMs: 40_000, liteFirst: true });
   if (!res.ok) return res;
   let raw: Record<string, unknown>;
@@ -332,6 +338,11 @@ ${projectContext(item, brief, department)}`;
     })
     .filter((p) => p.name && !FOREIGN_SCRIPT.test(p.name + p.purpose))
     .slice(0, 8);
+  const storeProducts = await storePromise;
+  const partsWithStore = parts.map((p) => {
+    const hit = matchStoreProduct(p.name, storeProducts);
+    return { ...p, store: hit ? { name: hit.name, url: hit.url } : null };
+  });
   if (!parts.length) return { ok: false, error: "AI could not list parts for this title. Try again." };
   const level = String(raw.difficulty ?? "").toLowerCase();
   let costMin = toTsh(raw.costMin);
@@ -350,10 +361,75 @@ ${projectContext(item, brief, department)}`;
       weeks: toText(raw.weeks, 20).replace(/-/g, "–"),
       costMin,
       costMax,
-      parts,
+      parts: partsWithStore,
+      storeUrl: HONIC_STORE_URL,
       software: toList(raw.software, 5),
       skills: toList(raw.skills, 5),
       tip: FOREIGN_SCRIPT.test(String(raw.tip ?? "")) ? "" : toText(raw.tip, 200),
+    },
+  };
+}
+
+// ---------- defence panel questions (structured) ----------
+
+export type PanelPrep = {
+  questions: { q: string; area: string; level: "Easy" | "Medium" | "Hard"; why: string; answer: string }[];
+  prepare: string[];
+  mistake: string;
+};
+
+/** "What will the panel ask?": likely defence questions with why they ask and how to answer well. */
+export async function panelPrep(
+  item: ReviewItem,
+  brief: TitleBriefFields | null,
+  department: string | null,
+): Promise<{ ok: true; prep: PanelPrep } | { ok: false; error: string }> {
+  const prompt = `${BASE_RULES}
+
+Task: prepare a Tanzanian final year student for the project DEFENCE (presentation in front of a panel of lecturers) on this project.
+- Give 7 likely panel questions, specific to THIS project (its problem, design choices, parts, testing, results, cost, local use, limits).
+  Mix areas: "Problem", "Design", "Build", "Testing", "Results", "Future". Order them as a panel usually does: problem first, future last.
+- For each: "level" Easy, Medium or Hard; "why": one short line on what the panel is checking; "answer": 1–2 short lines
+  on HOW to answer well (what to show or say, e.g. a test table, a reason for choosing a part). Do not write a full speech.
+- "prepare": 3 to 4 concrete things to bring or practise before the defence (e.g. working demo, test results table, cost table).
+- "mistake": one common mistake students make at this kind of defence.
+Return JSON only:
+{"questions":[{"q":string,"area":string,"level":"Easy|Medium|Hard","why":string,"answer":string}],"prepare":[string],"mistake":string}
+
+PROJECT:
+${projectContext(item, brief, department)}`;
+
+  const res = await geminiGenerate(prompt, { json: true, temperature: 0.4, maxOutputTokens: 3072, deadlineMs: 40_000, liteFirst: true });
+  if (!res.ok) return res;
+  let raw: Record<string, unknown>;
+  try {
+    raw = JSON.parse(res.text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  } catch {
+    return { ok: false, error: "AI answer could not be read. Try again." };
+  }
+  const areas = ["Problem", "Design", "Build", "Testing", "Results", "Future"];
+  const questions = (Array.isArray(raw.questions) ? raw.questions : [])
+    .map((x) => {
+      const o = (x ?? {}) as Record<string, unknown>;
+      const area = toText(o.area, 20);
+      const level = String(o.level ?? "").toLowerCase();
+      return {
+        q: toText(o.q, 220),
+        area: areas.find((a) => a.toLowerCase() === area.toLowerCase()) ?? "Design",
+        level: (level.startsWith("e") ? "Easy" : level.startsWith("h") ? "Hard" : "Medium") as "Easy" | "Medium" | "Hard",
+        why: toText(o.why, 180),
+        answer: toText(o.answer, 320),
+      };
+    })
+    .filter((x) => x.q && !FOREIGN_SCRIPT.test(x.q + x.why + x.answer))
+    .slice(0, 8);
+  if (questions.length < 3) return { ok: false, error: "AI could not prepare questions for this title. Try again." };
+  return {
+    ok: true,
+    prep: {
+      questions,
+      prepare: (Array.isArray(raw.prepare) ? raw.prepare : []).map((x) => toText(x, 160)).filter((x) => x && !FOREIGN_SCRIPT.test(x)).slice(0, 4),
+      mistake: FOREIGN_SCRIPT.test(String(raw.mistake ?? "")) ? "" : toText(raw.mistake, 220),
     },
   };
 }

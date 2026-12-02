@@ -22,10 +22,17 @@ type PartsPlan = {
   weeks: string;
   costMin: number | null;
   costMax: number | null;
-  parts: { name: string; purpose: string; tsh: number | null }[];
+  parts: { name: string; purpose: string; tsh: number | null; store?: { name: string; url: string } | null }[];
+  storeUrl?: string;
   software: string[];
   skills: string[];
   tip: string;
+};
+
+type PanelPrep = {
+  questions: { q: string; area: string; level: "Easy" | "Medium" | "Hard"; why: string; answer: string }[];
+  prepare: string[];
+  mistake: string;
 };
 
 type AiResponse = {
@@ -35,6 +42,7 @@ type AiResponse = {
   picks?: Pick[];
   answer?: string;
   parts?: PartsPlan;
+  panel?: PanelPrep;
   left?: number;
   limit?: number;
   guest?: boolean;
@@ -500,11 +508,17 @@ export function TitleAiHelp({
         </p>
       ) : data && !data.ok ? (
         <ErrorLine data={data} next={next} />
+      ) : data?.ok && data.panel ? (
+        <div className="border-dash-border mt-4 border-t pt-4" aria-live="polite">
+          <PanelCard prep={data.panel} />
+          <p className="text-dash-muted-foreground mt-3 text-xs">{DISCLAIMER}</p>
+          {data.guest ? <AccountAsk next={next} /> : null}
+        </div>
       ) : data?.ok && data.parts ? (
         <div className="border-dash-border mt-4 border-t pt-4" aria-live="polite">
           <PartsCard plan={data.parts} />
           <p className="text-dash-muted-foreground mt-3 text-xs">
-            Prices are rough Tanzanian estimates (Kariakoo / online shops). Check before you buy. {DISCLAIMER}
+            ~ prices are rough estimates. Tap a Honic Store link for the real price and stock. {DISCLAIMER}
           </p>
           {data.guest ? <AccountAsk next={next} /> : null}
         </div>
@@ -639,8 +653,8 @@ function PartsCard({ plan }: { plan: PartsPlan }) {
       : money(plan.costMax ?? plan.costMin);
   return (
     <div>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <div className="border-dash-border rounded-xl border p-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="border-dash-border col-span-2 rounded-xl border p-3 sm:col-span-1">
           <p className="text-dash-muted-foreground text-[11px] font-semibold tracking-wide uppercase">Difficulty</p>
           <p className="text-dash-foreground mt-1 flex items-center gap-2 text-base font-bold">
             {plan.difficulty}
@@ -665,15 +679,42 @@ function PartsCard({ plan }: { plan: PartsPlan }) {
       <p className="text-dash-foreground mt-4 text-sm font-semibold">Main parts</p>
       <ul className="border-dash-border mt-2 divide-y divide-[var(--dash-border)] rounded-xl border">
         {plan.parts.map((part) => (
-          <li key={part.name} className="flex items-start justify-between gap-3 px-3 py-2.5">
-            <div className="min-w-0">
-              <p className="text-dash-foreground text-sm font-semibold">{part.name}</p>
-              {part.purpose ? <p className="text-dash-muted-foreground text-xs leading-relaxed">{part.purpose}</p> : null}
+          <li key={part.name} className="px-3 py-2.5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-dash-foreground text-sm font-semibold">{part.name}</p>
+                {part.purpose ? <p className="text-dash-muted-foreground text-xs leading-relaxed">{part.purpose}</p> : null}
+              </div>
+              <span className="text-dash-foreground shrink-0 text-sm font-semibold tabular-nums">
+                {part.tsh ? <>~{money(part.tsh)}</> : ""}
+              </span>
             </div>
-            <span className="text-dash-foreground shrink-0 text-sm font-semibold tabular-nums">{part.tsh ? money(part.tsh) : ""}</span>
+            {part.store ? (
+              <a
+                href={part.store.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={part.store.name}
+                className="border-dash-accent/40 bg-dash-accent/10 text-dash-foreground hover:bg-dash-accent/20 mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors"
+              >
+                <CartIcon />
+                <span className="truncate">Available at Honic Store · see price</span>
+                <span aria-hidden className="text-dash-accent">↗</span>
+              </a>
+            ) : null}
           </li>
         ))}
       </ul>
+      {plan.storeUrl ? (
+        <a
+          href={plan.storeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-dash-accent mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 sm:w-auto sm:inline-flex dark:text-slate-950"
+        >
+          <CartIcon /> Buy parts at Honic Company Store
+        </a>
+      ) : null}
 
       {plan.software.length || plan.skills.length ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -704,5 +745,91 @@ function PartsCard({ plan }: { plan: PartsPlan }) {
         </p>
       ) : null}
     </div>
+  );
+}
+
+const LEVEL_TONE: Record<string, string> = {
+  Easy: "bg-dash-muted text-dash-muted-foreground",
+  Medium: "bg-dash-accent/15 text-dash-accent",
+  Hard: "bg-dash-foreground text-dash-canvas",
+};
+
+/** "What will the panel ask?" — tap a question to see why they ask and how to answer. */
+function PanelCard({ prep }: { prep: PanelPrep }) {
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-dash-foreground text-base font-semibold">Likely defence questions</p>
+        <p className="text-dash-muted-foreground text-xs">Tap a question to see how to answer</p>
+      </div>
+      <ol className="mt-3 space-y-2">
+        {prep.questions.map((item, i) => (
+          <li key={item.q}>
+            <details className="border-dash-border bg-dash-card open:border-dash-accent/50 group rounded-xl border" open={i === 0}>
+              <summary className="flex cursor-pointer list-none items-start gap-3 px-3.5 py-3 [&::-webkit-details-marker]:hidden">
+                <span className="bg-dash-accent/15 text-dash-accent mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums">
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="text-dash-foreground block text-sm leading-snug font-semibold">{item.q}</span>
+                  <span className="mt-1.5 flex flex-wrap gap-1.5">
+                    <span className="bg-dash-muted text-dash-muted-foreground rounded-md px-1.5 py-px text-[11px] font-medium">{item.area}</span>
+                    <span className={`rounded-md px-1.5 py-px text-[11px] font-semibold ${LEVEL_TONE[item.level]}`}>{item.level}</span>
+                  </span>
+                </span>
+                <span aria-hidden className="text-dash-muted-foreground mt-0.5 shrink-0 transition-transform group-open:rotate-90">
+                  →
+                </span>
+              </summary>
+              <div className="border-dash-border mx-3.5 mb-3.5 space-y-2 border-t pt-3 pl-9">
+                {item.why ? (
+                  <p className="text-dash-muted-foreground text-sm leading-relaxed">
+                    <span className="text-dash-foreground font-semibold">Why they ask: </span>
+                    {item.why}
+                  </p>
+                ) : null}
+                {item.answer ? (
+                  <p className="bg-dash-accent/10 text-dash-foreground rounded-lg px-3 py-2 text-sm leading-relaxed">
+                    <span className="text-dash-accent font-semibold">How to answer: </span>
+                    {item.answer}
+                  </p>
+                ) : null}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+
+      {prep.prepare.length ? (
+        <div className="mt-4">
+          <p className="text-dash-foreground text-sm font-semibold">Prepare before your defence</p>
+          <ul className="mt-2 space-y-1.5">
+            {prep.prepare.map((x) => (
+              <li key={x} className="text-dash-foreground flex items-start gap-2 text-sm leading-relaxed">
+                <span aria-hidden className="border-dash-accent mt-1 inline-block h-3.5 w-3.5 shrink-0 rounded border-2" />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {prep.mistake ? (
+        <p className="border-dash-border text-dash-foreground mt-4 rounded-xl border border-dashed px-3 py-2.5 text-sm">
+          <span className="font-semibold text-red-600 dark:text-red-400">Avoid: </span>
+          {prep.mistake}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function CartIcon() {
+  return (
+    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h2l2.4 10.2a1.5 1.5 0 001.5 1.1h8.4a1.5 1.5 0 001.4-1l2.3-6.3H6.2" />
+      <circle cx="9.5" cy="19.5" r="1.3" />
+      <circle cx="17" cy="19.5" r="1.3" />
+    </svg>
   );
 }

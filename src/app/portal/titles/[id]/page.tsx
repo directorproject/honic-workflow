@@ -11,12 +11,13 @@ import { ProfileForm } from "@/components/portal/profile-form";
 import { SiteFooter } from "@/components/portal/site-footer";
 import { TitleAiHelp } from "@/components/portal/title-ai";
 import { TitleJumpNav } from "@/components/portal/title-jump-nav";
+import { ExpandableText, TitleMobileBar } from "@/components/portal/title-page-ui";
 import { TitleRelated } from "@/components/portal/title-related";
 import { TitleBriefReplacePanel } from "@/components/portal/title-brief-replace-panel";
 import { TitleSelectAction } from "@/components/portal/title-select-panel";
 import { TitleTermsGate } from "@/components/portal/title-terms-gate";
 import { isTemporaryBrief } from "@/lib/portal/temporary-title-brief";
-import { studyLevelLabel } from "@/lib/portal/config";
+import { EXTRA_TITLE_HIDE_FEE_TSH, studyLevelLabel } from "@/lib/portal/config";
 import { loadPortalState } from "@/lib/portal/data";
 import { hasProjectDocumentsAccess } from "@/lib/portal/document-access";
 import { claimsForTarget, publishedDocuments, type TitleTargetKind } from "@/lib/portal/title-claims";
@@ -243,14 +244,14 @@ export default async function PortalTitlePage(props: {
       deskExpiresAt={profile?.deskExpiresAt ?? null}
       catalogueTools={false}
     >
-      <article className="w-full px-4 pt-4 pb-10 sm:px-6 sm:pt-5 lg:px-8">
+      <article className="w-full px-3 pt-3 pb-28 sm:px-6 sm:pt-5 lg:px-8 xl:pb-10">
         {guest ? (
-          <p className="border-dash-border bg-dash-card mb-6 rounded-xl border px-4 py-3 text-sm">
-            Preview mode — read this brief.{" "}
+          <p className="border-dash-border bg-dash-card text-dash-muted-foreground mb-4 rounded-xl border px-3.5 py-2.5 text-[13px] leading-relaxed">
+            Preview mode.{" "}
             <Link href={detailNext} className="text-dash-accent font-semibold">
               Create a free account
             </Link>{" "}
-            to open the full catalogue, shortlist, or open source files.
+            to shortlist, make titles yours and open source files.
           </p>
         ) : null}
         {notice ? <p className="border-dash-border mb-6 rounded-lg border bg-emerald-500/10 px-3 py-2 text-sm">{notice}</p> : null}
@@ -362,18 +363,7 @@ function TitleDetail({
 }) {
   const mark = projectMark(item);
   const plan = planMode ? planModeLabel(planMode) : null;
-  const facts = [
-    ["Kind", mark.group],
-    ["Category", mark.category],
-    ["Code", mark.code],
-    ["Catalogue", mark.citation],
-    ["Year", yearSpan(item.yearLabel)],
-    ["Department", department],
-    ["Institution", item.institution],
-    ["Group", item.batch],
-  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
   const hasSourceFile = Boolean(files.length || item.sourceUrl);
-  const sectionTitle = "text-blue-600 text-sm font-semibold dark:text-blue-400";
   const jumps: [string, string][] = [
     ["#ai", "Ask AI"],
     ["#details", "Details"],
@@ -401,163 +391,185 @@ function TitleDetail({
     />
   );
 
+  const guestView = readOnly && readOnlyReason === "guest";
+  const freeHides = (entitlement?.freeRemaining ?? 0) + (entitlement?.hideCredits ?? 0);
+  const chips = [mark.year, mark.group, department ?? mark.courseCode, mark.institute].filter(
+    (v): v is string => Boolean(v),
+  );
+  const quickFacts = [
+    ["Year", yearSpan(item.yearLabel)],
+    ["Department", department],
+    ["Institution", item.institution],
+    ["Category", mark.category],
+    ["Code", mark.code],
+    ["Group", item.batch],
+  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+  const card = `border-dash-border bg-dash-card rounded-2xl border p-4 sm:p-5 ${portalTitleSectionScrollMt}`;
+  const h2 = "text-dash-foreground flex items-center gap-2 text-base font-semibold";
+  const bar = <span aria-hidden className="bg-dash-accent h-4 w-1 rounded-full" />;
+  const textBlock = (text: string) => (
+    <ExpandableText long={text.length > 520}>
+      <LinkifiedText text={text} />
+    </ExpandableText>
+  );
+
   return (
     <div className="w-full min-w-0 pb-8">
-      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-12">
-        <div className="min-w-0">
-          <Link href={listHref} className="text-dash-muted-foreground hover:text-dash-foreground text-xs font-semibold">
-            ← All titles
-          </Link>
-          <p className="text-dash-muted-foreground mt-4 text-[11px] leading-relaxed tracking-wide break-words uppercase">
-            <span>{mark.year}</span>
-            <span aria-hidden="true"> | </span>
-            <span>{mark.group}</span>
-            {mark.courseCode || department ? (
-              <>
-                <span aria-hidden="true"> | </span>
-                <span className="lg:hidden">{mark.courseCode ?? department}</span>
-                <span className="hidden lg:inline">{department ?? mark.courseCode}</span>
-              </>
-            ) : null}
-            {mark.institute ? (
-              <>
-                <span aria-hidden="true"> | </span>
-                <span className="break-words">{mark.institute}</span>
-              </>
-            ) : null}
-          </p>
-          <h1 className="text-dash-foreground mt-2 text-xl leading-snug font-semibold tracking-tight break-words sm:text-2xl lg:text-[1.75rem]">
-            {item.title}
-          </h1>
-          <p className="text-dash-muted-foreground mt-2 text-xs leading-relaxed break-words">{mark.citation}</p>
-          <p className="mt-2 max-w-3xl text-xs leading-relaxed text-red-700 italic dark:text-red-400">{mark.note}</p>
-          {!readOnly && plan ? (
-            <div className="mt-3 space-y-1.5">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                <span
-                  className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                    plan.mode === "trial"
-                      ? "bg-sky-500/15 text-sky-800 dark:text-sky-200"
-                      : plan.mode === "paid"
-                        ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-12">
+        <div className="min-w-0 space-y-4 sm:space-y-5">
+          {/* Hero */}
+          <header className="border-dash-border bg-dash-card relative overflow-hidden rounded-2xl border p-4 sm:p-6">
+            <div aria-hidden className="from-dash-accent/10 pointer-events-none absolute inset-0 bg-gradient-to-br via-transparent to-transparent" />
+            <div className="relative">
+              <Link href={listHref} className="text-dash-muted-foreground hover:text-dash-foreground inline-flex items-center gap-1 text-xs font-semibold">
+                ← All titles
+              </Link>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {chips.map((chip, i) => (
+                  <span
+                    key={`${chip}-${i}`}
+                    className={`max-w-full truncate rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                      i === 0 ? "bg-dash-accent/15 text-dash-accent font-semibold" : "bg-dash-muted text-dash-muted-foreground"
+                    }`}
+                  >
+                    {chip}
+                  </span>
+                ))}
+                {isHiddenFromPeers ? (
+                  <span className="bg-dash-foreground text-dash-canvas rounded-md px-2 py-0.5 text-[11px] font-semibold">Yours · hidden</span>
+                ) : isMine ? (
+                  <span className="border-dash-accent text-dash-foreground rounded-md border px-2 py-px text-[11px] font-semibold">Shortlisted</span>
+                ) : null}
+              </div>
+              <h1 className="text-dash-foreground mt-3 text-[1.35rem] leading-snug font-bold tracking-tight break-words sm:text-2xl lg:text-[1.85rem]">
+                {item.title}
+              </h1>
+              <p className="text-dash-muted-foreground mt-2 text-xs leading-relaxed break-words">{mark.citation}</p>
+              <p className="border-dash-accent/60 text-dash-muted-foreground mt-3 border-l-2 pl-3 text-[13px] leading-relaxed">{mark.note}</p>
+              {!readOnly && plan ? (
+                <div className="border-dash-border mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-xs">
+                  <span
+                    className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      plan.mode === "paid" || plan.mode === "trial"
+                        ? "bg-dash-accent/15 text-dash-foreground"
                         : "bg-dash-muted text-dash-muted-foreground"
-                  }`}
-                >
-                  {plan.title}
-                </span>
-                <span className="text-dash-muted-foreground break-words">
-                  {selectedCount} shortlisted
-                  {entitlement ? ` · ${entitlement.hiddenCount} hidden from classmates` : null}
-                  {entitlement?.hasPaidPlan ? ` · ${entitlement.freeRemaining} free hides left` : null}
-                </span>
-              </p>
-              {plan.detail ? (
-                <p className="text-dash-muted-foreground max-w-2xl text-xs leading-relaxed">{plan.detail}</p>
+                    }`}
+                  >
+                    {plan.title}
+                  </span>
+                  <span className="text-dash-muted-foreground break-words">
+                    {selectedCount} shortlisted
+                    {entitlement ? ` · ${entitlement.hiddenCount} hidden` : null}
+                    {entitlement?.hasPaidPlan ? ` · ${entitlement.unlimited ? "unlimited" : entitlement.freeRemaining} free hides left` : null}
+                  </span>
+                </div>
               ) : null}
             </div>
-          ) : null}
+          </header>
 
-          <div data-make-yours className="mt-6 scroll-mt-28 xl:hidden">{selectPanel}</div>
+          {/* Make it yours (phone / tablet). Desktop shows it in the side column. */}
+          {guestView ? null : (
+            <section data-make-yours aria-label="Make this title yours" className={`${card} scroll-mt-28 xl:hidden`}>
+              {selectPanel}
+            </section>
+          )}
 
           <TitleJumpNav jumps={jumps} />
 
           <TitleAiHelp
             titleId={item.id}
-            guest={readOnly && readOnlyReason === "guest"}
+            guest={guestView}
             next={`/portal/titles/${encodeURIComponent(routeId)}`}
             isMine={isMine}
             isHidden={isHiddenFromPeers}
             canChoose={item.canChoose && !readOnly}
-            freeHides={(entitlement?.freeRemaining ?? 0) + (entitlement?.hideCredits ?? 0)}
+            freeHides={freeHides}
           />
 
-          {facts.length ? (
-            <dl id="details" className={`border-dash-border mt-8 border-t ${portalTitleSectionScrollMt}`}>
-              {facts.map(([label, value]) => (
-                <div key={label} className="border-dash-border grid gap-1 border-b py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6">
-                  <dt className="text-dash-muted-foreground text-xs font-semibold">{label}</dt>
-                  <dd className="text-dash-foreground min-w-0 text-sm leading-relaxed break-words">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-
-          <section id="brief" className={`mt-10 space-y-5 ${portalTitleSectionScrollMt}`}>
-            {showTemporaryBriefReplace ? <TitleBriefReplacePanel routeId={routeId} /> : null}
-            <div>
-              <h2 className={sectionTitle}>Problem statement</h2>
-              <p className="text-dash-foreground mt-2 text-sm leading-relaxed break-words whitespace-pre-wrap">
-                <LinkifiedText
-                  text={
-                    item.problemStatement ??
-                    (item.summary ? item.summary : "No problem statement was found in the source document yet.")
-                  }
-                />
-              </p>
-            </div>
-            <div>
-              <h2 className={sectionTitle}>Main objective</h2>
-              <p className="text-dash-foreground mt-2 text-sm leading-relaxed break-words whitespace-pre-wrap">
-                <LinkifiedText text={item.objectives ?? "No main objective was found in the source document yet."} />
-              </p>
-            </div>
-            <div>
-              <h2 className={sectionTitle}>Specific objectives</h2>
-              <p className="text-dash-foreground mt-2 text-sm leading-relaxed break-words whitespace-pre-wrap">
-                <LinkifiedText
-                  text={item.specificObjectives ?? "No specific objectives were found in the source document yet."}
-                />
-              </p>
-            </div>
-          </section>
-
-          <section id="recommendations" className={`mt-10 ${portalTitleSectionScrollMt}`}>
-            <h2 className={sectionTitle}>Recommendations</h2>
-            <p className="text-dash-foreground mt-2 text-sm leading-relaxed break-words whitespace-pre-wrap">
-              <LinkifiedText
-                text={
-                  item.limitations ??
-                  "No recommendations section was found in the source document yet."
-                }
-              />
-            </p>
-          </section>
-
-          <section id="references" className={`mt-10 ${portalTitleSectionScrollMt}`}>
-            <h2 className={sectionTitle}>References</h2>
-            <p className="text-dash-muted-foreground mt-1 text-xs">Up to 5 from the source report. Open the full document for the complete list.</p>
-            <p className="text-dash-foreground mt-2 text-sm leading-relaxed break-words whitespace-pre-wrap">
-              <LinkifiedText
-                text={
-                  item.references ??
-                  "No references were found in the source document yet."
-                }
-              />
-            </p>
-          </section>
-
-          {item.hardware ? (
-            <section id="hardware" className={`mt-10 ${portalTitleSectionScrollMt}`}>
-              <h2 className={sectionTitle}>Hardware</h2>
-              <p className="text-dash-foreground mt-2 text-sm leading-relaxed break-words">{item.hardware}</p>
+          {quickFacts.length ? (
+            <section id="details" aria-label="Details" className={card}>
+              <h2 className={h2}>
+                {bar}Details
+              </h2>
+              <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {quickFacts.map(([label, value]) => (
+                  <div key={label} className={`bg-dash-muted/60 min-w-0 rounded-xl px-3 py-2.5 ${label === "Institution" || label === "Group" ? "col-span-2 sm:col-span-1" : ""}`}>
+                    <dt className="text-dash-muted-foreground text-[11px] font-semibold tracking-wide uppercase">{label}</dt>
+                    <dd className="text-dash-foreground mt-0.5 text-sm leading-snug font-medium break-words">{value}</dd>
+                  </div>
+                ))}
+              </dl>
             </section>
           ) : null}
 
-          <section id="documents" className={`mt-10 ${portalTitleSectionScrollMt}`}>
-            <h2 className={sectionTitle}>Project source file</h2>
+          <section id="brief" className={`${card} space-y-6`}>
+            {showTemporaryBriefReplace ? <TitleBriefReplacePanel routeId={routeId} /> : null}
+            <div>
+              <h2 className={h2}>
+                {bar}Problem statement
+              </h2>
+              <div className="mt-2.5">
+                {textBlock(item.problemStatement ?? (item.summary ? item.summary : "No problem statement was found in the source document yet."))}
+              </div>
+            </div>
+            <div className="border-dash-border border-t pt-5">
+              <h2 className={h2}>
+                {bar}Main objective
+              </h2>
+              <div className="mt-2.5">{textBlock(item.objectives ?? "No main objective was found in the source document yet.")}</div>
+            </div>
+            <div className="border-dash-border border-t pt-5">
+              <h2 className={h2}>
+                {bar}Specific objectives
+              </h2>
+              <div className="mt-2.5">
+                {textBlock(item.specificObjectives ?? "No specific objectives were found in the source document yet.")}
+              </div>
+            </div>
+          </section>
+
+          <section id="recommendations" className={card}>
+            <h2 className={h2}>
+              {bar}Recommendations
+            </h2>
+            <div className="mt-2.5">{textBlock(item.limitations ?? "No recommendations section was found in the source document yet.")}</div>
+          </section>
+
+          <section id="references" className={card}>
+            <h2 className={h2}>
+              {bar}References
+            </h2>
+            <p className="text-dash-muted-foreground mt-1 text-xs">Up to 5 from the source report. Open the full document for the complete list.</p>
+            <div className="mt-2.5">{textBlock(item.references ?? "No references were found in the source document yet.")}</div>
+          </section>
+
+          {item.hardware ? (
+            <section id="hardware" className={card}>
+              <h2 className={h2}>
+                {bar}Hardware
+              </h2>
+              <p className="text-dash-foreground mt-2.5 text-[15px] leading-7 break-words sm:text-sm sm:leading-relaxed">{item.hardware}</p>
+            </section>
+          ) : null}
+
+          <section id="documents" className={card}>
+            <h2 className={h2}>
+              {bar}Project source file
+            </h2>
             {hasSourceFile ? (
               canViewDocuments ? (
-                <ul className="mt-3 space-y-2">
+                <ul className="mt-3 grid gap-2">
                   {files.map((file) => (
                     <li key={file.id}>
                       {file.href ? (
                         <a
                           href={file.href}
-                          className="text-dash-accent text-sm font-semibold"
+                          className="border-dash-border hover:bg-dash-muted text-dash-foreground flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-sm font-semibold"
                           target="_blank"
                           rel="noreferrer"
                         >
-                          View {file.name}
+                          <span className="min-w-0 truncate">{file.name}</span>
+                          <span className="text-dash-accent shrink-0">View ↗</span>
                         </a>
                       ) : (
                         <span className="text-dash-muted-foreground text-sm">{file.name}</span>
@@ -570,25 +582,26 @@ function TitleDetail({
                         href={item.sourceUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-dash-accent text-sm font-semibold"
+                        className="border-dash-border hover:bg-dash-muted text-dash-foreground flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-sm font-semibold"
                       >
-                        {/catalogue-docs/i.test(item.sourceUrl)
-                          ? "View project report (PDF)"
-                          : /github\.com/i.test(item.sourceUrl)
-                            ? "Open source repository"
-                            : "Open source page"}
+                        <span>
+                          {/catalogue-docs/i.test(item.sourceUrl)
+                            ? "Project report (PDF)"
+                            : /github\.com/i.test(item.sourceUrl)
+                              ? "Source repository"
+                              : "Source page"}
+                        </span>
+                        <span className="text-dash-accent shrink-0">Open ↗</span>
                       </a>
-                      <p className="text-dash-muted-foreground mt-0.5 text-xs">
-                        Opens in the browser for viewing. Download is discouraged.
-                      </p>
+                      <p className="text-dash-muted-foreground mt-1 text-xs">Opens in the browser for viewing. Download is discouraged.</p>
                     </li>
                   ) : null}
                 </ul>
               ) : (
                 <>
-                  <p className="text-dash-muted-foreground mt-2 text-sm">
-                    A source file is attached, but it stays locked until payment. Active Nexis Desk plans unlock viewing;
-                    or pay once for project documents access.
+                  <p className="text-dash-muted-foreground mt-2 flex items-start gap-2 text-sm leading-relaxed">
+                    <span aria-hidden>🔒</span>
+                    <span>A source file is attached but locked. Any active Nexis Desk plan opens it, or pay once for document access.</span>
                   </p>
                   {!readOnly ? <DocumentsUnlockPanel phone={phone} /> : null}
                 </>
@@ -597,16 +610,27 @@ function TitleDetail({
               <p className="text-dash-muted-foreground mt-2 text-sm">No full report or source document is stored here yet.</p>
             )}
           </section>
-
         </div>
 
         <aside
-          className={`min-w-0 space-y-8 xl:sticky xl:max-h-[calc(100dvh-3.6rem)] xl:overflow-y-auto xl:pr-0.5 sm:xl:max-h-[calc(100dvh-4.25rem)] ${portalFixedHeaderAsideSticky}`}
+          className={`min-w-0 space-y-6 xl:sticky xl:max-h-[calc(100dvh-3.6rem)] xl:overflow-y-auto xl:pr-0.5 sm:xl:max-h-[calc(100dvh-4.25rem)] ${portalFixedHeaderAsideSticky}`}
         >
-          <div data-make-yours className="hidden scroll-mt-28 xl:block">{selectPanel}</div>
+          <div data-make-yours className="border-dash-border bg-dash-card hidden scroll-mt-28 rounded-2xl border p-5 xl:block">
+            {selectPanel}
+          </div>
           <TitleRelated item={item} related={related} listFilters={listFilters} className="mt-0" />
         </aside>
       </div>
+
+      <TitleMobileBar
+        titleId={item.id}
+        guest={guestView}
+        signupHref={`/portal?auth=signup&next=${encodeURIComponent(`/portal/titles/${encodeURIComponent(routeId)}`)}`}
+        owned={isHiddenFromPeers}
+        canChoose={item.canChoose && !readOnly}
+        freeHides={freeHides}
+        feeLabel={`TSh ${EXTRA_TITLE_HIDE_FEE_TSH.toLocaleString("en-US")}`}
+      />
     </div>
   );
 }
