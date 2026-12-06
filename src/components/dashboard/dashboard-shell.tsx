@@ -206,8 +206,13 @@ function NavLinks({
     <>
       {navSections.map((section) => (
         <div key={section.title}>
-          <p className="text-dash-sidebar-muted px-3 pb-2 text-[10px] font-semibold tracking-widest uppercase">
-            {section.title}
+          <p
+            role="heading"
+            aria-level={2}
+            className="flex items-center gap-2 px-3 pb-2 font-mono text-[11px] font-bold tracking-[0.18em] text-cyan-400/90 uppercase select-none"
+          >
+            <span className="shrink-0">{section.title}</span>
+            <span aria-hidden className="h-px flex-1 bg-cyan-400/20" />
           </p>
           <ul className="flex flex-col gap-1">
             {section.items.map((item) => {
