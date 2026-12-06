@@ -26,7 +26,7 @@ async function loadPendingClaimByPublicId(claimPublicId: string) {
 async function revalidateClaimPaths(db: Awaited<ReturnType<typeof getSupabaseServiceRoleClient>>, requesterId: string | null) {
   revalidatePath("/titles");
   revalidatePath("/users");
-  revalidatePath("/users/requests");
+  revalidatePath("/titles");
   revalidatePath("/portal");
   revalidatePath("/portal/home");
   revalidatePath("/portal/titles");

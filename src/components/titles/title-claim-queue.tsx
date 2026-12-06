@@ -29,7 +29,7 @@ export async function TitleClaimQueue() {
   }
 
   return (
-    <section className="border-dash-border bg-dash-card mb-8 rounded-2xl border p-4">
+    <section id="claims" className="border-dash-border bg-dash-card mb-8 scroll-mt-28 rounded-2xl border p-4">
       <h2 className="text-dash-foreground text-base font-semibold">Ownership claims to review</h2>
       <p className="text-dash-muted-foreground mt-1 mb-4 text-sm">
         Check project files and either proof uploads or question answers. Confirming an appeal replaces the previous owner.

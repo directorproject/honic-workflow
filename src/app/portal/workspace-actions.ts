@@ -1533,7 +1533,7 @@ export async function saveDeadlineAction(
       ? await actor.db.from("portal_deadlines").update(row).eq("id", id)
       : await actor.db.from("portal_deadlines").insert(row);
     if (error) throw new Error(error.message);
-    revalidatePath("/students/deadlines");
+    revalidatePath("/students");
     revalidatePath("/portal");
     return { ok: true };
   } catch (err) {
@@ -1546,7 +1546,7 @@ export async function deleteDeadlineAction(id: string): Promise<ActionResult> {
     const actor = await getSessionActor();
     if (actor?.kind !== "staff") throw new Error("Staff only.");
     await actor.db.from("portal_deadlines").delete().eq("id", id);
-    revalidatePath("/students/deadlines");
+    revalidatePath("/students");
     return { ok: true };
   } catch (err) {
     return fail(err);

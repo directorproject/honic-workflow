@@ -13,7 +13,7 @@ export function UsersRequestLinks({
         Total users: {totalUsers}
       </p>
       <Link
-        href="/users/requests"
+        href="/titles#claims"
         className="border-dash-border bg-dash-card hover:bg-dash-muted inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold shadow-sm"
       >
         Requested titles

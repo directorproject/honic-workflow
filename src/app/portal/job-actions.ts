@@ -715,7 +715,7 @@ export async function portalMarkPeerPayoutAction(
       note: note ? String(note) : undefined,
     });
     if (!result.ok) return { ok: false, message: result.message };
-    revalidatePath("/finance/peer-help");
+    revalidatePath("/finance");
     revalidatePath("/portal/jobs");
     return {
       ok: true,

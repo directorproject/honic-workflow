@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { RegisteredClientsTable } from "@/components/dashboard/registered-clients-table";
+import { StaffTabs } from "@/components/dashboard/staff-tabs";
 import { DeleteTrackedProjectButton } from "@/components/projects/delete-tracked-project-button";
 import { academicYearLabel } from "@/lib/academic-year";
 import { getSelectedAcademicYear } from "@/lib/academic-year-server";
@@ -11,6 +12,7 @@ import { formatProjectType } from "@/lib/project-types";
 import { loadProjectsList } from "@/lib/projects-data";
 import { fetchRegisteredClientsForYear } from "@/lib/registered-clients";
 import { getSupabaseAdminClient } from "@/lib/supabase-server";
+import { workflowStepCounts } from "@/lib/workflow-checklist";
 
 function statusTone(banner: Awaited<ReturnType<typeof loadDashboardData>>["banner"]) {
   return isDashboardRegistryOk(banner);
@@ -27,18 +29,28 @@ function formatDate(iso: string) {
 }
 
 export default async function ProjectsPage(props: {
-  searchParams?: Promise<{ client?: string }>;
+  searchParams?: Promise<{ client?: string; view?: string }>;
 }) {
   const sp = props.searchParams ? await props.searchParams : {};
   const clientFilter = typeof sp.client === "string" ? sp.client.trim() : "";
+  const clientSide = sp.view === "client-side";
+  const viewHref = (view: "active" | "client-side") => {
+    const q = new URLSearchParams();
+    if (view === "client-side") q.set("view", "client-side");
+    if (clientFilter) q.set("client", clientFilter);
+    const qs = q.toString();
+    return qs ? `/projects?${qs}` : "/projects";
+  };
 
   const dash = await loadDashboardData();
   const year = await getSelectedAcademicYear();
   const supabase = getSupabaseAdminClient();
   const registeredClients = supabase ? await fetchRegisteredClientsForYear(supabase, year) : [];
-  const { projects, error } = await loadProjectsList(clientFilter || undefined, {
-    excludeStatuses: ["client_side", "completed"],
-  });
+  const [{ projects, error }, { projects: clientSideProjects }] = await Promise.all([
+    loadProjectsList(clientFilter || undefined, { excludeStatuses: ["client_side", "completed"] }),
+    loadProjectsList(clientFilter || undefined, { status: "client_side" }),
+  ]);
+  const rows = clientSide ? clientSideProjects : projects;
 
   const connected = statusTone(dash.banner);
   const statusDotClass = connected
@@ -51,9 +63,20 @@ export default async function ProjectsPage(props: {
   return (
     <DashboardShell
       title="Projects"
-      subtitle="Track student, research, and prototyping work per registered client."
+      subtitle={
+        clientSide
+          ? "Pipeline done through Full project test. Client check and handoff remain."
+          : "Track student, research, and prototyping work per registered client."
+      }
       statusDotClass={statusDotClass}
     >
+      <StaffTabs
+        active={clientSide ? "client-side" : "active"}
+        tabs={[
+          { key: "active", label: "Active", href: viewHref("active"), count: projects.length },
+          { key: "client-side", label: "Client side", href: viewHref("client-side"), count: clientSideProjects.length },
+        ]}
+      />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           {clientFilter ? (
@@ -63,24 +86,19 @@ export default async function ProjectsPage(props: {
                 {filteredClientName ?? "client"}
               </span>
               {" · "}
-              <Link href="/projects" className="text-dash-accent font-medium underline-offset-2 hover:underline">
+              <Link href={clientSide ? "/projects?view=client-side" : "/projects"} className="text-dash-accent font-medium underline-offset-2 hover:underline">
                 Clear filter
               </Link>
             </p>
           ) : (
             <p className="text-dash-muted-foreground text-sm">
-              {projects.length} project{projects.length === 1 ? "" : "s"} loaded from{" "}
-              <code className="text-dash-foreground text-xs">tracked_projects</code>
+              {clientSide
+                ? `${rows.length} project${rows.length === 1 ? "" : "s"} waiting on client check or delivery. They move here when every step through Full project test is done.`
+                : `${rows.length} active project${rows.length === 1 ? "" : "s"}.`}
             </p>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/client-side"
-            className="border-dash-border bg-dash-muted hover:bg-dash-border inline-flex rounded-xl border px-4 py-2 text-sm font-semibold transition-colors"
-          >
-            Client side
-          </Link>
           <Link
             href="/plans"
             className="border-dash-border bg-dash-muted hover:bg-dash-border inline-flex rounded-xl border px-4 py-2 text-sm font-semibold transition-colors"
@@ -117,20 +135,22 @@ export default async function ProjectsPage(props: {
               <th className="px-5 py-3.5">Project</th>
               <th className="px-5 py-3.5">Client</th>
               <th className="px-5 py-3.5">Type</th>
-              <th className="px-5 py-3.5">Status</th>
+              <th className="px-5 py-3.5">{clientSide ? "Pipeline" : "Status"}</th>
               <th className="px-5 py-3.5">Updated</th>
               <th className="px-5 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-dash-border divide-y">
-            {projects.length === 0 ? (
+            {rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="text-dash-muted-foreground px-5 py-14 text-center">
-                  No projects yet. Create one linked to a registered client.
+                  {clientSide
+                    ? "No projects on the client side yet."
+                    : "No projects yet. Create one linked to a registered client."}
                 </td>
               </tr>
             ) : (
-              projects.map((p) => (
+              rows.map((p) => (
                 <tr key={p.id} className="hover:bg-dash-muted/40 transition-colors">
                   <td className="px-5 py-3.5">
                     <Link
@@ -144,7 +164,11 @@ export default async function ProjectsPage(props: {
                     {p.registered_clients?.name ?? "—"}
                   </td>
                   <td className="text-dash-muted-foreground px-5 py-3.5 text-sm">{formatProjectType(p.project_type)}</td>
-                  <td className="text-dash-muted-foreground px-5 py-3.5 capitalize">{p.status.replace(/_/g, " ")}</td>
+                  <td className="text-dash-muted-foreground px-5 py-3.5 capitalize tabular-nums">
+                    {clientSide
+                      ? `${workflowStepCounts(p.workflow_checklist ?? null).weightedPercent}%`
+                      : p.status.replace(/_/g, " ")}
+                  </td>
                   <td className="text-dash-muted-foreground px-5 py-3.5 tabular-nums">{formatDate(p.updated_at)}</td>
                   <td className="px-5 py-3.5 text-right whitespace-nowrap">
                     <div className="inline-flex shrink-0 items-center justify-end gap-2">
@@ -169,6 +193,12 @@ export default async function ProjectsPage(props: {
           </tbody>
         </table>
       </div>
+
+      {clientSide ? (
+        <p className="text-dash-muted-foreground mt-4 text-center text-xs">
+          At 100% weighted pipeline, projects move to Completed and leave this list.
+        </p>
+      ) : null}
 
       <section className="mt-12 space-y-4">
         <div>

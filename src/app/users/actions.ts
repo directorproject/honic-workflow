@@ -20,7 +20,7 @@ function db() {
 
 function revalidateUserPages(publicId?: string) {
   revalidatePath("/users");
-  revalidatePath("/users/requests");
+  revalidatePath("/titles");
   if (publicId && isPublicId(publicId)) revalidatePath(`/users/${publicId}`);
   revalidatePath("/students");
   revalidatePath("/projects");

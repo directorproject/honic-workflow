@@ -1,10 +1,13 @@
 import Link from "next/link";
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { StaffTabs } from "@/components/dashboard/staff-tabs";
+import { PeerHelpStaffQueues } from "@/components/finance/peer-help-staff-queues";
 import { FinanceLedgerTable } from "@/components/finance/finance-ledger-table";
 import { academicYearLabel } from "@/lib/academic-year";
 import { getSelectedAcademicYear } from "@/lib/academic-year-server";
 import { requireStaffPage } from "@/lib/portal/accounts";
+import { listDisputedEscrowsForStaff, listQueuedPeerPayoutsForStaff } from "@/lib/portal/job-escrow";
 import { fetchFinanceLedger } from "@/lib/staff/finance-ledger";
 
 export const dynamic = "force-dynamic";
@@ -15,8 +18,35 @@ function formatTsh(n: number): string {
   return `TSh ${n.toLocaleString("en-US")}`;
 }
 
-export default async function FinancePage() {
+export default async function FinancePage(props: { searchParams: Promise<{ tab?: string }> }) {
   const db = await requireStaffPage();
+  const { tab } = await props.searchParams;
+  const peerHelp = tab === "peer-help";
+  const [disputes, payouts] = await Promise.all([
+    listDisputedEscrowsForStaff(db),
+    listQueuedPeerPayoutsForStaff(db),
+  ]);
+  const tabs = (
+    <StaffTabs
+      active={peerHelp ? "peer-help" : "ledger"}
+      tabs={[
+        { key: "ledger", label: "Ledger", href: "/finance" },
+        { key: "peer-help", label: "Peer-help disputes & payouts", href: "/finance?tab=peer-help", count: disputes.length + payouts.length },
+      ]}
+    />
+  );
+  if (peerHelp) {
+    return (
+      <DashboardShell
+        title="Finance"
+        subtitle="Disputes and helper payout queue for protected escrow."
+        statusDotClass="bg-emerald-500"
+      >
+        {tabs}
+        <PeerHelpStaffQueues disputes={disputes} payouts={payouts} />
+      </DashboardShell>
+    );
+  }
   const year = await getSelectedAcademicYear();
   const yearLabel = year === "all" ? "all years" : academicYearLabel(year);
 
@@ -60,13 +90,11 @@ export default async function FinancePage() {
         </Link>
       }
     >
+      {tabs}
       <p className="text-dash-muted-foreground mb-5 text-sm">
         Records every mobile-money / simulated charge from the student portal (plans, title change, title hide,
         documents) and every workspace quote or invoice. Summary totals use the full selected year; the table lists
-        individual movements.{" "}
-        <Link href="/finance/peer-help" className="text-dash-accent font-semibold">
-          Peer-help disputes & payouts →
-        </Link>
+        individual movements.
       </p>
 
       {error ? (

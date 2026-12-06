@@ -137,7 +137,7 @@ export default async function DashboardPage() {
             </p>
           </Link>
           <Link
-            href="/users/requests"
+            href="/titles#claims"
             className="group rounded-xl bg-slate-50 p-3 text-center transition-all hover:bg-blue-50 hover:shadow-md dark:bg-slate-800 dark:hover:bg-slate-700 sm:p-4"
           >
             <p className="text-xs font-semibold text-slate-900 group-hover:text-blue-600 dark:text-slate-200 sm:text-sm">

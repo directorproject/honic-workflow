@@ -75,7 +75,7 @@ export async function updateWorkflowStep(
 
   revalidatePath("/");
   revalidatePath("/projects");
-  revalidatePath("/client-side");
+  revalidatePath("/projects");
   revalidatePath(`/projects/${projectId}`);
   revalidatePath(`/projects/${projectId}/work`);
 

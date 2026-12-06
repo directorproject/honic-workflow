@@ -54,20 +54,17 @@ const navSections: NavSection[] = [
     items: [
       {
         href: "/projects",
-        label: "All projects",
+        label: "Projects",
         top: true,
         isActive: (p) =>
-          p === "/projects" || (p.startsWith("/projects/") && !p.startsWith("/projects/new")),
+          p === "/projects" ||
+          p === "/client-side" ||
+          (p.startsWith("/projects/") && !p.startsWith("/projects/new")),
       },
       {
         href: "/projects/new",
         label: "New project",
         isActive: (p) => p === "/projects/new" || p.startsWith("/projects/new/"),
-      },
-      {
-        href: "/client-side",
-        label: "Client side",
-        isActive: (p) => p === "/client-side" || p.startsWith("/client-side/"),
       },
       {
         href: "/plans",
@@ -77,14 +74,16 @@ const navSections: NavSection[] = [
       },
       {
         href: "/clients",
-        label: "Manage clients",
+        label: "Clients",
         top: true,
         isActive: (p) => p === "/clients" || p.startsWith("/clients/"),
       },
       {
         href: "/titles",
-        label: "Project titles",
+        label: "Titles & claims",
         top: true,
+        badgeKey: "pendingTitleRequests",
+        isActive: (p) => p === "/titles" || p.startsWith("/titles/") || p === "/users/requests",
       },
     ],
   },
@@ -93,7 +92,7 @@ const navSections: NavSection[] = [
     items: [
       {
         href: "/users",
-        label: "Registered users",
+        label: "Users",
         top: true,
         isActive: (p) =>
           p === "/users" || (p.startsWith("/users/") && !p.startsWith("/users/requests")),
@@ -102,13 +101,7 @@ const navSections: NavSection[] = [
         href: "/finance",
         label: "Finance",
         top: true,
-        isActive: (p) => p === "/finance" || (p.startsWith("/finance/") && !p.startsWith("/finance/peer-help")),
-      },
-      {
-        href: "/finance/peer-help",
-        label: "Peer-help ops",
-        top: true,
-        isActive: (p) => p === "/finance/peer-help" || p.startsWith("/finance/peer-help/"),
+        isActive: (p) => p === "/finance" || p.startsWith("/finance/"),
       },
       {
         href: "/analytics",
@@ -117,21 +110,11 @@ const navSections: NavSection[] = [
         isActive: (p) => p === "/analytics" || p.startsWith("/analytics/"),
       },
       {
-        href: "/users/requests",
-        label: "Requested titles",
-        top: true,
-        badgeKey: "pendingTitleRequests",
-        isActive: (p) => p === "/users/requests" || p.startsWith("/users/requests/"),
-      },
-      {
         href: "/students",
-        label: "Student workspaces",
+        label: "Workspaces",
         top: true,
         isActive: (p) =>
-          p === "/students" ||
-          (p.startsWith("/students/") &&
-            !p.startsWith("/students/deadlines") &&
-            !p.startsWith("/students/help-desk")),
+          p === "/students" || (p.startsWith("/students/") && !p.startsWith("/students/help-desk")),
       },
       {
         href: "/students/help-desk",
@@ -140,7 +123,6 @@ const navSections: NavSection[] = [
         badgeKey: "helpDeskUnread",
         isActive: (p) => p === "/students/help-desk" || p.startsWith("/students/help-desk/"),
       },
-      { href: "/students/deadlines", label: "Shared deadlines" },
     ],
   },
   {
@@ -148,15 +130,9 @@ const navSections: NavSection[] = [
     items: [
       {
         href: "/drive",
-        label: "Browse folders",
+        label: "Drive",
         top: true,
-        isActive: (p) =>
-          p === "/drive" || p.startsWith("/drive/folder/") || p.startsWith("/drive/view/"),
-      },
-      {
-        href: "/drive/upload",
-        label: "Upload file",
-        isActive: (p) => p === "/drive/upload",
+        isActive: (p) => p === "/drive" || p.startsWith("/drive/"),
       },
     ],
   },

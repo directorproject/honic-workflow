@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { DriveExplorerTable } from "@/components/drive/drive-explorer-table";
+import { DriveUploadForm } from "@/components/drive/drive-upload-form";
+import { StaffTabs } from "@/components/dashboard/staff-tabs";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { loadDashboardData } from "@/lib/dashboard-data";
 import { isDriveConfigured, listDriveFolder } from "@/lib/google-drive-server";
@@ -8,7 +10,9 @@ import { isDashboardRegistryOk } from "@/lib/dashboard-types";
 
 export const dynamic = "force-dynamic";
 
-export default async function DrivePage() {
+export default async function DrivePage(props: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await props.searchParams;
+  const upload = tab === "upload";
   const dash = await loadDashboardData();
   const connected = isDashboardRegistryOk(dash.banner);
   const statusDotClass = connected
@@ -16,14 +20,25 @@ export default async function DrivePage() {
     : "bg-amber-500";
 
   const configured = isDriveConfigured();
-  const result = configured ? await listDriveFolder() : null;
+  const result = configured && !upload ? await listDriveFolder() : null;
 
   return (
     <DashboardShell
       title="Google Drive"
-      subtitle="Browse and open files in-app (proxied). Upload on Drive upload."
+      subtitle={
+        upload
+          ? "Send files into the shared Google Drive folder. The service account needs Editor access on it."
+          : "Browse and open files in-app (proxied)."
+      }
       statusDotClass={statusDotClass}
     >
+      <StaffTabs
+        active={upload ? "upload" : "browse"}
+        tabs={[
+          { key: "browse", label: "Browse", href: "/drive" },
+          { key: "upload", label: "Upload", href: "/drive?tab=upload" },
+        ]}
+      />
       {!configured ? (
         <div
           role="status"
@@ -43,14 +58,13 @@ export default async function DrivePage() {
           <p className="font-medium">Could not list Drive</p>
           <p className="mt-1 opacity-90">{result.error}</p>
         </div>
+      ) : upload ? (
+        <DriveUploadForm />
       ) : result?.ok ? (
         <DriveExplorerTable files={result.files} />
       ) : null}
 
       <p className="text-dash-muted-foreground mt-10 flex flex-wrap gap-4 text-xs">
-        <Link href="/drive/upload" className="text-dash-accent font-semibold underline-offset-2 hover:underline">
-          Drive upload
-        </Link>
         <Link href="/" className="text-dash-accent font-semibold underline-offset-2 hover:underline">
           Home
         </Link>

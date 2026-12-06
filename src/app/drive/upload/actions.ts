@@ -30,7 +30,7 @@ export async function uploadDriveFileAction(
   }
 
   revalidatePath("/drive");
-  revalidatePath("/drive/upload");
+  revalidatePath("/drive");
 
   return { ok: true, fileName: result.name, driveFileId: result.id, mimeType: result.mimeType };
 }

@@ -51,7 +51,7 @@ export default async function RegisteredUsersPage() {
         <Card label="Students" value={students} />
         <Card label="Details missing" value={waiting} />
         <Link
-          href="/users/requests"
+          href="/titles#claims"
           className="border-dash-border bg-dash-card hover:bg-dash-muted block rounded-2xl border px-4 py-3 shadow-sm transition-colors"
         >
           <p className="text-dash-muted-foreground text-xs font-semibold tracking-wide uppercase">Requested titles</p>

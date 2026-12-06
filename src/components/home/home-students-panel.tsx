@@ -19,7 +19,7 @@ export async function HomeStudentsPanel() {
       cta: "Open list",
     },
     {
-      href: "/users/requests",
+      href: "/titles#claims",
       label: "Requested titles",
       hint: "Ownership claims and proof waiting for staff confirm or reject.",
       value: pendingTitles,

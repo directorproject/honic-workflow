@@ -73,7 +73,7 @@ export default async function DriveFolderPage(props: { params: Promise<{ folderI
         <Link href="/drive" className="text-dash-accent font-semibold underline-offset-2 hover:underline">
           Top folder
         </Link>
-        <Link href="/drive/upload" className="text-dash-accent font-semibold underline-offset-2 hover:underline">
+        <Link href="/drive?tab=upload" className="text-dash-accent font-semibold underline-offset-2 hover:underline">
           Upload
         </Link>
       </p>

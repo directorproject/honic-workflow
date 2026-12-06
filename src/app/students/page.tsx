@@ -1,21 +1,55 @@
 import Link from "next/link";
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { StaffTabs } from "@/components/dashboard/staff-tabs";
+import { DeadlinesManager } from "@/components/workspace/deadlines-manager";
 import { StudentsTable, type SummaryRow } from "@/components/workspace/students-table";
 import { academicYearLabel, isInAcademicYear } from "@/lib/academic-year";
 import { getSelectedAcademicYear } from "@/lib/academic-year-server";
 import { getSupabaseAdminClient } from "@/lib/supabase-server";
 import { diffDays, todayIso } from "@/lib/workspace/dates";
 import { loadWorkspaceSummaries } from "@/lib/workspace/load";
+import type { SharedDeadline } from "@/lib/workspace/types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const metadata = { title: "Student workspaces · Honic" };
 
-export default async function StudentsPage() {
+export default async function StudentsPage(props: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await props.searchParams;
   const year = await getSelectedAcademicYear();
   const yearLabel = year === "all" ? "all years" : academicYearLabel(year);
   const db = getSupabaseAdminClient();
+  const tabs = (active: string) => (
+    <StaffTabs
+      active={active}
+      tabs={[
+        { key: "workspaces", label: "Workspaces", href: "/students" },
+        { key: "deadlines", label: "Shared deadlines", href: "/students?tab=deadlines" },
+      ]}
+    />
+  );
+  if (tab === "deadlines") {
+    const [{ data: deadlines }, { data: courses }] = db
+      ? await Promise.all([
+          db.from("portal_deadlines").select("*").order("due_date"),
+          db.from("courses").select("code, name").eq("is_active", true).neq("code", "OTHER").order("sort_order"),
+        ])
+      : [{ data: [] }, { data: [] }];
+    return (
+      <DashboardShell
+        title="Student workspaces"
+        subtitle={`University deadlines in ${yearLabel}, shown in every matching student's calendar.`}
+        statusDotClass="bg-emerald-500"
+      >
+        {tabs("deadlines")}
+        <DeadlinesManager
+          deadlines={((deadlines ?? []) as SharedDeadline[]).filter((d) => isInAcademicYear(d.due_date, year))}
+          courses={(courses ?? []).map((c) => ({ code: String(c.code), name: String(c.name) }))}
+        />
+      </DashboardShell>
+    );
+  }
   const summaries = (db ? await loadWorkspaceSummaries(db) : []).filter((s) => isInAcademicYear(s.startedAt, year));
   const today = todayIso();
   const rows: SummaryRow[] = summaries.map((s) => {
@@ -30,6 +64,7 @@ export default async function StudentsPage() {
 
   return (
     <DashboardShell title="Student workspaces" subtitle={`Plans, progress and requests in ${yearLabel}. Invoices here are for these projects.`} statusDotClass="bg-emerald-500">
+      {tabs("workspaces")}
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Card label="Workspaces" value={rows.length} />
         <Card label="At risk" value={rows.filter((r) => r.risk.length).length} tone="text-rose-600 dark:text-rose-300" />
@@ -42,9 +77,6 @@ export default async function StudentsPage() {
       <div className="mb-4 flex flex-wrap justify-end gap-2">
         <Link href="/students/help-desk" className="border-dash-border bg-dash-card hover:bg-dash-muted rounded-xl border px-3.5 py-2 text-sm font-semibold">
           Help desk inbox
-        </Link>
-        <Link href="/students/deadlines" className="border-dash-border bg-dash-card hover:bg-dash-muted rounded-xl border px-3.5 py-2 text-sm font-semibold">
-          Shared deadlines
         </Link>
       </div>
       <StudentsTable rows={rows} />
