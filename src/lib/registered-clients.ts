@@ -149,7 +149,10 @@ export async function fetchRegisteredClientsForYear(
       (entry) => entry.client_name.trim() === name && isInAcademicYear(entry.issued_at, year),
     );
     // Before project invoices are copied across, keep clients who already have a project in this year.
-    const fromExistingProject = !namesWithEntries.has(name) && clientsWithProjectInYear.has(client.id);
+    // Clients added by hand (no invoice at all) show in the year they were added too.
+    const fromExistingProject =
+      !namesWithEntries.has(name) &&
+      (clientsWithProjectInYear.has(client.id) || isInAcademicYear(String(client.first_seen_at ?? ""), year));
     if (clientEntries.length === 0 && !fromExistingProject) continue;
 
     const invoiceTitles = clientEntries

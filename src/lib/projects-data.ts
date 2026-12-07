@@ -4,7 +4,6 @@ import type { RegisteredClientRow } from "@/lib/dashboard-types";
 
 /** Returned when `tracked_projects` has no row for the given id (and the query itself succeeded). */
 export const PROJECT_DETAIL_NOT_FOUND_MESSAGE = "Project not found.";
-import { fetchRegisteredClientsForYear } from "@/lib/registered-clients";
 import { getSupabaseAdminClient } from "@/lib/supabase-server";
 import { normalizeRegisteredClientJoin } from "@/lib/supabase-relations";
 
@@ -216,22 +215,16 @@ export async function loadClientsForProjectForms(): Promise<{
     return { clients: [], error: "Database not configured." };
   }
 
-  const clients = await fetchRegisteredClientsForYear(supabase, await getSelectedAcademicYear());
-
-  const { data: usedClientRows, error: usedClientErr } = await supabase
-    .from("tracked_projects")
-    .select("registered_client_id");
-
-  if (usedClientErr) {
-    return { clients: [], error: usedClientErr.message };
-  }
-
-  const usedClientIds = new Set(
-    (usedClientRows ?? [])
-      .map((row) => row.registered_client_id)
-      .filter((id): id is string => typeof id === "string" && id.length > 0)
-  );
-
-  const availableClients = clients.filter((client) => !usedClientIds.has(client.id));
-  return { clients: availableClients, error: null };
+  // Every visible client: invoices are no longer required, and a client may have several projects.
+  const { data, error } = await supabase
+    .from("registered_clients")
+    .select("id, name, phone")
+    .eq("is_hidden", false)
+    .eq("is_blocked", false)
+    .order("name");
+  if (error) return { clients: [], error: error.message };
+  const clients: RegisteredClientRow[] = (data ?? [])
+    .map((c) => ({ id: String(c.id), name: String(c.name ?? "").trim(), phone: c.phone ?? null }))
+    .filter((c) => c.name);
+  return { clients, error: null };
 }

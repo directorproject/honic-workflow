@@ -1,12 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
 import { createTrackedProject } from "@/app/projects/actions";
 import { ProjectDriveFolderFields } from "@/components/projects/project-drive-folder-fields";
 import type { RegisteredClientRow } from "@/lib/dashboard-types";
 import { PROJECT_TYPES } from "@/lib/project-types";
+
+const NEW_CLIENT = "__new__";
+const FIELD =
+  "border-dash-border bg-dash-muted/30 text-dash-foreground focus:ring-dash-accent/25 w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:ring-2";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -32,7 +36,9 @@ export function NewProjectForm({
   children?: ReactNode;
 }) {
   const defaultClient =
-    initialClientId && clients.some((c) => c.id === initialClientId) ? initialClientId : "";
+    initialClientId && clients.some((c) => c.id === initialClientId) ? initialClientId : clients.length ? "" : NEW_CLIENT;
+  const [clientChoice, setClientChoice] = useState(defaultClient);
+  const isNew = clientChoice === NEW_CLIENT;
 
   return (
     <form action={createTrackedProject} className="space-y-6">
@@ -44,7 +50,7 @@ export function NewProjectForm({
           aria-labelledby="registered-client-heading"
         >
           <h3 id="registered-client-heading" className="text-dash-foreground mb-4 text-sm font-semibold">
-            Registered client
+            Client
           </h3>
           <div className="space-y-5">
             <div>
@@ -59,18 +65,54 @@ export function NewProjectForm({
                 name="registered_client_id"
                 required
                 className="border-dash-border bg-dash-muted/30 text-dash-foreground focus:ring-dash-accent/25 w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus:ring-2"
-                defaultValue={defaultClient || ""}
+                value={clientChoice}
+                onChange={(e) => setClientChoice(e.target.value)}
               >
                 <option value="" disabled>
                   Select a client…
                 </option>
+                <option value={NEW_CLIENT}>+ New client (type the name)</option>
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
               </select>
+              <p className="text-dash-muted-foreground mt-1 text-xs">
+                Any client works. No invoice is needed, and a client can have more than one project.
+              </p>
             </div>
+
+            {isNew ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="new_client_name" className="text-dash-muted-foreground mb-1 block text-sm font-medium">
+                    New client name
+                  </label>
+                  <input
+                    id="new_client_name"
+                    name="new_client_name"
+                    required
+                    maxLength={200}
+                    placeholder="e.g. Hosea Kimaro or DIT Electronics"
+                    className={FIELD}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="new_client_phone" className="text-dash-muted-foreground mb-1 block text-sm font-medium">
+                    Phone <span className="font-normal opacity-70">(optional)</span>
+                  </label>
+                  <input
+                    id="new_client_phone"
+                    name="new_client_phone"
+                    maxLength={40}
+                    inputMode="tel"
+                    placeholder="07XX XXX XXX"
+                    className={FIELD}
+                  />
+                </div>
+              </div>
+            ) : null}
 
             <div>
               <label htmlFor="title" className="text-dash-muted-foreground mb-1 block text-sm font-medium">

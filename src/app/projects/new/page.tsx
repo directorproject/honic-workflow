@@ -28,7 +28,7 @@ export default async function NewProjectPage(props: {
   return (
     <DashboardShell
       title="New project"
-      subtitle="Link work to a registered client. Add new clients on Manage clients."
+      subtitle="Pick a client or type a new one. No invoice needed."
       statusDotClass={statusDotClass}
     >
       {error ? (
@@ -40,26 +40,11 @@ export default async function NewProjectPage(props: {
         </div>
       ) : null}
 
-      {clients.length === 0 ? (
-        <div className="border-dash-border bg-dash-card rounded-2xl border px-5 py-10 text-center">
-          <p className="text-dash-foreground font-medium">No project-invoice clients available this year.</p>
-          <p className="text-dash-muted-foreground mt-2 text-sm">
-            A new project invoice adds a client. A shop sale does not. Clients who already have a project are not listed here.
-          </p>
-          <Link
-            href="/"
-            className="text-dash-accent mt-4 inline-block font-semibold underline-offset-2 hover:underline"
-          >
-            Go to home
-          </Link>
-        </div>
-      ) : (
-        <div className="mx-auto w-full max-w-6xl px-1">
-          <NewProjectForm clients={clients} initialClientId={initialClientId}>
-            <ProjectTimelineCard />
-          </NewProjectForm>
-        </div>
-      )}
+      <div className="mx-auto w-full max-w-6xl px-1">
+        <NewProjectForm clients={clients} initialClientId={initialClientId}>
+          <ProjectTimelineCard />
+        </NewProjectForm>
+      </div>
 
       <p className="text-dash-muted-foreground mt-8 text-center text-xs">
         <Link href="/projects" className="text-dash-accent font-medium underline-offset-2 hover:underline">

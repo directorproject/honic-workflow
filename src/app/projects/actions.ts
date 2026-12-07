@@ -10,6 +10,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase-server";
 import type { ProjectMilestoneRow } from "@/lib/projects-data";
 import { PROJECT_TYPES, type ProjectTypeValue } from "@/lib/project-types";
 
+const NEW_CLIENT_VALUE = "__new__";
 const MAX_TIMELINE_MILESTONES = 50;
 const MAX_MILESTONE_TITLE = 200;
 const MAX_MILESTONE_ASSIGNEE = 120;
@@ -71,7 +72,7 @@ export async function createTrackedProject(formData: FormData) {
     throw new Error("Database not configured.");
   }
 
-  const registered_client_id = String(formData.get("registered_client_id") ?? "").trim();
+  let registered_client_id = String(formData.get("registered_client_id") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const project_type = String(formData.get("project_type") ?? "product_prototype").trim();
   const allowedTypes = new Set<string>(PROJECT_TYPES.map((p) => p.value));
@@ -86,7 +87,37 @@ export async function createTrackedProject(formData: FormData) {
   const milestones = parseTimelineMilestonesPayload(String(formData.get("timeline_milestones") ?? ""));
 
   if (!registered_client_id || !title) {
-    throw new Error("Registered client and project title are required.");
+    throw new Error("Client and project title are required.");
+  }
+
+  // "New client" on the form: reuse a client with the same name, otherwise add one. No invoice needed.
+  if (registered_client_id === NEW_CLIENT_VALUE) {
+    const name = String(formData.get("new_client_name") ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+    const phone = String(formData.get("new_client_phone") ?? "").trim().slice(0, 40);
+    if (!name) throw new Error("Enter the new client's name.");
+    const { data: existing } = await supabase
+      .from("registered_clients")
+      .select("id, is_hidden, is_blocked")
+      .ilike("name", name)
+      .limit(1)
+      .maybeSingle();
+    if (existing?.is_blocked) throw new Error(`"${name}" is blocked. Unblock them on Clients first.`);
+    if (existing) {
+      registered_client_id = String(existing.id);
+      if (existing.is_hidden) {
+        await supabase.from("registered_clients").update({ is_hidden: false, hidden_at: null }).eq("id", existing.id);
+      }
+    } else {
+      await supabase.from("registered_client_removals").delete().eq("name", name);
+      const { data: created, error: clientErr } = await supabase
+        .from("registered_clients")
+        .insert({ name, phone: phone || null })
+        .select("id")
+        .single();
+      if (clientErr || !created) throw new Error(clientErr?.message ?? "Could not add the client.");
+      registered_client_id = String(created.id);
+    }
+    revalidatePath("/clients");
   }
 
   const skipDrive = String(formData.get("drive_skip") ?? "").trim() === "1";
