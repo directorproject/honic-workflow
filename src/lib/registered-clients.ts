@@ -2,7 +2,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { isInAcademicYear, type AcademicYearSelection } from "@/lib/academic-year";
 import type { DashboardBanner, RegisteredClientRow } from "@/lib/dashboard-types";
-import { syncNewInvoiceClients } from "@/lib/shop-invoices";
 
 type RegisteredRpcRow = {
   id: string;
@@ -39,9 +38,6 @@ export async function fetchRegisteredClients(supabase: SupabaseClient): Promise<
   const hints: string[] = [];
   let source: "registry_rpc" | "registry_table" | "none" = "none";
   let clients: RegisteredClientRow[] = [];
-
-  const sync = await syncNewInvoiceClients(supabase);
-  if ("error" in sync) hints.push(sync.error);
 
   const rpcReg = await supabase.rpc("get_registered_clients_for_dashboard");
   if (rpcReg.error) {
@@ -95,24 +91,16 @@ type ClientRecord = {
   blocked_reason: string | null;
 };
 
-type InvoiceEntry = {
-  client_name: string;
-  title: string | null;
-  issued_at: string;
-};
-
 /**
- * Clients registered from a project invoice in the selected working year.
- * A shop sale does not add a client. A name an admin deleted is not listed.
- * Titles come from the project invoice, and from a tracked project when that invoice has none.
+ * Clients for the selected working year, from our own registered_clients table.
+ * A client shows in a year when it was added that year or has a project that year.
+ * Titles are the client's tracked project titles.
  */
 export async function fetchRegisteredClientsForYear(
   supabase: SupabaseClient,
   year: AcademicYearSelection,
   options?: { includeHidden?: boolean },
 ): Promise<RegisteredClientRow[]> {
-  await syncNewInvoiceClients(supabase);
-
   let request = supabase
     .from("registered_clients")
     .select("id, name, first_seen_at, last_seen_at, phone, is_hidden, is_blocked, blocked_reason");
@@ -121,10 +109,6 @@ export async function fetchRegisteredClientsForYear(
   }
   const clientsQuery = await request;
   if (clientsQuery.error || !clientsQuery.data) return [];
-
-  const entriesQuery = await supabase.from("invoice_client_entries").select("client_name, title, issued_at");
-  const entries = entriesQuery.error ? [] : ((entriesQuery.data ?? []) as InvoiceEntry[]);
-  const namesWithEntries = new Set(entries.map((entry) => entry.client_name.trim()));
 
   const projectsQuery = await supabase
     .from("tracked_projects")
@@ -145,21 +129,12 @@ export async function fetchRegisteredClientsForYear(
   for (const client of clientsQuery.data as ClientRecord[]) {
     const name = client.name.trim();
     if (!name) continue;
-    const clientEntries = entries.filter(
-      (entry) => entry.client_name.trim() === name && isInAcademicYear(entry.issued_at, year),
-    );
-    // Before project invoices are copied across, keep clients who already have a project in this year.
-    // Clients added by hand (no invoice at all) show in the year they were added too.
-    const fromExistingProject =
-      !namesWithEntries.has(name) &&
-      (clientsWithProjectInYear.has(client.id) || isInAcademicYear(String(client.first_seen_at ?? ""), year));
-    if (clientEntries.length === 0 && !fromExistingProject) continue;
+    const inYear =
+      clientsWithProjectInYear.has(client.id) ||
+      isInAcademicYear(String(client.first_seen_at ?? ""), year);
+    if (!inYear) continue;
 
-    const invoiceTitles = clientEntries
-      .map((entry) => entry.title?.trim())
-      .filter((title): title is string => Boolean(title))
-      .map((title, index) => ({ id: `invoice:${client.id}:${index}`, title }));
-    const titles = invoiceTitles.length > 0 ? invoiceTitles : (projectsByClient.get(client.id) ?? []);
+    const titles = [...(projectsByClient.get(client.id) ?? [])];
 
     rows.push({
       id: client.id,

@@ -24,7 +24,7 @@ export function HomeSummaryCards({ s }: { s: HomeWorkflowSummaries }) {
       <Card
         label="Total Clients"
         value={s.totalClients}
-        hint="From project invoices"
+        hint="Registered clients"
       />
       <Card
         label="Total Projects"

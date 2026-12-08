@@ -79,7 +79,7 @@ export function NewProjectForm({
                 ))}
               </select>
               <p className="text-dash-muted-foreground mt-1 text-xs">
-                Any client works. No invoice is needed, and a client can have more than one project.
+                A client can have more than one project.
               </p>
             </div>
 

@@ -144,13 +144,7 @@ export function RegisteredUsersTable({ rows }: { rows: RegisteredUserRow[] }) {
                     </td>
                     <td className="px-4 py-3 text-xs">
                       {row.jobsPosted ? (
-                        <div>
-                          <p className="text-dash-foreground font-semibold">{row.jobsPosted}</p>
-                          <p className="text-dash-muted-foreground mt-0.5 font-mono text-[10px]" title={row.jobPublicIds.join(", ")}>
-                            {row.jobPublicIds.slice(0, 2).join(", ")}
-                            {row.jobPublicIds.length > 2 ? ` +${row.jobPublicIds.length - 2}` : ""}
-                          </p>
-                        </div>
+                        <p className="text-dash-foreground font-semibold tabular-nums">{row.jobsPosted}</p>
                       ) : (
                         "—"
                       )}

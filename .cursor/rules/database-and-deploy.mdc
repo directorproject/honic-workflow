@@ -32,4 +32,4 @@ Run the migration before pushing code that depends on it, so the live site never
 ## Projects
 
 - Dashboard and student portal: Supabase project `fpzpcsiczzmwppgmoeem` (the only one `db:migrate` touches).
-- Old shop database `qobobocldfjhdkpjyuuq` is separate; never change it from this repo.
+- No other database: the shop connection was removed (Dec 2026). Clients and projects live only in this project.

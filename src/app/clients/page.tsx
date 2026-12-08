@@ -28,12 +28,12 @@ export default async function ManageRegisteredClientsPage() {
   return (
     <DashboardShell
       title="Manage registered clients"
-      subtitle={`Project-invoice clients in ${yearLabel}. Add, hide, block, or delete.`}
+      subtitle={`Clients in ${yearLabel}. Add, hide, block, or delete.`}
       statusDotClass={statusDotClass}
     >
       <div className="mb-5">
         <p className="text-dash-muted-foreground text-sm">
-          Shop sales are not listed. Hidden or blocked clients stay here so you can change them, and stay off the other pages.
+          Clients are added here or from New project. Hidden or blocked clients stay here so you can change them, and stay off the other pages.
         </p>
       </div>
 

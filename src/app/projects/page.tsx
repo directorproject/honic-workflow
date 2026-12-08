@@ -204,11 +204,11 @@ export default async function ProjectsPage(props: {
         <div>
           <h2 className="text-dash-foreground text-lg font-semibold tracking-tight">Registered clients</h2>
           <p className="text-dash-muted-foreground mt-1 text-sm">
-            Clients added from project invoices in{" "}
+            Clients in{" "}
             <span className="text-dash-foreground font-medium">
               {year === "all" ? "all years" : academicYearLabel(year)}
             </span>
-            . A new project invoice adds the client. A shop sale does not. A client you remove stays removed.
+            . Add a client on Clients or straight from New project. A client you remove stays removed.
           </p>
         </div>
         <RegisteredClientsTable rows={registeredClients} />

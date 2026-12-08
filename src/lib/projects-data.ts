@@ -215,7 +215,7 @@ export async function loadClientsForProjectForms(): Promise<{
     return { clients: [], error: "Database not configured." };
   }
 
-  // Every visible client: invoices are no longer required, and a client may have several projects.
+  // Every visible client; a client may have several projects.
   const { data, error } = await supabase
     .from("registered_clients")
     .select("id, name, phone")

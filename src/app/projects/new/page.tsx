@@ -28,7 +28,7 @@ export default async function NewProjectPage(props: {
   return (
     <DashboardShell
       title="New project"
-      subtitle="Pick a client or type a new one. No invoice needed."
+      subtitle="Pick a client or type a new one."
       statusDotClass={statusDotClass}
     >
       {error ? (

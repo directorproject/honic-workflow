@@ -27,7 +27,7 @@ Read this first. Readable chat history: `full-chat.md` (same folder, secrets rem
 
 ## Database
 
-- Supabase project `fpzpcsiczzmwppgmoeem` (eu-central-1), isolated from the shop DB `qobobocldfjhdkpjyuuq` (never touch it).
+- Supabase project `fpzpcsiczzmwppgmoeem` (eu-central-1). The only database; the shop connection was removed in Dec 2026.
 - Migrations `supabase/v2/001`–`006`, tracked in `ops.schema_migrations`. RLS on everywhere, no public policies; the app uses the service role on the server only.
 - `npm run db:migrate -- --status` shows applied files.
 - Private storage bucket `portal-files` (25 MB per file, 500 MB per workspace).

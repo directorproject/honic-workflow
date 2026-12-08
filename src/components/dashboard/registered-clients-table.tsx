@@ -92,7 +92,7 @@ export function RegisteredClientsTable({ rows }: { rows: RegisteredClientRow[] }
                 <tr>
                   <td colSpan={6} className="text-dash-muted-foreground px-5 py-14 text-center text-sm">
                     {rows.length === 0
-                      ? "No project-invoice clients in this working year."
+                      ? "No clients in this working year."
                       : "No clients match your search."}
                   </td>
                 </tr>

@@ -90,7 +90,7 @@ export async function createTrackedProject(formData: FormData) {
     throw new Error("Client and project title are required.");
   }
 
-  // "New client" on the form: reuse a client with the same name, otherwise add one. No invoice needed.
+  // "New client" on the form: reuse a client with the same name, otherwise add one.
   if (registered_client_id === NEW_CLIENT_VALUE) {
     const name = String(formData.get("new_client_name") ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
     const phone = String(formData.get("new_client_phone") ?? "").trim().slice(0, 40);
