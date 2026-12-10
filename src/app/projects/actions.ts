@@ -3,12 +3,12 @@
 import { requireStaffActor } from "@/lib/auth-staff";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 
 import { createSubfolderUnderLinkedTree, validateDriveFolderForProject } from "@/lib/google-drive-server";
 import { getSupabaseAdminClient } from "@/lib/supabase-server";
 import type { ProjectMilestoneRow } from "@/lib/projects-data";
-import { PROJECT_TYPES, type ProjectTypeValue } from "@/lib/project-types";
+import { PROJECT_STATUSES, PROJECT_TYPES, type ProjectTypeValue } from "@/lib/project-types";
 
 const NEW_CLIENT_VALUE = "__new__";
 const MAX_TIMELINE_MILESTONES = 50;
@@ -65,6 +65,44 @@ function parseTimelineMilestonesPayload(raw: string): {
   return out;
 }
 
+function textField(formData: FormData, key: string, max: number): string | null {
+  const v = String(formData.get(key) ?? "").replace(/\r\n/g, "\n").trim().slice(0, max);
+  return v ? v : null;
+}
+
+/** Next free Honic number for a year: HON-2026-001, HON-2026-002, … */
+async function nextReferenceCode(
+  supabase: NonNullable<ReturnType<typeof getSupabaseAdminClient>>,
+  year: number,
+): Promise<string> {
+  const prefix = `HON-${year}-`;
+  const { data } = await supabase
+    .from("tracked_projects")
+    .select("reference_code")
+    .like("reference_code", `${prefix}%`)
+    .order("reference_code", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const last = Number(String(data?.reference_code ?? "").slice(prefix.length)) || 0;
+  return `${prefix}${String(last + 1).padStart(3, "0")}`;
+}
+
+export type CreateProjectState = { error: string } | null;
+
+/** Form wrapper: shows the problem on the form instead of an error page. */
+export async function createTrackedProjectAction(
+  _prev: CreateProjectState,
+  formData: FormData,
+): Promise<CreateProjectState> {
+  try {
+    await createTrackedProject(formData);
+    return null;
+  } catch (err) {
+    unstable_rethrow(err);
+    return { error: err instanceof Error ? err.message : "Could not create the project." };
+  }
+}
+
 export async function createTrackedProject(formData: FormData) {
   await requireStaffActor();
   const supabase = getSupabaseAdminClient();
@@ -80,6 +118,17 @@ export async function createTrackedProject(formData: FormData) {
     throw new Error("Invalid project type.");
   }
   const priority = String(formData.get("priority") ?? "medium").trim();
+  if (!["low", "medium", "high", "critical"].includes(priority)) throw new Error("Invalid priority.");
+  const statusRaw = String(formData.get("status") ?? "planning").trim();
+  const status = PROJECT_STATUSES.some((s) => s.value === statusRaw) ? statusRaw : "planning";
+  const details = {
+    institution: textField(formData, "institution", 160),
+    course: textField(formData, "course", 160),
+    academic_year: textField(formData, "academic_year", 20),
+    honic_lead: textField(formData, "honic_lead", 120),
+    team_members: textField(formData, "team_members", 500),
+    deliverables: textField(formData, "deliverables", 2000),
+  };
   const descriptionRaw = formData.get("description");
   const description = descriptionRaw ? String(descriptionRaw).trim() : "";
   const start_date = parseOptionalDateField(formData, "start_date");
@@ -88,6 +137,10 @@ export async function createTrackedProject(formData: FormData) {
 
   if (!registered_client_id || !title) {
     throw new Error("Client and project title are required.");
+  }
+  if (!details.honic_lead) throw new Error("Enter who at Honic leads this project.");
+  if (start_date && target_end_date && target_end_date < start_date) {
+    throw new Error("The end date is before the start date.");
   }
 
   // "New client" on the form: reuse a client with the same name, otherwise add one.
@@ -155,21 +208,38 @@ export async function createTrackedProject(formData: FormData) {
     }
   }
 
-  const { data, error } = await supabase
-    .from("tracked_projects")
-    .insert({
-      registered_client_id,
-      title,
-      description: description || null,
-      project_type,
-      priority,
-      status: "planning",
-      start_date,
-      target_end_date,
-      google_drive_folder_id,
-    })
-    .select("id")
-    .single();
+  // A project logged with a start date belongs to that date's working year (lists filter on created_at).
+  const createdAt = start_date && start_date < new Date().toISOString().slice(0, 10) ? `${start_date}T09:00:00+03:00` : null;
+  const refYear = Number((start_date ?? new Date().toISOString()).slice(0, 4));
+
+  let data: { id: string } | null = null;
+  let error: { message: string; code?: string } | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const reference_code = await nextReferenceCode(supabase, refYear);
+    const res = await supabase
+      .from("tracked_projects")
+      .insert({
+        registered_client_id,
+        title,
+        description: description || null,
+        project_type,
+        priority,
+        status,
+        start_date,
+        target_end_date,
+        google_drive_folder_id,
+        reference_code,
+        ...details,
+        ...(createdAt ? { created_at: createdAt } : {}),
+      })
+      .select("id")
+      .single();
+    data = res.data;
+    error = res.error;
+    // Two people saved at the same moment: take the next number.
+    if (!(error?.code === "23505" && error.message.includes("reference_code"))) break;
+  }
+  if (!data && !error) throw new Error("Could not create the project.");
 
   if (error) {
     let msg = error.message;
@@ -180,7 +250,7 @@ export async function createTrackedProject(formData: FormData) {
     throw new Error(msg);
   }
 
-  const projectId = data.id;
+  const projectId = data!.id;
   if (milestones.length > 0) {
     const { error: mErr } = await supabase.from("project_milestones").insert(
       milestones.map((m, sort_order) => ({
@@ -198,7 +268,7 @@ export async function createTrackedProject(formData: FormData) {
 
   revalidatePath("/projects");
   revalidatePath("/");
-  redirect(`/projects/${data.id}/work`);
+  redirect(`/projects/${data!.id}/work`);
 }
 
 export async function configureProjectDriveFolder(formData: FormData) {

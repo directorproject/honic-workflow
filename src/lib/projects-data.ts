@@ -10,6 +10,8 @@ import { normalizeRegisteredClientJoin } from "@/lib/supabase-relations";
 export type TrackedProjectListRow = {
   id: string;
   title: string;
+  reference_code?: string | null;
+  honic_lead?: string | null;
   status: string;
   priority: string;
   project_type: string;
@@ -36,6 +38,13 @@ export type TrackedProjectDetail = {
   /** Shown read-only on public share links; edited from Manage (work). */
   share_research_notes: string | null;
   share_research_links: unknown;
+  reference_code: string | null;
+  institution: string | null;
+  course: string | null;
+  academic_year: string | null;
+  honic_lead: string | null;
+  team_members: string | null;
+  deliverables: string | null;
   registered_clients: { name: string; share_subdomain?: string | null; phone?: string | null } | null;
 };
 
@@ -76,7 +85,7 @@ export async function loadProjectsList(
     supabase
       .from("tracked_projects")
       .select(
-        "id, title, status, priority, project_type, updated_at, registered_client_id, workflow_checklist, registered_clients ( name )"
+        "id, title, reference_code, honic_lead, status, priority, project_type, updated_at, registered_client_id, workflow_checklist, registered_clients ( name )"
       ),
     await getSelectedAcademicYear(),
   ).order("updated_at", { ascending: false });
@@ -158,7 +167,7 @@ export async function loadProjectDetail(
   const { data: proj, error: pErr } = await supabase
     .from("tracked_projects")
     .select(
-      `id, title, description, status, priority, project_type, workflow_checklist, start_date, target_end_date, updated_at, registered_client_id, google_drive_folder_id, share_research_notes, share_research_links, ${registeredClientsSelect}`
+      `id, title, description, status, priority, project_type, workflow_checklist, start_date, target_end_date, updated_at, registered_client_id, google_drive_folder_id, share_research_notes, share_research_links, reference_code, institution, course, academic_year, honic_lead, team_members, deliverables, ${registeredClientsSelect}`
     )
     .eq("id", projectId)
     .maybeSingle();

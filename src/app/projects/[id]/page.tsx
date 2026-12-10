@@ -85,6 +85,50 @@ async function loadLinkedStudent(projectId: string): Promise<LinkedStudent | nul
   };
 }
 
+/** Who the project was for, who did it, and what was handed over. Rows without a value are left out. */
+function ProjectRecordCard({ project }: { project: TrackedProjectDetail }) {
+  const study = [project.institution, project.course, project.academic_year].filter(Boolean).join(" · ");
+  const rows: { label: string; value: string }[] = [
+    { label: "Honic number", value: project.reference_code ?? "" },
+    { label: "Client", value: project.registered_clients?.name ?? "" },
+    { label: "Institution", value: study },
+    { label: "Project lead", value: project.honic_lead ?? "" },
+    { label: "Team", value: project.team_members ?? "" },
+  ].filter((r) => r.value.trim());
+  const deliverables = String(project.deliverables ?? "")
+    .split(/\n+/)
+    .map((l) => l.replace(/^[-*\d.)\s]+/, "").trim())
+    .filter(Boolean);
+  if (!rows.length && !deliverables.length) return null;
+  return (
+    <section className="border-dash-border bg-dash-card mb-6 rounded-2xl border p-5 shadow-sm" aria-labelledby="project-record-heading">
+      <h2 id="project-record-heading" className="text-dash-foreground mb-3 text-sm font-semibold">
+        Project record
+      </h2>
+      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+        {rows.map((r) => (
+          <div key={r.label} className="min-w-0">
+            <dt className="text-dash-muted-foreground text-xs font-medium">{r.label}</dt>
+            <dd className={`text-dash-foreground mt-0.5 break-words ${r.label === "Honic number" ? "font-mono font-semibold" : ""}`}>
+              {r.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {deliverables.length ? (
+        <div className="border-dash-border mt-4 border-t pt-3">
+          <p className="text-dash-muted-foreground text-xs font-medium">Deliverables</p>
+          <ul className="text-dash-foreground mt-1 list-disc space-y-0.5 pl-5 text-sm">
+            {deliverables.map((d, i) => (
+              <li key={i}>{d}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export default async function ProjectDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   const dash = await loadDashboardData();
@@ -149,6 +193,8 @@ export default async function ProjectDetailPage(props: { params: Promise<{ id: s
           <span className="hidden sm:inline">{formatProjectType(project.project_type)}</span>
         </span>
       </div>
+
+      <ProjectRecordCard project={project} />
 
       <ProjectReadOnlyTimelineCard startDate={project.start_date} targetEndDate={project.target_end_date} />
 

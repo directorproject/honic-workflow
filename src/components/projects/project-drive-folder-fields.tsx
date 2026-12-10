@@ -6,16 +6,22 @@ import { DriveFolderPicker } from "@/components/projects/drive-folder-picker";
 
 export function ProjectDriveFolderFields({
   variant,
+  defaultSkip = false,
+  hideHeading = false,
 }: {
   variant: "create-project" | "configure-project";
+  /** Start with "Skip Google Drive for now" ticked. */
+  defaultSkip?: boolean;
+  /** The parent already shows a section heading. */
+  hideHeading?: boolean;
 }) {
-  const [skipDrive, setSkipDrive] = useState(false);
+  const [skipDrive, setSkipDrive] = useState(defaultSkip);
   const [driveFolderMode, setDriveFolderMode] = useState<"create" | "use">("create");
   const [configureMode, setConfigureMode] = useState<"clear" | "create_under" | "use_existing">("create_under");
 
   return (
-    <div className="border-dash-border border-t pt-5">
-      <h4 className="text-dash-foreground mb-3 text-sm font-semibold">Google Drive project folder</h4>
+    <div className={hideHeading ? "" : "border-dash-border border-t pt-5"}>
+      {hideHeading ? null : <h4 className="text-dash-foreground mb-3 text-sm font-semibold">Google Drive project folder</h4>}
 
       {variant === "create-project" ? (
         <>

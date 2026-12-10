@@ -46,7 +46,6 @@ const navSections: NavSection[] = [
     title: "Main",
     items: [
       { href: "/", label: "Workflow home", top: true, isActive: (p) => p === "/" },
-      { href: "/about", label: "About", isActive: (p) => p === "/about" || p.startsWith("/about/") },
     ],
   },
   {

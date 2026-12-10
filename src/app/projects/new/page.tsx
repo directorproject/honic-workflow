@@ -1,56 +1,47 @@
-import Link from "next/link";
-
 import { NewProjectForm } from "@/components/projects/new-project-form";
-import { ProjectTimelineCard } from "@/components/projects/project-timeline-card";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { academicYearLabel, academicYearOf } from "@/lib/academic-year";
 import { loadDashboardData } from "@/lib/dashboard-data";
 import { isDashboardRegistryOk } from "@/lib/dashboard-types";
+import { INSTITUTIONS } from "@/lib/portal/config";
 import { loadClientsForProjectForms } from "@/lib/projects-data";
+
+export const dynamic = "force-dynamic";
 
 export default async function NewProjectPage(props: {
   searchParams?: Promise<{ client?: string }>;
 }) {
   const sp = props.searchParams ? await props.searchParams : {};
-  const preferredClient =
-    typeof sp.client === "string" && sp.client.trim() ? sp.client.trim() : "";
+  const preferredClient = typeof sp.client === "string" && sp.client.trim() ? sp.client.trim() : "";
 
   const dash = await loadDashboardData();
   const { clients, error } = await loadClientsForProjectForms();
 
-  const connected = isDashboardRegistryOk(dash.banner);
-  const statusDotClass = connected
+  const statusDotClass = isDashboardRegistryOk(dash.banner)
     ? "bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.55)]"
     : "bg-amber-500";
-
-  const initialClientId =
-    preferredClient && clients.some((c) => c.id === preferredClient) ? preferredClient : "";
 
   return (
     <DashboardShell
       title="New project"
-      subtitle="Pick a client or type a new one."
+      subtitle="Record a project Honic is doing or has done. Fields marked * are required."
       statusDotClass={statusDotClass}
     >
       {error ? (
         <div
           role="alert"
-          className="border-dash-border bg-dash-card mb-6 rounded-2xl border border-amber-500/35 px-4 py-3 text-sm text-amber-950 dark:text-amber-100"
+          className="border-dash-border bg-dash-card mx-auto mb-6 max-w-3xl rounded-2xl border border-amber-500/35 px-4 py-3 text-sm text-amber-950 dark:text-amber-100"
         >
           {error}
         </div>
       ) : null}
 
-      <div className="mx-auto w-full max-w-6xl px-1">
-        <NewProjectForm clients={clients} initialClientId={initialClientId}>
-          <ProjectTimelineCard />
-        </NewProjectForm>
-      </div>
-
-      <p className="text-dash-muted-foreground mt-8 text-center text-xs">
-        <Link href="/projects" className="text-dash-accent font-medium underline-offset-2 hover:underline">
-          ← All projects
-        </Link>
-      </p>
+      <NewProjectForm
+        clients={clients}
+        initialClientId={preferredClient}
+        institutions={INSTITUTIONS}
+        defaultAcademicYear={academicYearLabel(academicYearOf())}
+      />
     </DashboardShell>
   );
 }

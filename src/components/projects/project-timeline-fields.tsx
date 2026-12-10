@@ -11,7 +11,7 @@ function emptyRow(): MilestoneDraft {
 }
 
 /** Client-only: dates, milestone rows, hidden JSON. Static intro lives in `project-timeline-card.tsx` (server). */
-export function ProjectTimelineFields() {
+export function ProjectTimelineFields({ showDates = true }: { showDates?: boolean } = {}) {
   const [milestones, setMilestones] = useState<MilestoneDraft[]>([emptyRow()]);
 
   const timelineJson = useMemo(() => {
@@ -43,6 +43,7 @@ export function ProjectTimelineFields() {
 
   return (
     <>
+      {showDates ? (
       <div className="mb-5 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="start_date" className="text-dash-muted-foreground mb-1 block text-xs font-medium">
@@ -68,7 +69,9 @@ export function ProjectTimelineFields() {
         </div>
       </div>
 
-      <p className="text-dash-muted-foreground mb-2 text-xs font-medium">Milestones</p>
+      ) : null}
+
+      {showDates ? <p className="text-dash-muted-foreground mb-2 text-xs font-medium">Milestones</p> : null}
       <div className="space-y-4">
         {milestones.map((row, index) => (
           <div key={index} className="border-dash-border/80 space-y-2 rounded-xl border border-dashed p-3 sm:p-4">
@@ -132,10 +135,6 @@ export function ProjectTimelineFields() {
         ))}
       </div>
 
-      <p className="text-dash-muted-foreground mt-2 text-xs leading-relaxed">
-        Pick a pipeline activity from the list for each milestone, then optional target date and assignee (same steps
-        as the checklist and Drive folders).
-      </p>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button

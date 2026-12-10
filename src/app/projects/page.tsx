@@ -159,6 +159,13 @@ export default async function ProjectsPage(props: {
                     >
                       {p.title}
                     </Link>
+                    {p.reference_code || p.honic_lead ? (
+                      <p className="text-dash-muted-foreground mt-0.5 text-xs">
+                        {p.reference_code ? <span className="font-mono">{p.reference_code}</span> : null}
+                        {p.reference_code && p.honic_lead ? " · " : null}
+                        {p.honic_lead ? `Lead: ${p.honic_lead}` : null}
+                      </p>
+                    ) : null}
                   </td>
                   <td className="text-dash-muted-foreground px-5 py-3.5">
                     {p.registered_clients?.name ?? "—"}
